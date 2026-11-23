@@ -84,14 +84,15 @@
   background: rgb(255 255 255 / 14%) !important;
 }
 .sistema-contable.sistema-app .boton-salir {
-  color: #e7f0f1 !important;
-  border-color: rgb(221 241 239 / 24%) !important;
-  background: rgb(255 255 255 / 5%) !important;
+  color: #086da8 !important;
+  border: 1px solid #c7dff0 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
 }
 .sistema-contable.sistema-app .boton-salir:hover {
   color: #fff !important;
-  border-color: rgb(221 241 239 / 42%) !important;
-  background: rgb(255 255 255 / 10%) !important;
+  border-color: #086da8 !important;
+  background: #086da8 !important;
 }
 .sistema-contable.sistema-app .replegar-menu,
 .sistema-contable.sistema-app .cerrar-menu {
