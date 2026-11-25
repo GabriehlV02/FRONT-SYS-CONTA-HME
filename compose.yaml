@@ -11,8 +11,8 @@ services:
   api-clinica:
     <<: *api
     build:
-      context: ../BACK-SYS-CLINICO-HME
-      dockerfile: ../FRONT-SYS-CONTA-HME/deploy/Api.Dockerfile
+      context: ../../SISTEMA CLINICO/BACK-SYS-CLINICO-HME
+      dockerfile: ../../SISTEMA CONTABLE/FRONT-SYS-CONTA-HME/deploy/Api.Dockerfile
     env_file: ${HME_CONFIG_DIR:-/etc/hme}/clinico.env
     environment:
       APP_ENV: production
@@ -45,7 +45,7 @@ services:
       context: ./deploy
       dockerfile: Web.Dockerfile
       additional_contexts:
-        clinico: ../FRONT-SYS-CLINICO-HME
+        clinico: ../../SISTEMA CLINICO/FRONT-SYS-CLINICO-HME
         contable: .
     depends_on:
       - api-clinica

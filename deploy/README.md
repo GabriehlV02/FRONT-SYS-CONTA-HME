@@ -1,10 +1,45 @@
 # Despliegue Clínico y Contable en dos PCs
 
-La PC 1 ejecuta Docker Engine para Linux y el plugin Docker Compose con BuildKit. La PC 2 ejecuta PostgreSQL en la red local. Orthanc conserva su dirección actual. Los ejemplos se ejecutan en Linux desde la raíz de FRONT-SYS-CONTA-HME.
+## Ejecución local con Docker Desktop en Windows
+
+Desde `SISTEMA CONTABLE/FRONT-SYS-CONTA-HME`, ejecutar:
+
+```powershell
+.\iniciar-docker.ps1
+```
+
+El script usa `compose.local.yaml`, construye ambas aplicaciones y espera a que
+las tres instancias (API clínica, API contable y servidor web) estén saludables.
+Docker Desktop debe estar abierto con el motor Linux activo. Si Windows solicita
+reiniciar después de instalar Docker o WSL, hacerlo antes de ejecutar el script.
+
+- Clínico: `http://localhost:5100`.
+- Contable: `http://localhost:5150`.
+- Otros puertos: `./iniciar-docker.ps1 -PuertoClinico 5200 -PuertoContable 5250`.
+
+Se utilizan los archivos `.env` de los dos backends, sin copiarlos a las imágenes.
+Los archivos de `storage` permanecen en sus directorios actuales y PostgreSQL
+continúa en Windows, accesible mediante `host.docker.internal`. Sus reglas de
+conexión deben permitir al backend de Docker autenticarse con los usuarios
+existentes. No se ejecutan migraciones ni se restauran bases automáticamente.
+
+La configuración local solo publica los puertos web en la interfaz de loopback y
+utiliza HTTP. `compose.yaml` conserva el despliegue con HTTPS descrito debajo.
+
+```powershell
+docker compose -f compose.local.yaml ps
+docker compose -f compose.local.yaml logs --tail 50
+docker compose -f compose.local.yaml down
+```
+
+Los cambios posteriores del código requieren volver a ejecutar el script para
+reconstruir las imágenes. Estos contenedores sirven las aplicaciones compiladas.
+
+La PC 1 ejecuta Docker Engine para Linux y el plugin Docker Compose con BuildKit. La PC 2 ejecuta PostgreSQL en la red local. Orthanc conserva su dirección actual. Los ejemplos restantes se ejecutan en Linux desde la raíz de FRONT-SYS-CONTA-HME con `compose.yaml`.
 
 ## Preparar el servidor
 
-1. Colocar los cuatro repositorios como carpetas hermanas con sus nombres actuales. Instalar Docker Engine y Compose en la PC 1. Reservar direcciones de red para ambas PCs.
+1. Conservar la estructura `SISTEMA CLINICO/{BACK-SYS-CLINICO-HME,FRONT-SYS-CLINICO-HME}` y `SISTEMA CONTABLE/{BACK-SYS-CONTA-HME,FRONT-SYS-CONTA-HME}` bajo una misma carpeta. Instalar Docker Engine y Compose en la PC 1. Reservar direcciones de red para ambas PCs.
 2. En la PC 2, restaurar los roles y las dos bases desde una copia consistente. Usar una versión de PostgreSQL compatible con los respaldos. Configurar PostgreSQL para escuchar en la interfaz LAN y permitir en el firewall y en `pg_hba.conf` los roles necesarios desde la IP de la PC 1. Validar primero con copias de QA.
 3. Crear `/etc/hme` con permisos 0700. Copiar allí el archivo de entorno del backend clínico como `clinico.env` y el del contable como `contable.env`, con permisos 0600. Conservar el APP_KEY correspondiente a cada instalación y el CLINICO_INTEGRACION_TOKEN compartido. Revisar las variables de la tabla. Si se usa DB_URL, actualizar también esa URL porque puede prevalecer sobre DB_HOST.
 4. Instalar la cadena del certificado y su clave privada como `/etc/hme/tls/fullchain.pem` y `/etc/hme/tls/privkey.pem`. El certificado debe cubrir el nombre o IP que usan las PCs del hospital y su emisor debe ser de confianza para los navegadores. Restringir la lectura de la clave al administrador. Para usar otro directorio, exportar HME_CONFIG_DIR.
