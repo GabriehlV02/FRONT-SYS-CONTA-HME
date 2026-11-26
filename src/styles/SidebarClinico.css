@@ -1,200 +1,211 @@
-/* Sidebar contable con jerarquía, contraste y espaciado del sistema clínico. */
-#root .sistema-contable #system-sidebar {
-  padding: 76px 10px 12px !important;
-  color: #17334d !important;
-  background: #e8f1f7 !important;
-  border-right: 1px solid #cbdde9 !important;
-  box-shadow: 5px 0 20px rgb(10 44 79 / 8%) !important;
-}
-
-#root .sistema-contable #system-sidebar .marca-container {
-  min-height: 148px !important;
-  flex: 0 0 148px !important;
-  margin: 0 6px 8px !important;
-  border-bottom: 1px solid #c5d9e7 !important;
-}
-
-#root .sistema-contable #system-sidebar .sistema-marca {
-  height: 140px !important;
-  min-height: 140px !important;
-  justify-content: center !important;
-  padding: 4px 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-}
-
-#root .sistema-contable #system-sidebar .marca-logo-completo {
-  width: 220px !important;
-  height: 132px !important;
-  max-width: 100% !important;
-  flex: 0 1 220px !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-#root .sistema-contable #system-sidebar .marca-logo-completo img {
-  object-fit: contain !important;
-}
-
-#root .sistema-contable #system-sidebar .marca-logo-compacto,
-#root .sistema-contable #system-sidebar .marca-texto { display: none !important; }
-
-#root .sistema-contable #system-sidebar .sidebar-scroll {
-  min-height: 0 !important;
-  flex: 1 1 auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-#root .sistema-contable #system-sidebar .sistema-nav {
-  min-height: 0 !important;
-  flex: 1 1 auto !important;
-  padding: 12px 4px 18px !important;
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-  scrollbar-color: #9bbbd0 transparent;
-  scrollbar-width: thin;
-}
-
-#root .sistema-contable #system-sidebar .sistema-nav section {
-  padding: 0 0 12px !important;
-  border: 0 !important;
-}
-
-#root .sistema-contable #system-sidebar .sistema-nav section + section {
-  margin-top: 4px !important;
-  padding-top: 7px !important;
-  border-top: 1px dashed #c7dbe8 !important;
-}
-
-#root .sistema-contable #system-sidebar .sistema-nav section > p {
-  margin: 9px 11px 8px !important;
-  color: #327da5 !important;
-  font-size: 11px !important;
-  font-weight: 800 !important;
-  letter-spacing: .09em !important;
-  text-transform: uppercase;
-}
-
-#root .sistema-contable #system-sidebar .sistema-nav .nav-modulo {
-  min-height: 48px !important;
-  height: auto !important;
-  margin: 3px 0 !important;
-  padding: 6px 10px !important;
-  gap: 10px !important;
-  border: 1px solid transparent !important;
-  border-radius: 11px !important;
-  color: #173d5c !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
-
-#root .sistema-contable #system-sidebar .sistema-nav .nav-modulo:hover {
-  border-color: #c8dce9 !important;
-  color: #0b5f91 !important;
-  background: #f4f9fc !important;
-}
-
-#root .sistema-contable #system-sidebar .sistema-nav .nav-modulo.activo {
-  border-color: #174b78 !important;
-  color: #fff !important;
-  background: linear-gradient(120deg, #173d68, #20598b) !important;
-  box-shadow: 0 7px 16px rgb(23 61 104 / 24%) !important;
-}
-
-#root .sistema-contable #system-sidebar .sistema-nav .nav-modulo.activo::before {
-  left: 0 !important;
-  top: 8px !important;
-  width: 4px !important;
-  height: calc(100% - 16px) !important;
-  border-radius: 0 4px 4px 0 !important;
-  background: #22a6d2 !important;
-}
-
-#root .sistema-contable #system-sidebar .sistema-nav .nav-icono,
-#root .sistema-contable #system-sidebar .sistema-nav .nav-modulo.activo .nav-icono {
-  width: 28px !important;
-  min-width: 28px !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  flex: 0 0 28px !important;
-  color: #1e5d86 !important;
-  border: 0 !important;
-  border-radius: 7px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-#root .sistema-contable #system-sidebar .sistema-nav .nav-modulo.activo .nav-icono {
-  color: #fff !important;
-}
-
-#root .sistema-contable #system-sidebar .nav-texto {
-  color: inherit !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  line-height: 1.35 !important;
-  white-space: normal !important;
-}
-
-#root .sistema-contable #system-sidebar .nav-indicador {
-  color: #7597af !important;
-}
-
-#root .sistema-contable #system-sidebar .boton-salir {
-  min-height: 48px !important;
-  flex: 0 0 48px !important;
-  margin: 8px 8px 4px !important;
-  padding: 6px 10px !important;
-  width: calc(100% - 16px) !important;
-  border: 1px solid #8eb0c8 !important;
-  border-radius: 11px !important;
-  color: #173d5c !important;
-  background: #f0f6fa !important;
-}
-
-#root .sistema-contable #system-sidebar .boton-salir:hover {
-  color: #0b5f91 !important;
-  border-color: #4f91b8 !important;
-  background: #fff !important;
-}
-
-#root .sistema-contable #system-sidebar .boton-salir .nav-icono {
-  color: inherit !important;
-}
-
-@media (min-width: 761px) {
-  #root .sistema-contable.sidebar-replegado #system-sidebar .marca-texto,
-  #root .sistema-contable.sidebar-replegado #system-sidebar .sistema-nav section > p,
-  #root .sistema-contable.sidebar-replegado #system-sidebar .nav-texto,
-  #root .sistema-contable.sidebar-replegado #system-sidebar .nav-indicador,
-  #root .sistema-contable.sidebar-replegado #system-sidebar .boton-salir .nav-texto {
-    display: none !important;
+﻿/* Estilos del sidebar en la misma capa que la estructura del sistema. */
+@layer contable-diseno-clinico {
+  #root .sistema-contable #system-sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 270px !important;
+    height: 100dvh !important;
+    padding: 70px 0 12px !important;
+    box-sizing: border-box;
+    color: #243e56 !important;
+    background: #f7fafc !important;
+    border-right: 1px solid #dce6ee !important;
+    box-shadow: none !important;
   }
-
-  #root .sistema-contable.sidebar-replegado #system-sidebar .sistema-nav .nav-modulo,
-  #root .sistema-contable.sidebar-replegado #system-sidebar .boton-salir {
+  #root .sistema-contable #system-sidebar::after { display: none !important; }
+  #root .sistema-contable #system-sidebar .marca-container {
+    display: flex !important;
+    position: relative;
+    flex: 0 0 108px !important;
+    min-height: 108px !important;
+    margin: 0 10px 8px !important;
+    border-bottom: 1px solid #dce6ee !important;
+  }
+  #root .sistema-contable #system-sidebar .sistema-marca {
+    display: flex !important;
+    align-items: center !important;
     justify-content: center !important;
-    padding-inline: 4px !important;
+    width: 100% !important;
+    height: 108px !important;
+    min-height: 108px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
   }
-
-  #root .sistema-contable.sidebar-replegado #system-sidebar .marca-logo-completo {
-    display: none !important;
-  }
-
-  #root .sistema-contable.sidebar-replegado #system-sidebar .marca-logo-compacto {
+  #root .sistema-contable #system-sidebar .marca-logo-completo {
     display: grid !important;
-    width: 46px !important;
-    height: 46px !important;
-    flex-basis: 46px !important;
+    width: 250px !important;
+    height: 72px !important;
+    max-width: 100% !important;
+    flex: 0 1 250px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
   }
-}
-
-@media (max-width: 760px) {
-  #root .sistema-contable #system-sidebar { padding-top: 68px !important; }
-  #root .sistema-contable #system-sidebar .marca-container { min-height: 148px !important; flex-basis: 148px !important; }
-  #root .sistema-contable #system-sidebar .sistema-marca { height: 140px !important; min-height: 140px !important; }
+  #root .sistema-contable #system-sidebar .marca-logo-completo img { object-fit: contain !important; }
+  #root .sistema-contable #system-sidebar .marca-logo-compacto,
+  #root .sistema-contable #system-sidebar .marca-texto { display: none !important; }
+  #root .sistema-contable #system-sidebar .sidebar-scroll {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+  }
+  #root .sistema-contable #system-sidebar .sistema-nav {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 2px 12px 12px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c3d3df transparent;
+  }
+  #root .sistema-contable #system-sidebar .sistema-nav section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 4px 0 6px !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+  #root .sistema-contable #system-sidebar .sistema-nav section + section {
+    padding-top: 4px !important;
+    margin-top: 2px !important;
+    border: 0 !important;
+  }
+  #root .sistema-contable #system-sidebar .sistema-nav section > p {
+    display: flex;
+    align-items: center;
+    min-height: 26px;
+    margin: 0 2px 2px !important;
+    padding: 9px 0 4px !important;
+    color: #718699 !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: .9px !important;
+    line-height: 1.5 !important;
+    text-transform: uppercase;
+  }
+  #root .sistema-contable #system-sidebar .sistema-nav .nav-modulo {
+    position: relative;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    height: auto !important;
+    margin: 1px 0 !important;
+    padding: 10px 12px !important;
+    gap: 12px !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+    color: #304c64 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: left;
+    transform: none !important;
+    transition: background-color .16s ease, color .16s ease;
+  }
+  #root .sistema-contable #system-sidebar .sistema-nav .nav-modulo:hover:not(.activo) {
+    color: #124e7b !important;
+    background: #eaf1f7 !important;
+    border-color: transparent !important;
+  }
+  #root .sistema-contable #system-sidebar .sistema-nav .nav-modulo.activo {
+    color: #fff !important;
+    background: #173e66 !important;
+    border-color: #173e66 !important;
+    box-shadow: none !important;
+  }
+  #root .sistema-contable #system-sidebar .nav-modulo::before,
+  #root .sistema-contable #system-sidebar .nav-modulo::after,
+  #root .sistema-contable #system-sidebar .boton-salir::before,
+  #root .sistema-contable #system-sidebar .boton-salir::after { display: none !important; }
+  #root .sistema-contable #system-sidebar .nav-icono {
+    display: grid !important;
+    place-items: center !important;
+    width: 22px !important;
+    min-width: 22px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    flex: 0 0 22px !important;
+    color: inherit !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #root .sistema-contable #system-sidebar .nav-icono svg { width: 19px; height: 19px; color: inherit !important; }
+  #root .sistema-contable #system-sidebar .nav-texto {
+    flex: 1;
+    min-width: 0;
+    color: inherit !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    white-space: normal !important;
+  }
+  #root .sistema-contable #system-sidebar .nav-indicador { display: none !important; }
+  #root .sistema-contable #system-sidebar .boton-salir {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex: 0 0 44px !important;
+    min-height: 44px !important;
+    width: calc(100% - 24px) !important;
+    margin: 12px 12px 0 !important;
+    padding: 10px 12px !important;
+    border: 1px solid #d5e1eb !important;
+    border-radius: 9px !important;
+    color: #4b6479 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    text-align: left;
+  }
+  #root .sistema-contable #system-sidebar .boton-salir:hover {
+    color: #a63c43 !important;
+    border-color: #ecd0d3 !important;
+    background: #fff5f5 !important;
+  }
+  #root .sistema-contable #system-sidebar button:focus-visible {
+    outline: 3px solid #4697ca !important;
+    outline-offset: -3px;
+  }
+  @media (min-width: 761px) {
+    #root .sistema-contable .sistema-cuerpo { margin-left: 270px !important; }
+    #root .sistema-contable.sidebar-replegado .sistema-cuerpo { margin-left: 76px !important; }
+    #root .sistema-contable.sidebar-replegado #system-sidebar { width: 76px !important; padding-inline: 10px !important; }
+    #root .sistema-contable.sidebar-replegado #system-sidebar .marca-container { margin-inline: 0 !important; }
+    #root .sistema-contable.sidebar-replegado #system-sidebar .marca-logo-completo,
+    #root .sistema-contable.sidebar-replegado #system-sidebar .marca-texto,
+    #root .sistema-contable.sidebar-replegado #system-sidebar .sistema-nav section > p,
+    #root .sistema-contable.sidebar-replegado #system-sidebar .nav-texto { display: none !important; }
+    #root .sistema-contable.sidebar-replegado #system-sidebar .marca-logo-compacto {
+      display: grid !important;
+      width: 38px !important;
+      height: 38px !important;
+      flex: 0 0 38px !important;
+      background: transparent !important;
+      border: 0 !important;
+    }
+    #root .sistema-contable.sidebar-replegado #system-sidebar .nav-modulo,
+    #root .sistema-contable.sidebar-replegado #system-sidebar .boton-salir {
+      width: 48px !important;
+      min-height: 44px !important;
+      margin-inline: auto !important;
+      padding-inline: 0 !important;
+      justify-content: center !important;
+    }
+    #root .sistema-contable.sidebar-replegado #system-sidebar .sistema-nav section + section {
+      margin-top: 10px !important;
+      padding-top: 10px !important;
+      border-top: 1px solid #dce6ee !important;
+    }
+  }
+  @media (max-width: 760px) {
+    #root .sistema-contable #system-sidebar { width: min(270px, 88vw) !important; padding-top: 68px !important; }
+    #root .sistema-contable .sistema-cuerpo { margin-left: 0 !important; }
+    #root .sistema-contable #system-sidebar .nav-modulo { min-height: 46px !important; }
+    #root .sistema-contable #system-sidebar .cerrar-menu { position: absolute; right: -4px; top: 4px; }
+  }
 }
