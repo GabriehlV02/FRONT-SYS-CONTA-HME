@@ -1,5 +1,52 @@
 # Despliegue Clínico y Contable en dos PCs
 
+## Aplicaciones y bases de datos en Docker (Windows)
+
+Desde `SISTEMA CONTABLE/FRONT-SYS-CONTA-HME`, con Docker Desktop abierto:
+
+```powershell
+# Primera copia de las bases existentes de Windows y arranque completo:
+powershell -ExecutionPolicy Bypass -File .\iniciar-docker-bd.ps1 -ImportarBasesActuales
+
+# Siguientes arranques: conserva las bases del volumen, sin volver a importar.
+powershell -ExecutionPolicy Bypass -File .\iniciar-docker-bd.ps1
+```
+
+Esta opción combina `compose.local.yaml` y `compose.postgres.yaml` en el proyecto
+independiente `hme-local-db`. Ejecuta PostgreSQL 17 con las bases
+`sys_clinico_hme` y `sys_conta_hme`, roles separados y un volumen persistente.
+Las API se conectan al servicio `postgres`; no se publica el puerto de la base.
+Clínico se abre en `http://localhost:5100` y Contable en `http://localhost:5150`.
+Detén antes otros contenedores que estén usando esos puertos, o indica
+`-PuertoClinico 5200 -PuertoContable 5250`.
+
+`-ImportarBasesActuales` lee las conexiones de los `.env` existentes y usa
+`pg_dump` de PostgreSQL 17 (ruta alternativa: `-PostgresBin`). No modifica las
+bases de Windows. Rechaza destinos con tablas u otros objetos y API activas;
+cada restauración es transaccional. Las copias de ambas bases se toman por
+separado: evita escrituras en los sistemas mientras se obtiene la copia si
+necesitas consistencia entre ellas. Los respaldos y contraseñas aleatorias
+quedan en `.docker-local/`, excluido de Git y de las imágenes. Conserva esa
+carpeta junto con el volumen; recrear el archivo de contraseñas no cambia las
+credenciales de una base ya inicializada.
+
+Para preparar únicamente PostgreSQL usa `-SoloBaseDatos`. Sin importación, las
+bases empiezan vacías; no se ejecutan migraciones ni seeders automáticamente.
+Los archivos de `storage` siguen en las carpetas actuales de ambos backends.
+
+```powershell
+$compose = @('compose', '-p', 'hme-local-db', '--env-file', '.docker-local/postgres.env', '-f', 'compose.local.yaml', '-f', 'compose.postgres.yaml')
+docker @compose ps
+docker @compose logs --tail 50
+docker @compose down
+```
+
+`down` conserva el volumen. No uses `down -v` si necesitas conservar sus datos.
+Para regresar a las bases de Windows, detén este proyecto y usa
+`iniciar-docker.ps1`; las escrituras nuevas de Docker no se sincronizan a Windows.
+La configuración compartida se puede subir a GitHub; los datos y credenciales
+permanecen únicamente en el equipo.
+
 ## Ejecución local con Docker Desktop en Windows
 
 Desde `SISTEMA CONTABLE/FRONT-SYS-CONTA-HME`, ejecutar:
