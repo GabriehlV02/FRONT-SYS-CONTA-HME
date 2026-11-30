@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hme_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${HME_POSTGRES_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+      HME_CLINICO_PASSWORD: ${HME_CLINICO_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+      HME_CONTABLE_PASSWORD: ${HME_CONTABLE_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deploy/postgres-init.sql:/docker-entrypoint-initdb.d/01-hme.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hme_admin -d postgres && psql -U hme_admin -d postgres -tAc \"SELECT count(*) = 2 FROM pg_database WHERE datname IN ('sys_clinico_hme', 'sys_conta_hme')\" | grep -qx t"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  api-clinica:
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: sys_clinico_hme
+      DB_USERNAME: hme_clinico
+      DB_PASSWORD: ${HME_CLINICO_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+      USUARIOS_DB_CONNECTION: pgsql
+      USUARIOS_DB_HOST: postgres
+      USUARIOS_DB_PORT: "5432"
+      USUARIOS_DB_DATABASE: sys_conta_hme
+      USUARIOS_DB_USERNAME: hme_contable
+      USUARIOS_DB_PASSWORD: ${HME_CONTABLE_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-contable:
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: sys_conta_hme
+      DB_USERNAME: hme_contable
+      DB_PASSWORD: ${HME_CONTABLE_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
