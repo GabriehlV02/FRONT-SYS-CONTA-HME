@@ -1,0 +1,28 @@
+.consultorios-configuracion-barra { display: flex; gap: 12px; padding: 10px; border: 1px solid #c7dfee; border-radius: 8px; background: #f0f7fb; margin-bottom: 12px; }
+.consultorios-configuracion-barra > label { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; padding: 0 12px; border: 1px solid #c0d7e8; border-radius: 6px; background: #fff; }
+.consultorios-configuracion-barra input { min-width: 0; width: 100%; height: 40px; border: 0; font: inherit; font-size: 12px; background: transparent; color: #173d5b; }
+.consultorios-configuracion button, .consultorio-registro-modal button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 14px; border: 1px solid #bfd6e7; border-radius: 6px; background: #fff; color: #175581; font: inherit; font-size: 12px; cursor: pointer; }
+.consultorios-configuracion-barra > button, .consultorio-registro-modal footer > button:last-child { background: #0066ad; color: #fff; border-color: #0066ad; }
+.consultorios-configuracion button:disabled, .consultorio-registro-modal button:disabled { opacity: .5; cursor: default; }
+.consultorios-tabla-scroll { overflow: auto; border: 1px solid #c8dfed; border-radius: 7px; }
+.consultorios-tabla-scroll table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 12px; }
+.consultorios-tabla-scroll th { background: #0066ad; color: #fff; padding: 12px; font-weight: 600; text-align: left; }
+.consultorios-tabla-scroll td { padding: 14px 12px; border-top: 1px solid #d8e7f0; border-right: 1px solid #d8e7f0; }
+.consultorios-tabla-scroll tbody tr:nth-child(even) { background: #f5f9fb; }
+.consultorios-estado { padding: 5px 9px; border-radius: 5px; color: #0066ad; background: #e5f3f5; font-size: 11px; }
+.consultorios-tabla-scroll .consultorios-vacio { text-align: center; padding: 24px; color: #648097; }
+.consultorio-registro-modal { padding: 0; width: min(570px, calc(100vw - 28px)); max-width: none; max-height: calc(100dvh - 28px); border: 1px solid #c0d8e8; border-radius: 12px; color: #173d5b; background: #fff; box-shadow: 0 24px 70px #153e5f44; }
+.consultorio-registro-modal::backdrop { background: #14375499; }
+.consultorio-registro-modal * { box-sizing: border-box; }
+.consultorio-registro-modal header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #d8e7f0; }
+.consultorio-registro-modal header h2 { font-size: 19px; margin: 0 0 6px; }
+.consultorio-registro-modal header p { margin: 0; font-size: 12px; color: #648097; }
+.consultorio-registro-modal fieldset { display: grid; gap: 18px; border: 0; margin: 0; padding: 22px; min-width: 0; }
+.consultorio-registro-modal label { display: grid; gap: 7px; font-size: 13px; font-weight: 600; }
+.consultorio-registro-modal :is(input, select) { width: 100%; min-width: 0; height: 42px; border: 1px solid #bfd6e7; border-radius: 6px; background: #fff; color: #173d5b; padding: 10px; font: inherit; font-weight: 400; }
+.consultorio-registro-modal footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid #d8e7f0; }
+.consultorio-registro-modal :is(input, select, button):focus-visible, .consultorios-configuracion :is(input, button):focus-visible { outline: 3px solid #1685bd; outline-offset: 2px; }
+.consultorios-error { color: #9c293b; background: #fff0f0; padding: 12px; border-radius: 6px; font-size: 13px; }
+.consultorio-registro-modal .consultorios-error { margin: 14px 22px 0; }
+.consultorios-exito { color: #236143; background: #eaf8f2; padding: 12px; border-radius: 6px; font-size: 13px; }
+@media(max-width: 560px) { .consultorios-configuracion-barra { flex-wrap: wrap; } .consultorios-configuracion-barra > label { flex-basis: 100%; } .consultorio-registro-modal fieldset { padding: 16px; } }

@@ -1,4 +1,5 @@
-﻿import ModalRegistroPaciente from '../../usuarios/subvistas/ModalRegistroPaciente';
+import { usePagosAutomaticos } from '../../../utils/usePagosAutomaticos';
+import ModalRegistroPaciente from '../../usuarios/subvistas/ModalRegistroPaciente';
 import { apiFetch } from '@ui/auth';
 import { AvisoTemporal } from '@ui/components/AvisoTemporal';
 import { useEffect, useMemo, useState } from 'react';
@@ -163,8 +164,9 @@ export function PuntoVentaView() {
     (totalPago, pago) => totalPago + Math.max(Number(pago.monto) || 0, 0),
     0,
   );
-  const pendiente = Math.max(total - pagado, 0);
-  const cambio = Math.max(pagado - total, 0);
+  const pendiente = Math.max(Math.round((total - pagado) * 100), 0) / 100;
+  const cambio = Math.max(Math.round((pagado - total) * 100), 0) / 100;
+  usePagosAutomaticos(total, pagos, setPagos);
   const agregar = (item: ItemVenta) => {
     if (!cajaId) { setMensaje('Selecciona una caja habilitada antes de agregar productos.'); return; }
     if (item.tipo !== 'Servicio' && !almacen) { setMensaje('Selecciona un almacén de salida antes de agregar productos.'); return; }

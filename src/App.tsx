@@ -1,15 +1,18 @@
-﻿import { SystemApp } from '@ui/SystemApp';
+import { SystemApp } from '@ui/SystemApp';
 import type { SystemConfig } from '@ui/types';
 import type { IconName } from '@ui/components/Icon';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { TableEnhancer } from '@ui/components/TableEnhancer';
 
+const DoctoresView = lazy(() => import('./flows/inventario/DoctoresView').then(module => ({ default: module.DoctoresView })));
 const InventarioView = lazy(() => import('./flows/inventario/InventarioView').then((module) => ({ default: module.InventarioView })));
 const MovimientosView = lazy(() => import('./flows/movimientos/MovimientosView').then((module) => ({ default: module.MovimientosView })));
 const UsuariosView = lazy(() => import('./flows/usuarios/UsuariosView').then((module) => ({ default: module.UsuariosView })));
 const VentasView = lazy(() => import('./flows/ventas/VentasView').then((module) => ({ default: module.VentasView })));
 const AlmacenesView = lazy(() => import('./flows/almacenes/AlmacenesView').then((module) => ({ default: module.AlmacenesView })));
 const DashboardContable = lazy(() => import('./flows/resumen/DashboardContable').then((module) => ({ default: module.DashboardContable })));
+const StockBajoView = lazy(() => import('./flows/almacenes/StockBajoView').then(module => ({ default: module.StockBajoView })));
+const ControlesVencimientoView = lazy(() => import('./flows/almacenes/ControlesVencimientoView').then((module) => ({ default: module.ControlesVencimientoView })));
 const NotificacionesView = lazy(() => import('./flows/notificaciones/NotificacionesView').then((module) => ({ default: module.NotificacionesView })));
 const ConfiguracionView = lazy(() => import('./flows/configuracion/ConfiguracionView').then((module) => ({ default: module.ConfiguracionView })));
 
@@ -31,7 +34,11 @@ export const modules: {
     group: 'GENERAL',
     description: 'Panorama de la actividad administrativa del hospital.',
   },
+  { id: 'medicos', name: 'Médicos y profesionales', icon: 'users', group: 'DOCTORES', description: 'Administra los perfiles profesionales del hospital.' },
+  { id: 'horarios-medicos', name: 'Horarios de atención', icon: 'calendar', group: 'DOCTORES', description: 'Registra los turnos semanales de atención de cada médico.' },
   { id: 'notificaciones', name: 'Notificaciones', icon: 'bell', group: 'GENERAL', description: 'Consulta los avisos y cambios recientes.' },
+  { id: 'stock-bajo', name: 'Stock bajo', icon: 'package', group: 'ALMACENES', description: 'Revisa existencias bajas y los movimientos de cada producto.' },
+  { id: 'vencimientos', name: 'Productos por vencer', icon: 'calendar', group: 'ALMACENES', description: 'Consulta los lotes próximos a vencer y vencidos con existencias.' },
   {
     id: 'ventas',
     name: 'Ventas',
@@ -126,14 +133,20 @@ const config: SystemConfig = {
     },
   ],
   modules,
-  sidebarGroups: ['GENERAL', 'VENTAS', 'ALMACENES', 'MOVIMIENTOS', 'ADMINISTRACION'],
+  sidebarGroups: ['GENERAL', 'VENTAS', 'ALMACENES', 'DOCTORES', 'MOVIMIENTOS', 'ADMINISTRACION'],
   renderModule: (id, select, activeId, session) =>
     id === 'resumen' ? (
       <VistaDiferida><DashboardContable onSelect={select} /></VistaDiferida>
     ) : id === 'notificaciones' ? (
       <VistaDiferida><NotificacionesView onSelect={select} /></VistaDiferida>
+    ) : id === 'stock-bajo' ? (
+      <VistaDiferida><StockBajoView /></VistaDiferida>
+    ) : id === 'vencimientos' ? (
+      <VistaDiferida><ControlesVencimientoView /></VistaDiferida>
     ) : id === 'ventas' ? (
       <VistaDiferida><VentasView activeId={activeId} /></VistaDiferida>
+    ) : id === 'medicos' || id === 'horarios-medicos' ? (
+      <VistaDiferida><DoctoresView key={id} horarios={id === 'horarios-medicos'} puedeGestionar={session?.permissions.includes('INVENTARIO_GESTIONAR') === true && session?.administraCatalogo === true} /></VistaDiferida>
     ) : id === 'inventario' ? (
       <VistaDiferida><InventarioView activeId={activeId} permisos={session?.permissions ?? []} administraCatalogo={session?.administraCatalogo} /></VistaDiferida>
     ) : id === 'almacenes' ? (

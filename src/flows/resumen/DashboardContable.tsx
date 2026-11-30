@@ -64,7 +64,7 @@ export function DashboardContable({ onSelect }: { onSelect: (id: string) => void
     return { hoy, dias, ventasHoy, ingresosMes, ranking: [...ranking.values()].sort((a, b) => b.cantidad - a.cantidad).slice(0, 5), agotados };
   }, [ventas, inventario]);
   const maximo = Math.max(1, ...datos.dias.map(dia => dia.total));
-  const accesos = [['ventas', 'cart', 'Nueva venta'], ['inventario', 'plus', 'Crear producto'], ['inventario', 'package', 'Inventario'], ['ventas', 'fileText', 'Gestión ventas'], ['usuarios', 'users', 'Usuarios']] as const;
+  const accesos = [['ventas', 'cart', 'Nueva venta'], ['inventario', 'plus', 'Crear producto'], ['inventario', 'package', 'Inventario'], ['vencimientos', 'calendar', 'Productos por vencer'], ['stock-bajo', 'package', 'Stock bajo'], ['ventas', 'fileText', 'Gestión ventas'], ['usuarios', 'users', 'Usuarios']] as const;
   const metricas = [
     { label: 'Productos e insumos', value: inventario ? String(inventario.items.length) : '—', note: errorInventario || (inventario ? 'Ítems activos accesibles' : 'Cargando inventario…'), icon: 'package' as const },
     { label: 'Ventas de hoy', value: ventas ? String(datos.ventasHoy) : '—', note: errorVentas || (ventas ? 'Ventas completadas' : 'Cargando ventas…'), icon: 'fileText' as const },

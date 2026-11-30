@@ -1,4 +1,13 @@
 .sistema-contable .controles-vencimiento { display:grid; gap:16px; min-width:0; padding:0; color:#17334d; }
+.sistema-contable .control-filtros { display:grid; grid-template-columns:minmax(150px,.8fr) minmax(180px,1fr) minmax(200px,1.5fr); gap:12px; }
+.sistema-contable .control-filtros label { display:grid; align-content:start; gap:6px; min-width:0; color:#294b61; font-size:12px; font-weight:600; }
+.sistema-contable .control-filtros :is(input,select) { box-sizing:border-box; width:100%; min-width:0; min-height:40px; padding:8px 10px; border:1px solid #b6ccd9; border-radius:7px; background:#fff; color:#17334d; font:inherit; }
+.sistema-contable .control-filtros :is(input,select):focus-visible, .sistema-contable .control-resumen button:focus-visible { outline:2px solid #0b6eae; outline-offset:2px; }
+.sistema-contable .control-conteo { margin:0; color:#48677e; font-size:12px; }
+@layer contable-corporativo { .sistema-contable .controles-vencimiento .control-resumen button > strong { font-size:28px !important; line-height:1.15; font-variant-numeric:tabular-nums; } }
+.control-solo-lectores { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:850px) { .sistema-contable .control-filtros { grid-template-columns:repeat(2,minmax(0,1fr)); } .sistema-contable .control-busqueda { grid-column:1/-1; } }
+@media(max-width:480px) { .sistema-contable .control-filtros { grid-template-columns:minmax(0,1fr); } .sistema-contable .control-busqueda { grid-column:auto; } }
 .sistema-contable .control-cabecera { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:2px 0 4px; }
 .sistema-contable .control-cabecera>div:first-child>span { color:#0b6eae; font-size:10px; font-weight:850; letter-spacing:.1em; }
 .sistema-contable .control-cabecera h2 { margin:5px 0 6px; color:#153e6d; font-size:22px; line-height:1.2; }

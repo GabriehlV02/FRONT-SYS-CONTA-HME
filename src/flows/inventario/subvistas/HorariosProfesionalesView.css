@@ -1,0 +1,63 @@
+.horarios-profesionales { background: #fff; border: 1px solid #c8dfed; border-radius: 12px; padding: 18px; color: #153d5c; }
+.horarios-profesionales button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 13px; border: 1px solid #bfd6e7; border-radius: 6px; color: #175581; background: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.horarios-profesionales button:disabled { opacity: .5; cursor: default; }
+.horarios-profesionales :is(input, button):focus-visible { outline: 3px solid #1685bd; outline-offset: 2px; }
+.horarios-profesionales .horarios-profesionales-guardar { color: #fff; border-color: #0066ad; background: #0066ad; }
+.horarios-lista-barra { display: flex; align-items: center; gap: 18px; padding: 14px; border: 1px solid #c8dfed; border-radius: 8px; background: #f0f7fb; }
+.horarios-lista-barra > label { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 0 12px; border: 1px solid #bfd6e7; border-radius: 6px; background: #fff; }
+.horarios-lista-barra input { min-width: 0; width: 100%; border: 0; background: transparent; height: 42px; color: #173d5b; font: inherit; font-size: 13px; }
+.horarios-lista-barra > span { color: #52738c; font-size: 12px; white-space: nowrap; }
+.horarios-doctores-lista { margin-top: 14px; }
+.horarios-doctor-fila { display: grid; grid-template-columns: 42px minmax(160px, 1fr) minmax(160px, 230px) auto; gap: 16px; align-items: center; padding: 20px 8px; border-bottom: 1px solid #deebf3; }
+.horarios-doctor-fila:last-child { border-bottom: 0; }
+.horarios-doctor-icono { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 9px; color: #1769a2; background: #e7f3f9; flex-shrink: 0; }
+.horarios-doctor-identidad h3 { margin: 0 0 6px; font-size: 15px; }
+.horarios-doctor-identidad p, .horarios-doctor-identidad small { margin: 0; color: #52738c; font-size: 12px; }
+.horarios-doctor-resumen { display: grid; gap: 6px; justify-items: start; }
+.horarios-doctor-resumen > span { background: #f1f4f7; color: #63798d; padding: 5px 9px; border-radius: 5px; font-size: 11px; }
+.horarios-doctor-resumen > span.con-horario { background: #e8f6ef; color: #236143; }
+.horarios-doctor-resumen small { font-size: 11px; color: #52738c; }
+.horarios-lista-vacia { text-align: center; padding: 32px 10px; font-size: 13px; }
+.horarios-registro-modal { width: min(940px, calc(100vw - 28px)); max-width: none; max-height: calc(100dvh - 28px); padding: 0; box-shadow: 0 24px 70px #163b5c44; }
+.horarios-registro-modal::backdrop { background: #12304d99; }
+.horarios-registro-modal * { box-sizing: border-box; }
+.horarios-registro-modal > form { margin: 0; }
+.horarios-modal-cabecera { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #dce8ef; }
+.horarios-modal-cabecera > div { flex: 1; min-width: 0; }
+.horarios-modal-cabecera h2 { margin: 0 0 5px; font-size: 19px; }
+.horarios-modal-cabecera p { margin: 0; font-size: 12px; color: #52738c; }
+.horarios-modal-contenido { padding: 16px 22px; max-height: 66dvh; overflow: auto; }
+.horarios-modal-indicacion { margin: 0 0 16px; color: #52738c; font-size: 12px; line-height: 1.6; }
+.horarios-modal-dia { display: grid; grid-template-columns: 155px minmax(0, 1fr); gap: 18px; border: 1px solid #dce8ef; border-radius: 8px; margin-bottom: 10px; padding: 14px; background: #f6f8fa; }
+.horarios-modal-dia.habilitado { border-color: #a8cfe8; background: #fff; }
+.horarios-dia-activar { display: grid; grid-template-columns: 20px 1fr; align-content: start; align-items: center; gap: 6px 8px; padding-top: 6px; cursor: pointer; }
+.horarios-dia-activar input { appearance: auto; width: 18px; height: 18px; margin: 0; accent-color: #0066ad; }
+.horarios-dia-activar strong { font-size: 13px; }
+.horarios-dia-activar span { grid-column: 2; font-size: 11px; color: #698294; }
+.horarios-modal-dia fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.horarios-modal-intervalo { display: grid; grid-template-columns: minmax(95px, 1fr) minmax(95px, 1fr) minmax(110px, 1.3fr) auto; align-items: end; gap: 10px; margin-bottom: 8px; }
+.horarios-modal-intervalo label { display: grid; gap: 5px; font-size: 11px; color: #45667f; }
+.horarios-modal-intervalo input { width: 100%; min-width: 0; height: 38px; padding: 7px 8px; font: inherit; color: #173d5b; border: 1px solid #bfd6e7; border-radius: 5px; background: #fff; }
+.horarios-modal-intervalo > button { height: 38px; padding: 8px; }
+.horarios-modal-dia fieldset:disabled { opacity: .45; }
+.horarios-profesionales .horarios-anadir-intervalo { padding: 5px 8px; font-size: 11px; }
+.horarios-fin-semana summary { cursor: pointer; padding: 10px 0; font-size: 12px; color: #52738c; }
+.horarios-modal-pie { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 22px; border-top: 1px solid #dce8ef; background: #fff; }
+.horarios-modal-pie > span { font-size: 12px; color: #52738c; }
+.horarios-modal-pie > div { display: flex; gap: 10px; }
+.horarios-profesionales-error { background: #fff0f0; color: #9c293b; padding: 12px; border-radius: 6px; font-size: 13px; }
+.horarios-profesionales-exito { background: #eaf8f2; color: #236143; padding: 12px; border-radius: 6px; font-size: 13px; }
+.horarios-profesionales-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 750px) { .horarios-doctor-fila { grid-template-columns: 42px minmax(0, 1fr); gap: 12px; } .horarios-doctor-resumen { grid-column: 2; } .horarios-doctor-fila > button { grid-column: 2; justify-self: start; } .horarios-modal-dia { grid-template-columns: 1fr; gap: 12px; } .horarios-dia-activar { grid-template-columns: 20px 1fr auto; padding: 0; } .horarios-dia-activar span { grid-column: auto; } }
+@media (max-width: 480px) { .horarios-profesionales { padding: 12px; } .horarios-lista-barra { flex-wrap: wrap; gap: 12px; } .horarios-lista-barra > label { flex-basis: 100%; } .horarios-lista-barra input { font-size: 12px; } .horarios-registro-modal { padding: 0; } .horarios-modal-cabecera, .horarios-modal-contenido, .horarios-modal-pie { padding: 12px; } .horarios-modal-cabecera > .horarios-doctor-icono { display: none; } .horarios-modal-cabecera h2 { font-size: 17px; } .horarios-modal-dia { padding: 10px; } .horarios-modal-intervalo { grid-template-columns: 1fr 1fr auto; } .horarios-modal-intervalo label:nth-child(3) { grid-column: 1 / 3; grid-row: 2; } .horarios-modal-intervalo > button { grid-column: 3; grid-row: 2; } .horarios-modal-pie { flex-wrap: wrap; } }.horarios-sede { padding: 14px; margin-bottom: 16px; border: 1px solid #c9dfed; border-radius: 8px; background: #eff7fc; }
+.horarios-sede > label { display: grid; gap: 7px; font-size: 13px; font-weight: 600; }
+.horarios-sede > small { display: block; margin-top: 8px; color: #58788f; line-height: 1.5; font-size: 11px; }
+.horarios-buscador { position: relative; min-width: 0; font-weight: 400; }
+.horarios-buscador-control { display: flex; align-items: center; gap: 6px; padding-right: 10px; border: 1px solid #bfd6e7; border-radius: 5px; background: #fff; }
+.horarios-buscador-control input, .horarios-modal-intervalo .horarios-buscador-control input { border: 0; box-shadow: none; min-width: 0; width: 100%; height: 38px; padding: 7px 8px; background: transparent; color: #173d5b; font: inherit; }
+.horarios-buscador-control svg { flex-shrink: 0; color: #6c8ca3; }
+.horarios-buscador-resultados { position: absolute; z-index: 25; top: calc(100% + 4px); left: 0; right: 0; min-width: 0; max-height: 190px; overflow: auto; border: 1px solid #aacce3; border-radius: 6px; padding: 4px; background: #fff; box-shadow: 0 8px 22px #153e5f22; }
+.horarios-profesionales .horarios-buscador-resultados > button { display: grid; justify-content: stretch; gap: 4px; width: 100%; border: 0; border-radius: 4px; padding: 9px; text-align: left; font-size: 12px; white-space: normal; }
+.horarios-buscador-resultados > button[aria-selected=true], .horarios-buscador-resultados > button:hover { background: #eaf5fc; color: #175581; }
+.horarios-buscador-resultados small { color: #65839a; font-weight: 400; font-size: 11px; }
+.horarios-buscador-resultados > p { margin: 0; padding: 10px; color: #65839a; font-size: 12px; }
