@@ -1,4 +1,4 @@
-# Despliegue Clínico y Contable en dos PCs
+# Despliegue de los sistemas hospitalarios
 
 ## Aplicaciones y bases de datos en Docker (Windows)
 
@@ -12,11 +12,32 @@ powershell -ExecutionPolicy Bypass -File .\iniciar-docker-bd.ps1 -ImportarBasesA
 powershell -ExecutionPolicy Bypass -File .\iniciar-docker-bd.ps1
 ```
 
-Esta opción combina `compose.local.yaml` y `compose.postgres.yaml` en el proyecto
+Esta opción combina `compose.local.yaml`, `compose.postgres.yaml` y
+`compose.apps.yaml` en el proyecto
 independiente `hme-local-db`. Ejecuta PostgreSQL 17 con las bases
-`sys_clinico_hme` y `sys_conta_hme`, roles separados y un volumen persistente.
+`sys_clinico_hme`, `sys_conta_hme`, `sys_estudios_hme` y `sys_rrhh_hme`,
+roles separados y un volumen persistente.
 Las API se conectan al servicio `postgres`; no se publica el puerto de la base.
-Clínico se abre en `http://localhost:5100` y Contable en `http://localhost:5150`.
+Las interfaces compiladas se sirven desde Nginx con compresión y caché de
+archivos versionados; no necesitan servidores Vite de desarrollo.
+
+| Sistema | Dirección local |
+| --- | --- |
+| Clínico | http://localhost:5100 |
+| Contable | http://localhost:5150 |
+| Estudios / portal del paciente | http://localhost:5107 |
+| Recursos Humanos | http://localhost:5164 |
+| Página del hospital | http://localhost:5180 |
+
+Estudios comparte el proyecto y la red interna con Clínico, en un contenedor
+separado. La integración de signos vitales e historial utiliza un token
+compartido generado en `.docker-local/postgres.env`. RRHH usa su propia base;
+sus archivos persistentes siguen en `BACK-SYS-RRHH-HME/data`.
+Los backends no publican puertos al equipo: Nginx dirige las solicitudes a cada API.
+El enlace de la página al portal usa el puerto de Estudios configurado en la compilación.
+
+Los puertos se pueden cambiar con `-PuertoEstudios`, `-PuertoRRHH` y `-PuertoPagina`,
+además de los parámetros de Clínico y Contable.
 Detén antes otros contenedores que estén usando esos puertos, o indica
 `-PuertoClinico 5200 -PuertoContable 5250`.
 
@@ -31,11 +52,16 @@ carpeta junto con el volumen; recrear el archivo de contraseñas no cambia las
 credenciales de una base ya inicializada.
 
 Para preparar únicamente PostgreSQL usa `-SoloBaseDatos`. Sin importación, las
-bases empiezan vacías; no se ejecutan migraciones ni seeders automáticamente.
-Los archivos de `storage` siguen en las carpetas actuales de ambos backends.
+bases de Clínico y Contable empiezan vacías y no ejecutan migraciones ni seeders
+automáticamente. Estudios sí aplica sus migraciones en su base independiente;
+RRHH prepara su esquema al iniciar. Los archivos de `storage` de Clínico y
+Contable siguen en sus carpetas actuales; Estudios usa el volumen `estudios-storage`.
+Las bases originales de Windows y SQLite no se eliminan. Antes de trasladar una
+instalación con datos de Estudios o RRHH, respáldalos e impórtalos en sus bases
+de destino; `-ImportarBasesActuales` solo copia Clínico y Contable.
 
 ```powershell
-$compose = @('compose', '-p', 'hme-local-db', '--env-file', '.docker-local/postgres.env', '-f', 'compose.local.yaml', '-f', 'compose.postgres.yaml')
+$compose = @('compose', '-p', 'hme-local-db', '--env-file', '.docker-local/postgres.env', '-f', 'compose.local.yaml', '-f', 'compose.postgres.yaml', '-f', 'compose.apps.yaml')
 docker @compose ps
 docker @compose logs --tail 50
 docker @compose down

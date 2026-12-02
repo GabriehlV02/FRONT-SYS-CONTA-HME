@@ -1,0 +1,129 @@
+services:
+  init-apps:
+    image: postgres:17-bookworm
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGUSER: hme_admin
+      PGPASSWORD: ${HME_POSTGRES_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+      HME_ESTUDIOS_PASSWORD: ${HME_ESTUDIOS_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+      HME_RRHH_PASSWORD: ${HME_RRHH_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+    command: ["psql", "-d", "postgres", "-f", "/init-apps.sql"]
+    volumes:
+      - ./deploy/postgres-apps.sql:/init-apps.sql:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-clinica:
+    environment:
+      PERFIL_SIGNOS_TOKEN: ${HME_PERFIL_SIGNOS_TOKEN:?Ejecuta iniciar-docker-bd.ps1}
+    volumes:
+      - ./deploy/php-performance.ini:/usr/local/etc/php/conf.d/zz-performance.ini:ro
+
+  api-contable:
+    volumes:
+      - ./deploy/php-performance.ini:/usr/local/etc/php/conf.d/zz-performance.ini:ro
+
+  api-estudios:
+    build:
+      context: ../../SISTEMA PAGE Y PACIENTES/BACK-SYS-ESTUDIOS-HME
+      dockerfile: ../../SISTEMA CONTABLE/FRONT-SYS-CONTA-HME/deploy/Api.Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: ../../SISTEMA PAGE Y PACIENTES/BACK-SYS-ESTUDIOS-HME/.env
+        format: raw
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:${ESTUDIOS_DOCKER_PORT:-5107}
+      LOG_CHANNEL: stderr
+      DB_URL: ""
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: sys_estudios_hme
+      DB_USERNAME: hme_estudios
+      DB_PASSWORD: ${HME_ESTUDIOS_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+      CLINICO_API_URL: http://api-clinica
+      PERFIL_SIGNOS_TOKEN: ${HME_PERFIL_SIGNOS_TOKEN:?Ejecuta iniciar-docker-bd.ps1}
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+    command: ["sh", "-c", "php artisan migrate --force --no-interaction && php artisan config:cache && php artisan route:cache && apache2-foreground"]
+    volumes:
+      - estudios-storage:/var/www/html/storage
+      - ./deploy/php-performance.ini:/usr/local/etc/php/conf.d/zz-performance.ini:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    depends_on:
+      init-apps:
+        condition: service_completed_successfully
+      api-clinica:
+        condition: service_healthy
+
+  api-rrhh:
+    build:
+      context: ../../SISTEMA DE RECURSOS HUMANOS/BACK-SYS-RRHH-HME
+      dockerfile: ../../SISTEMA CONTABLE/FRONT-SYS-CONTA-HME/deploy/Rrhh.Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "5065"
+      RRHH_DB_HOST: postgres
+      RRHH_DB_PORT: "5432"
+      RRHH_DB_DATABASE: sys_rrhh_hme
+      RRHH_DB_USERNAME: hme_rrhh
+      RRHH_DB_PASSWORD: ${HME_RRHH_PASSWORD:?Ejecuta iniciar-docker-bd.ps1}
+      RRHH_DATA_DIR: /app/data
+      FRONTEND_ORIGINS: http://localhost:${RRHH_DOCKER_PORT:-5164},http://localhost:${PAGE_DOCKER_PORT:-5180},http://127.0.0.1:${RRHH_DOCKER_PORT:-5164},http://127.0.0.1:${PAGE_DOCKER_PORT:-5180}
+    volumes:
+      - type: bind
+        source: ../../SISTEMA DE RECURSOS HUMANOS/BACK-SYS-RRHH-HME/data
+        target: /app/data
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5065/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      init-apps:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      dockerfile: WebApps.Dockerfile
+      additional_contexts:
+        estudios: ../../SISTEMA PAGE Y PACIENTES/FRONT-SYS-ESTUDIOS-HME
+        page: ../../SISTEMA PAGE Y PACIENTES/HospitalPage
+        rrhh: ../../SISTEMA DE RECURSOS HUMANOS/FRONT-SYS-RRHH-HME
+      args:
+        ESTUDIOS_DOCKER_PORT: ${ESTUDIOS_DOCKER_PORT:-5107}
+        PAGE_DOCKER_PORT: ${PAGE_DOCKER_PORT:-5180}
+    ports:
+      - "127.0.0.1:${ESTUDIOS_DOCKER_PORT:-5107}:5007"
+      - "127.0.0.1:${RRHH_DOCKER_PORT:-5164}:5064"
+      - "127.0.0.1:${PAGE_DOCKER_PORT:-5180}:5173"
+    volumes:
+      - ./deploy/nginx.apps.conf:/etc/nginx/conf.d/apps.conf:ro
+    depends_on:
+      api-estudios:
+        condition: service_healthy
+      api-rrhh:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "for port in 5000 5050 5007 5064 5173; do wget -q -O /dev/null http://127.0.0.1:$$port/health || exit 1; done"]
+      interval: 10s
+      timeout: 8s
+      retries: 4
+
+volumes:
+  estudios-storage:

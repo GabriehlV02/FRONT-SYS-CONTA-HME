@@ -1,12 +1,17 @@
 param(
     [ValidateRange(1024, 65535)][int]$PuertoClinico = 5100,
     [ValidateRange(1024, 65535)][int]$PuertoContable = 5150,
+    [ValidateRange(1024, 65535)][int]$PuertoEstudios = 5107,
+    [ValidateRange(1024, 65535)][int]$PuertoRRHH = 5164,
+    [ValidateRange(1024, 65535)][int]$PuertoPagina = 5180,
     [switch]$ImportarBasesActuales,
     [string]$PostgresBin = 'C:/Program Files/PostgreSQL/17/bin',
     [switch]$SoloBaseDatos
 )
 $ErrorActionPreference = 'Stop'
 if ($PuertoClinico -eq $PuertoContable) { throw 'Los puertos deben ser diferentes.' }
+$puertos = @($PuertoClinico, $PuertoContable, $PuertoEstudios, $PuertoRRHH, $PuertoPagina)
+if (($puertos | Select-Object -Unique).Count -ne 5) { throw 'Cada sistema debe tener un puerto diferente.' }
 $dockerExe = (Get-Command docker -ErrorAction Stop).Source
 & $dockerExe info --format '{{.ServerVersion}}'
 if ($LASTEXITCODE -ne 0) { throw 'Abre Docker Desktop y espera a que inicie el motor Linux.' }
@@ -27,11 +32,31 @@ if (-not (Test-Path -LiteralPath $archivoEntorno)) {
     }
     [System.IO.File]::WriteAllLines($archivoEntorno, $credenciales)
 }
+# Extend existing installations without rotating credentials or recreating databases.
+$entornoExistente = [System.IO.File]::ReadAllText($archivoEntorno)
+foreach ($nombre in @('HME_ESTUDIOS_PASSWORD', 'HME_RRHH_PASSWORD', 'HME_PERFIL_SIGNOS_TOKEN')) {
+    if ($entornoExistente -notmatch "(?m)^$nombre=.+$") {
+        $bytes = New-Object byte[] 32
+        $generador = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+        try { $generador.GetBytes($bytes) } finally { $generador.Dispose() }
+        $nuevoValor = [Convert]::ToBase64String($bytes)
+        if ($entornoExistente -match "(?m)^$nombre=.*$") {
+            $entornoExistente = [regex]::Replace($entornoExistente, "(?m)^$nombre=.*$", "$nombre=$nuevoValor")
+        } else {
+            $entornoExistente = $entornoExistente.TrimEnd() + "`n$nombre=$nuevoValor`n"
+        }
+    }
+}
+[System.IO.File]::WriteAllText($archivoEntorno, $entornoExistente, (New-Object System.Text.UTF8Encoding($false)))
 $env:CLINICO_DOCKER_PORT = [string]$PuertoClinico
 $env:CONTABLE_DOCKER_PORT = [string]$PuertoContable
+$env:ESTUDIOS_DOCKER_PORT = [string]$PuertoEstudios
+$env:RRHH_DOCKER_PORT = [string]$PuertoRRHH
+$env:PAGE_DOCKER_PORT = [string]$PuertoPagina
 $compose = @('compose', '--project-name', 'hme-local-db', '--env-file', $archivoEntorno,
     '-f', (Join-Path $PSScriptRoot 'compose.local.yaml'),
-    '-f', (Join-Path $PSScriptRoot 'compose.postgres.yaml'))
+    '-f', (Join-Path $PSScriptRoot 'compose.postgres.yaml'),
+    '-f', (Join-Path $PSScriptRoot 'compose.apps.yaml'))
 function Invoke-Compose {
     param([string[]]$Argumentos)
     & $dockerExe @compose @Argumentos
@@ -102,9 +127,13 @@ if ($ImportarBasesActuales) {
     }
 }
 if (-not $SoloBaseDatos) {
+    Invoke-Compose -Argumentos @('up', '-d', 'init-apps')
     Invoke-Compose -Argumentos @('--parallel', '1', 'build')
     Invoke-Compose -Argumentos @('up', '-d', '--wait', '--wait-timeout', '180')
     Write-Host "Clinico: http://localhost:$PuertoClinico"
     Write-Host "Contable: http://localhost:$PuertoContable"
+    Write-Host "Estudios: http://localhost:$PuertoEstudios"
+    Write-Host "RRHH: http://localhost:$PuertoRRHH"
+    Write-Host "Pagina del hospital: http://localhost:$PuertoPagina"
 }
 Write-Host 'PostgreSQL en Docker: proyecto hme-local-db, volumen postgres-data. Las bases de Windows se conservan.'
