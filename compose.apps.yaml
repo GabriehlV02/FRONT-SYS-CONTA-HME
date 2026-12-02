@@ -16,6 +16,7 @@ services:
         condition: service_healthy
 
   api-clinica:
+    command: ["sh", "-c", "php artisan migrate --force --no-interaction --path=database/migrations/2026_12_02_101301_create_activos_emergencias_table.php --path=database/migrations/2026_12_02_103941_add_tipo_to_activos_emergencias_table.php && apache2-foreground"]
     environment:
       PERFIL_SIGNOS_TOKEN: ${HME_PERFIL_SIGNOS_TOKEN:?Ejecuta iniciar-docker-bd.ps1}
     volumes:
