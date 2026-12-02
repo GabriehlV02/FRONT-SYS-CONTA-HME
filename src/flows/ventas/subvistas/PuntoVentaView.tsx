@@ -1,3 +1,5 @@
+import BuscadorClienteVenta from '../componentes/BuscadorClienteVenta';
+import '../componentes/CarritoVenta.css';
 import { usePagosAutomaticos } from '../../../utils/usePagosAutomaticos';
 import ModalRegistroPaciente from '../../usuarios/subvistas/ModalRegistroPaciente';
 import { apiFetch } from '@ui/auth';
@@ -75,6 +77,8 @@ export function PuntoVentaView() {
   const [buscarPaciente, setBuscarPaciente] = useState('');
   const [registroPacienteAbierto, setRegistroPacienteAbierto] = useState(false);
   const [errorPacientes, setErrorPacientes] = useState('');
+  const [cargandoPacientes, setCargandoPacientes] = useState(false);
+  const [consultaResultados, setConsultaResultados] = useState('');
   const [clienteModo, setClienteModo] = useState<
     'inicio' | 'buscar' | 'registrar'
   >('inicio');
@@ -99,7 +103,11 @@ export function PuntoVentaView() {
     setContextoDestino(document.getElementById('ventas-contexto-slot'));
   }, []);
   useEffect(() => {
-    if(clienteModo !== 'buscar') return;
+    setClientesRegistrados([]);
+    setErrorPacientes('');
+    setConsultaResultados('');
+    if(clienteModo !== 'buscar' || !buscarPaciente.trim()) {setCargandoPacientes(false);return;}
+    setCargandoPacientes(true);
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
@@ -109,8 +117,9 @@ export function PuntoVentaView() {
         const [clientes,pacientes] = await Promise.all(respuestas.map(r=>r.json()));
         const registros: Cliente[] = clientes.data.map((c: any)=>({id:c.id,paciente_id:c.paciente_id,nombre:c.nombre_razon_social,documento:c.nit_ci || '',correo:c.correo || '',celular:c.telefono || '',direccion:''}));
         for(const p of pacientes.data) { if(!registros.some(c=>c.documento===p.ci)) registros.push({paciente_id:p.id,nombre:[p.nombres,p.apellido_paterno,p.apellido_materno].join(' '),documento:p.ci,correo:'',celular:p.telefono || '',direccion:p.direccion_domicilio || ''}); }
-        if(!controller.signal.aborted){setClientesRegistrados(registros);setErrorPacientes('');}
+        if(!controller.signal.aborted){setClientesRegistrados(registros);setConsultaResultados(buscarPaciente);setErrorPacientes('');}
       } catch(causa) {if(!controller.signal.aborted){setClientesRegistrados([]);setErrorPacientes((causa as Error).message);}}
+      finally {if(!controller.signal.aborted)setCargandoPacientes(false);}
     },250);
     return ()=>{controller.abort();window.clearTimeout(timer);};
   },[buscarPaciente,clienteModo]);
@@ -391,10 +400,10 @@ export function PuntoVentaView() {
             </div>
           </footer>
         </section>
-        <aside className="punto-carrito">
+        <aside className="punto-carrito carrito-renovado">
           <header>
             <div>
-              <p>CARRITO DE VENTA</p>
+              <p>Resumen de venta</p>
               <strong>
                 {lineas.reduce(
                   (totalLineas, linea) => totalLineas + linea.cantidad,
@@ -409,7 +418,7 @@ export function PuntoVentaView() {
             className={`punto-cliente ${clienteSeleccionado ? 'cliente-seleccionado' : ''}`}
           >
             <header>
-              <strong>Cliente</strong>
+              <strong><Icon name="user" size={17} /> Cliente o paciente</strong>
               {clienteSeleccionado && (
                 <button
                   className="cliente-cambiar"
@@ -425,7 +434,7 @@ export function PuntoVentaView() {
             </header>
             {!clienteSeleccionado && clienteModo === 'inicio' && (
               <div className="cliente-acciones">
-                <button type="button" onClick={() => setClienteModo('buscar')}>
+                <button type="button" onClick={() => {setBuscarPaciente('');setClienteModo('buscar');}}>
                   <Icon name="search" size={15} /> Buscar cliente o paciente
                 </button>
                 <button
@@ -433,16 +442,17 @@ export function PuntoVentaView() {
                   onClick={() => setClienteModo('registrar')}
                 >
                   <Icon name="plus" size={15} /> Registrar cliente
-                </button><button type="button" onClick={()=>setRegistroPacienteAbierto(true)}>Registrar paciente</button>
+                </button><button type="button" onClick={()=>setRegistroPacienteAbierto(true)}><Icon name="patient" size={16} /> Registrar paciente</button>
               </div>
             )}
             {!clienteSeleccionado && clienteModo === 'buscar' && (
               <div className="cliente-busqueda">
-                <label>
-                  <Icon name="search" size={16} />
-                  <input value={buscarPaciente} onChange={e=>setBuscarPaciente(e.target.value)} placeholder="Buscar por nombre, NIT o CI" />
-                </label>
-                {errorPacientes && <p role="alert">{errorPacientes}</p>}{clientesRegistrados.map((p,index)=><button key={p.id || p.paciente_id || index} type="button" onClick={()=>usarCliente(p)}>{p.nombre} · {p.documento}</button>)}
+                <BuscadorClienteVenta consulta={buscarPaciente}
+                  registros={consultaResultados === buscarPaciente ? clientesRegistrados : []}
+                  cargando={cargandoPacientes || (!!buscarPaciente.trim() && consultaResultados !== buscarPaciente && !errorPacientes)}
+                  error={errorPacientes}
+                  onChange={valor => {setBuscarPaciente(valor);setErrorPacientes('');}}
+                  onSelect={usarCliente} />
                 <button
                   className="cliente-secundario"
                   type="button"
@@ -590,7 +600,7 @@ export function PuntoVentaView() {
                 </article>
               ))
             ) : (
-              <p>No hay productos en el carrito.</p>
+              <div className="carrito-vacio"><span><Icon name="cart" size={24} /></span><strong>Tu carrito está vacío</strong><p>Agrega productos o servicios para comenzar.</p></div>
             )}
           </div>
           <section className="punto-resumen">
@@ -599,7 +609,7 @@ export function PuntoVentaView() {
               <b>{money(subtotal)}</b>
             </div>
             <label>
-              Descuento
+              Descuento (Bs)
               <input
                 type="number"
                 min="0"
@@ -609,7 +619,7 @@ export function PuntoVentaView() {
               />
             </label>
             <div className="punto-total">
-              <span>Total</span>
+              <span>Total a cobrar</span>
               <b>{money(total)}</b>
             </div>
           </section>
@@ -619,14 +629,15 @@ export function PuntoVentaView() {
           <section className="punto-pago-mixto">
             <header>
               <div>
-                <strong>Pago mixto</strong>
-                <small>Agrega métodos hasta completar el total</small>
+                <strong>Medios de pago</strong>
+                <small>Puedes combinar distintos métodos</small>
               </div>
               <Icon name="cash" size={20} />
             </header>
             {pagos.map((pago) => (
               <div className="punto-pago-fila" key={pago.id}>
                 <select
+                  aria-label="Método de pago"
                   value={pago.metodo}
                   onChange={(event) =>
                     cambiarPago(pago.id, 'metodo', event.target.value)
@@ -641,6 +652,7 @@ export function PuntoVentaView() {
                   type="number"
                   min="0"
                   value={pago.monto}
+                  aria-label="Monto del pago en bolivianos"
                   onChange={(event) =>
                     cambiarPago(pago.id, 'monto', event.target.value)
                   }
@@ -649,6 +661,7 @@ export function PuntoVentaView() {
                 {pagos.length > 1 && (
                   <button
                     type="button"
+                    aria-label="Eliminar método de pago"
                     onClick={() =>
                       setPagos((actual) =>
                         actual.filter((item) => item.id !== pago.id),

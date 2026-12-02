@@ -1,0 +1,19 @@
+.sistema-contable .punto-cliente .venta-cliente-buscador { position: relative; min-width: 0; }
+.sistema-contable .punto-cliente .venta-cliente-campo { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; background: #fff; border: 1px solid #cbdce8; border-radius: 12px; color: #64829a; transition: border-color .15s, box-shadow .15s; }
+.sistema-contable .punto-cliente .venta-cliente-campo:focus-within { border-color: #448dbb; box-shadow: 0 0 0 3px #1686b20d; }
+.sistema-contable .punto-cliente .venta-cliente-campo input { flex: 1; width: 100%; min-width: 0; height: 44px; padding: 0 !important; border: 0 !important; outline: none !important; box-shadow: none !important; background: transparent !important; border-radius: 0 !important; font: 400 13px/1.5 Inter, sans-serif; color: #203e58; }
+.sistema-contable .punto-cliente .venta-cliente-limpiar { display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #f0f5f9; color: #61798f; cursor: pointer; }
+.sistema-contable .punto-cliente .venta-cliente-desplegable { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; right: 0; padding: 5px; background: #fff; border: 1px solid #dce6ef; border-radius: 14px; box-shadow: 0 10px 30px #193c6326; }
+.sistema-contable .punto-cliente .venta-cliente-opciones { max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
+.sistema-contable .punto-cliente .venta-cliente-opcion { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 10px; border: 0; border-radius: 9px; background: #fff; text-align: left; color: #2b4d68; cursor: pointer; }
+.sistema-contable .punto-cliente .venta-cliente-opcion:hover,
+.sistema-contable .punto-cliente .venta-cliente-opcion.activa { background: #edf5fb; }
+.sistema-contable .punto-cliente .venta-cliente-avatar { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 50%; background: #eef5fa; color: #397fa9; }
+.sistema-contable .punto-cliente .venta-cliente-identidad { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.sistema-contable .punto-cliente .venta-cliente-identidad strong { font: 600 12px/1.45 Inter, sans-serif; color: #213c56; overflow-wrap: anywhere; }
+.sistema-contable .punto-cliente .venta-cliente-identidad small { font: 400 11px/1.4 Inter, sans-serif; color: #708399; }
+.sistema-contable .punto-cliente .venta-cliente-estado { display: flex; align-items: center; gap: 12px; padding: 18px 12px; color: #627d93; font: 400 12px/1.5 Inter, sans-serif; }
+.sistema-contable .punto-cliente .venta-cliente-estado small { display: block; margin-top: 4px; }
+.sistema-contable .punto-cliente .venta-cliente-ayuda { padding: 10px 8px 5px; border-top: 1px solid #eef2f6; color: #7f91a2; font: 400 10px/1.5 Inter, sans-serif; }
+.sistema-contable .punto-cliente .venta-cliente-pista { margin: 9px 2px 0; font: 400 11px/1.5 Inter, sans-serif; color: #71899c; }
+.sistema-contable .punto-cliente .cliente-busqueda > .cliente-secundario { justify-self: end; min-height: 28px; padding: 2px 0; border: 0 !important; background: transparent !important; font-size: 11px; box-shadow: none; }

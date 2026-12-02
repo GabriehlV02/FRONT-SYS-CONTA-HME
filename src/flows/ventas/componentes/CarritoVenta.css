@@ -1,0 +1,47 @@
+.sistema-contable .punto-carrito.carrito-renovado {
+  padding: 22px !important; background: #fff !important; border: 1px solid #e0e8f0 !important;
+  border-radius: 18px !important; box-shadow: 0 6px 24px #183e6510 !important;
+  scrollbar-width: thin; scrollbar-color: #c6d5e2 transparent;
+}
+.sistema-contable .carrito-renovado > header { padding-bottom: 18px !important; margin-bottom: 20px !important; border-bottom: 1px solid #e9eff5 !important; }
+.sistema-contable .carrito-renovado > header p { margin: 0 0 6px !important; color: #203e5c !important; font-size: 17px !important; font-weight: 700 !important; }
+.sistema-contable .carrito-renovado > header strong { color: #7890a4 !important; font-size: 12px !important; font-weight: 500 !important; }
+.sistema-contable .carrito-renovado > header > svg { box-sizing: content-box; padding: 12px; border-radius: 14px; color: #3278a5 !important; background: #edf5fb; }
+.sistema-contable .punto-carrito.carrito-renovado .punto-cliente { padding: 0 0 20px !important; border: 0 !important; border-bottom: 1px solid #e9eff5 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+.sistema-contable .punto-carrito.carrito-renovado .punto-cliente > header { padding: 0 !important; border: 0 !important; margin-bottom: 12px !important; }
+.sistema-contable .punto-carrito.carrito-renovado .punto-cliente > header strong { display: flex; align-items: center; gap: 8px; font-size: 13px !important; color: #38556d !important; }
+.sistema-contable .punto-carrito.carrito-renovado .cliente-acciones { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px !important; }
+.sistema-contable .punto-carrito.carrito-renovado .cliente-acciones button { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 8px !important; min-height: 40px !important; border: 1px solid #dfe8f0 !important; border-radius: 10px !important; background: #fff !important; color: #48657d !important; font-size: 11px !important; font-weight: 600 !important; box-shadow: none !important; transition: background .15s, border-color .15s; }
+.sistema-contable .punto-carrito.carrito-renovado .cliente-acciones button:first-child { grid-column: 1/-1; min-height: 45px !important; background: #eef6fc !important; border-color: #d8e9f6 !important; color: #245c8a !important; font-size: 12px !important; }
+.sistema-contable .punto-carrito.carrito-renovado .cliente-acciones button:hover { background: #e8f3fa !important; border-color: #91b8d2 !important; }
+.sistema-contable .carrito-renovado .carrito-vacio { display: grid; justify-items: center; gap: 8px; padding: 22px 10px; text-align: center; }
+.sistema-contable .carrito-renovado .carrito-vacio > span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #f2f6fa; color: #8aa4ba; }
+.sistema-contable .carrito-renovado .carrito-vacio strong { font-size: 12px; color: #627b90; font-weight: 600; }
+.sistema-contable .carrito-renovado .carrito-vacio p { margin: 0 !important; padding: 0 !important; color: #91a2b1 !important; font-size: 11px !important; }
+.sistema-contable .punto-carrito.carrito-renovado .punto-resumen { padding: 16px !important; background: #f6f9fc !important; border: 1px solid #e5edf5 !important; border-radius: 13px !important; box-shadow: none !important; }
+.sistema-contable .carrito-renovado .punto-resumen > div:not(.punto-total) { color: #657d92; font-size: 12px; }
+.sistema-contable .carrito-renovado .punto-resumen > label { display: grid !important; grid-template-columns: 1fr 120px; align-items: center; gap: 12px; margin-top: 12px; font-size: 12px; color: #657d92; }
+.sistema-contable .carrito-renovado .punto-resumen > label input { text-align: right; }
+.sistema-contable .carrito-renovado .punto-total { margin-top: 14px !important; padding-top: 16px !important; border-top: 1px solid #dce6ef !important; align-items: center; }
+.sistema-contable .carrito-renovado .punto-total span { font-size: 13px !important; font-weight: 600; color: #23486b !important; }
+.sistema-contable .carrito-renovado .punto-total b { color: #1d4165 !important; font-size: 28px !important; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.sistema-contable .punto-carrito.carrito-renovado .punto-facturacion { padding: 16px 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.sistema-contable .carrito-renovado .punto-facturacion label { font-size: 12px !important; color: #38556d !important; font-weight: 600; }
+.sistema-contable .carrito-renovado .punto-facturacion small { font-size: 11px !important; color: #8296a7 !important; font-weight: 400; }
+.sistema-contable .punto-carrito.carrito-renovado .punto-pago-mixto { padding: 16px !important; background: #fff !important; border: 1px solid #e0e8f0 !important; border-radius: 13px !important; box-shadow: none !important; }
+.sistema-contable .carrito-renovado .punto-pago-mixto header strong { font-size: 13px !important; color: #38556d !important; font-weight: 650; }
+.sistema-contable .carrito-renovado .punto-pago-mixto header small { font-size: 11px !important; color: #8296a7 !important; }
+.sistema-contable .carrito-renovado .punto-pago-mixto header > svg { color: #449a91; }
+.sistema-contable .carrito-renovado .punto-pago-fila { display: flex !important; gap: 8px !important; }
+.sistema-contable .carrito-renovado .punto-pago-fila select { flex: 1; min-width: 0; }
+.sistema-contable .carrito-renovado .punto-pago-fila input { flex: 0 1 110px; width: 110px; min-width: 60px; text-align: right; }
+.sistema-contable .carrito-renovado :is(.punto-resumen,.punto-facturacion,.punto-pago-mixto) :is(input,select) { height: 40px !important; border: 1px solid #d7e3ed !important; border-radius: 9px !important; padding: 0 11px !important; background: #fff !important; color: #33546f !important; font-size: 12px !important; box-shadow: none !important; }
+.sistema-contable .carrito-renovado :is(input,select):focus-visible { outline: 2px solid #8bb9d4; outline-offset: 2px; }
+.sistema-contable .carrito-renovado .punto-agregar-pago { justify-content: center; min-height: 36px !important; border: 1px dashed #b9cddd !important; border-radius: 9px !important; color: #477490 !important; background: #f8fbfd !important; font-size: 11px !important; box-shadow: none !important; }
+.sistema-contable .carrito-renovado .punto-pago-totales { border: 0 !important; border-top: 1px solid #e7eef4 !important; border-radius: 0 !important; background: transparent !important; padding-top: 8px; }
+.sistema-contable .carrito-renovado .punto-pago-totales span { border: 0 !important; background: transparent !important; padding: 8px 0 !important; color: #6d8498 !important; font-size: 11px !important; }
+.sistema-contable .carrito-renovado .punto-pago-totales span:nth-child(2) { padding: 10px !important; border-radius: 8px; background: #edf7f5 !important; color: #27796d !important; }
+.sistema-contable .carrito-renovado .punto-acciones-venta { gap: 9px !important; margin-top: 14px; }
+.sistema-contable .carrito-renovado .punto-acciones-venta button { min-height: 45px !important; border-radius: 10px !important; font-size: 12px !important; }
+.sistema-contable .carrito-renovado .punto-acciones-venta button:disabled { opacity: 1 !important; background: #edf1f6 !important; color: #95a6b6 !important; border: 1px solid #e3eaf1 !important; box-shadow: none !important; cursor: not-allowed; }
+@media(max-width: 480px) { .sistema-contable .punto-carrito.carrito-renovado { padding: 15px !important; } .sistema-contable .carrito-renovado .cliente-acciones { grid-template-columns: 1fr !important; } }
