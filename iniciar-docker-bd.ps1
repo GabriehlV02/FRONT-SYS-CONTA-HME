@@ -130,6 +130,7 @@ if (-not $SoloBaseDatos) {
     Invoke-Compose -Argumentos @('up', '-d', 'init-apps')
     Invoke-Compose -Argumentos @('--parallel', '1', 'build')
     Invoke-Compose -Argumentos @('up', '-d', '--wait', '--wait-timeout', '180')
+    & (Join-Path $PSScriptRoot 'verificar-docker.ps1') -PuertoClinico $PuertoClinico -PuertoContable $PuertoContable -PuertoEstudios $PuertoEstudios -PuertoRRHH $PuertoRRHH -PuertoPagina $PuertoPagina
     Write-Host "Clinico: http://localhost:$PuertoClinico"
     Write-Host "Contable: http://localhost:$PuertoContable"
     Write-Host "Estudios: http://localhost:$PuertoEstudios"
