@@ -1,3 +1,36 @@
+.sistema-contable .profesionales-vista .profesionales-tabla[data-gestionar="true"] :is(.profesionales-head, article) {
+  grid-template-columns: 48px minmax(210px, 1.4fr) 115px minmax(160px, 1fr) minmax(130px, .8fr) 100px 115px 110px 146px;
+  width: max(100%, 1234px);
+}
+.sistema-contable .profesionales-vista .profesionales-tabla .profesionales-acciones,
+.sistema-contable .profesionales-vista .profesionales-tabla .profesionales-acciones-cabecera {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  justify-content: center;
+  background: inherit;
+  border-left: 1px solid #c8dce7;
+}
+.sistema-contable .profesionales-vista .profesionales-tabla .profesionales-acciones-cabecera { background: #0d4e79 !important; color: #fff; }
+.sistema-contable .profesionales-vista .profesionales-tabla .profesionales-editar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 1px solid #b8d4e5;
+  border-radius: 6px;
+  background: #fff;
+  color: #175581;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sistema-contable .profesionales-vista .profesionales-editar:hover { background: #edf7fd; border-color: #087ab1; }
+.sistema-contable .profesionales-vista .profesionales-editar:focus-visible { outline: 2px solid #087ab1; outline-offset: 2px; }
+.sistema-contable .profesionales-vista .profesionales-editar:disabled { opacity: .55; cursor: default; }
 .sistema-contable .profesionales-usuario-autocompletar {
   position: relative;
   display: grid;

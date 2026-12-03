@@ -93,11 +93,12 @@ export function MedicosProfesionalesView({puedeGestionar=false}:{puedeGestionar?
     </div>
     {error && !abierto && <p role="alert">{error}</p>}{cargando && <p role="status">Cargando profesionales…</p>}
     <PaginacionTabla total={visibles.length} filas={filas} pagina={actual} totalPaginas={paginas} onFilas={n=>{setFilas(n);setPagina(1);}} onPagina={setPagina}/>
-    <div className="profesionales-tabla">
-      <div className="profesionales-head">{['N°','Nombre completo','Tipo','Especialidad','Función','CI','Matrícula','Contacto'].map(c=><span key={c}>{c}</span>)}</div>
+    <div className="profesionales-tabla" data-gestionar={puedeGestionar}>
+      <div className="profesionales-head">{['N°','Nombre completo','Tipo','Especialidad','Función','CI','Matrícula','Contacto',...(puedeGestionar?['Acciones']:[])].map(c=><span key={c} className={c==='Acciones'?'profesionales-acciones-cabecera':undefined}>{c}</span>)}</div>
       {visibles.slice((actual-1)*filas,actual*filas).map((p,i)=><article key={p.id}>
-        <span>{(actual-1)*filas+i+1}</span><strong>{p.nombres} {p.apellidos}{!p.activo && <small> · Inactivo</small>}{puedeGestionar && <button type="button" aria-label={'Editar '+p.nombres} onClick={()=>abrir(p)}><Icon name="edit" size={14}/></button>}</strong>
+        <span>{(actual-1)*filas+i+1}</span><strong>{p.nombres} {p.apellidos}{!p.activo && <small> · Inactivo</small>}</strong>
         <span><i>{p.tipo}</i></span><span className="profesionales-especialidades">{p.especialidades.length?p.especialidades.map(e=><b key={e}>{e}</b>):'Sin especialidad'}</span><span>{p.rol}</span><span>{p.ci || '—'}</span><span>{p.matricula || '—'}</span><span>{p.telefono || '—'}</span>
+        {puedeGestionar && <div className="profesionales-acciones"><button type="button" className="profesionales-editar" aria-label={`Editar perfil de ${p.nombres} ${p.apellidos}`} title="Editar perfil profesional" disabled={cargando || guardando} onClick={()=>abrir(p)}><Icon name="edit" size={15}/><span>Editar perfil</span></button></div>}
       </article>)}
       {!cargando && !visibles.length && <div className="profesionales-vacio">No se encontraron profesionales. Selecciona un usuario registrado para asignarle su perfil.</div>}
     </div>
