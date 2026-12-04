@@ -86,6 +86,10 @@ export function ProductosInsumosView({ puedeGestionar = false }: { puedeGestiona
   const opciones = (registros: Opcion[], actual: string, condicion: (registro: Opcion) => boolean = () => true) => registros.filter(registro => (registro.activo && condicion(registro)) || registro.id === actual).map(registro => <option key={registro.id} value={registro.id} disabled={!registro.activo}>{registro.nombre}{!registro.activo ? ' (inactivo)' : ''}</option>);
 
   return <div className="inventario-contenido productos-base">
+    <header className="productos-base-encabezado">
+      <div><h2>Productos e insumos</h2><p>Registra el producto base para agrupar sus presentaciones e ítems.</p></div>
+      {puedeGestionar && <button type="button" className="inventario-nuevo" disabled={!catalogosListos || guardando} onClick={event => abrir('crear', event.currentTarget)}>+ Registrar producto base</button>}
+    </header>
     <div className="inventario-filtros">
       <label><input type="search" aria-label="Buscar producto base por nombre o código" placeholder="Buscar producto base por nombre o código" value={buscar} onChange={event => { setBuscar(event.target.value); setNumeroPagina(1); }} /></label>
       <select aria-label="Filtrar por categoría" value={categoria} onChange={event => { setCategoria(event.target.value); setNumeroPagina(1); }}><option value="">Todas las categorías</option>{catalogos.categorias.map(opcion => <option key={opcion.id} value={opcion.id}>{opcion.nombre}</option>)}</select>
