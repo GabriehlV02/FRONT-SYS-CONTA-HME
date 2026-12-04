@@ -3,6 +3,7 @@
   margin: auto;
 }
 .inventario-subvistas {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(4, minmax(118px, 1fr));
   gap: 6px;
