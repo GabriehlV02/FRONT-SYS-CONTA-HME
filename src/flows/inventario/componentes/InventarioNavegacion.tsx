@@ -2,7 +2,7 @@ import { HorizontalSubvistaNav } from '@ui/components/HorizontalSubvistaNav';
 import { BotonSubvista } from '@ui/components/BotonSubvista';
 
 export type SubvistaInventario =
-  'productos' | 'servicios' | 'equipos' | 'todo' | 'reportes' | 'admin';
+  'productos' | 'servicios' | 'equipos' | 'procedimientos' | 'todo' | 'reportes' | 'admin';
 
 type Props = {
   activa: SubvistaInventario;
@@ -41,6 +41,13 @@ export function InventarioNavegacion({ activa, onSeleccionar }: Props) {
         icono="asset"
         activa={activa === 'equipos'}
         onSeleccionar={() => onSeleccionar('equipos')}
+        claseIcono="inventario-subvista-icono"
+      />
+      <BotonSubvista
+        nombre="Procedimientos"
+        icono="asset"
+        activa={activa === 'procedimientos'}
+        onSeleccionar={() => onSeleccionar('procedimientos')}
         claseIcono="inventario-subvista-icono"
       />
       <BotonSubvista
