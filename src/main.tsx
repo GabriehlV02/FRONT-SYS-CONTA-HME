@@ -29,6 +29,7 @@ import './styles/PaletaLoginContable.css';
 import './styles/ExperienciaVisualContable.css';
 import './styles/IdentidadLoginSistema.css';
 import './styles/SidebarClinico.css';
+import './styles/BarraSuperiorContable.css';
 createRoot(document.getElementById('root')!).render(
   <App />,
 );

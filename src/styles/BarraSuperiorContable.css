@@ -1,0 +1,48 @@
+.sistema-app.sistema-contable .sistema-cuerpo > .sistema-topbar {
+  display: grid !important;
+  grid-template-columns: 40px 42px minmax(120px, .65fr) minmax(120px, 1.8fr) 42px auto 40px;
+  align-items: center !important;
+  gap: 13px !important;
+  height: 74px !important;
+  min-height: 74px !important;
+  padding: 10px 22px !important;
+  box-sizing: border-box;
+  border-bottom: 1px solid #7bbce34d !important;
+  background: linear-gradient(110deg, #12365b, #185481) !important;
+  box-shadow: 0 4px 16px #153e601a !important;
+}
+.sistema-app.sistema-contable .sistema-topbar .abrir-menu { display: none !important; }
+.sistema-app.sistema-contable .sistema-topbar :is(.topbar-plegar,.salir-rapido,.notificaciones-boton) { display: grid !important; place-items: center; width: 40px !important; height: 40px !important; min-height: 40px; margin: 0 !important; padding: 0 !important; border: 1px solid #ffffff40 !important; border-radius: 11px !important; background: #ffffff10 !important; color: #e5f5ff !important; box-shadow: none !important; }
+.sistema-app.sistema-contable .sistema-topbar :is(.topbar-plegar,.salir-rapido,.notificaciones-boton):hover { background: #ffffff24 !important; border-color: #a0d7f5 !important; }
+.sistema-app.sistema-contable .sistema-topbar .topbar-icono { display: grid !important; place-items: center; width: 42px !important; height: 42px !important; border: 1px solid #9bcee966 !important; border-radius: 12px !important; color: #b9e6ff !important; background: #8bcdf91a !important; box-shadow: none !important; }
+.sistema-app.sistema-contable .sistema-topbar .topbar-titulo { min-width: 0; }
+.sistema-app.sistema-contable .sistema-topbar .topbar-titulo h1 { margin: 0 !important; color: #fff !important; font-size: 20px !important; line-height: 1.25; letter-spacing: -.02em; }
+.sistema-app.sistema-contable .sistema-topbar .topbar-titulo small { display: block; margin-top: 4px !important; color: #bad9ee !important; font-size: 11px !important; }
+.sistema-app.sistema-contable .sistema-topbar .search-container { position: relative; min-width: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; order: 0 !important; }
+.sistema-app.sistema-contable .sistema-topbar .busqueda-global { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; height: 44px !important; padding: 0 14px !important; border: 1px solid #cee7f5 !important; border-radius: 12px !important; color: #2588b6 !important; background: #f7fcff !important; box-shadow: 0 2px 7px #0c2c4b14 !important; }
+.sistema-app.sistema-contable .sistema-topbar .busqueda-global input { min-width: 0; width: 100%; border: 0 !important; outline: 0; background: transparent !important; color: #2b5c7c !important; font-size: 13px !important; }
+.sistema-app.sistema-contable .sistema-topbar .busqueda-global input::placeholder { color: #7898ae; }
+.sistema-app.sistema-contable .sistema-topbar .busqueda-global:focus-within { border-color: #8bcdf9 !important; box-shadow: 0 0 0 3px #8bcdf933 !important; }
+.sistema-app.sistema-contable .sistema-topbar > .notificaciones { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+.sistema-app.sistema-contable .sistema-topbar .notificaciones-boton > span { top: -5px; right: -4px; min-width: 18px; height: 18px; border: 2px solid #164671; border-radius: 20px; color: #714500; background: #ffd376; font-size: 10px; }
+.sistema-app.sistema-contable .sistema-topbar .perfil { box-sizing: border-box; min-width: 0; max-width: 245px; min-height: 44px !important; padding: 4px 11px 4px 5px !important; gap: 9px !important; border: 1px solid #ffffff2c !important; border-radius: 12px !important; background: #ffffff0d !important; box-shadow: none !important; }
+.sistema-app.sistema-contable .sistema-topbar .perfil-avatar { display: grid !important; place-items: center; flex: 0 0 34px !important; width: 34px !important; height: 34px !important; border: 1px solid #b9dff0 !important; border-radius: 10px !important; background: #e5f6ff !important; color: #237aa4 !important; box-shadow: none !important; }
+.sistema-app.sistema-contable .sistema-topbar .perfil-avatar svg { color: #237aa4 !important; }
+.sistema-app.sistema-contable .sistema-topbar .perfil strong { max-width: 175px; color: #fff !important; font-size: 12px !important; font-weight: 650 !important; }
+.sistema-app.sistema-contable .sistema-topbar .perfil small { color: #b9d9ee !important; font-size: 10px !important; }
+.sistema-app.sistema-contable .sistema-topbar button:focus-visible { outline: 3px solid #8bcdf9 !important; outline-offset: 3px; }
+@media (max-width: 1150px) {
+  .sistema-app.sistema-contable .sistema-cuerpo > .sistema-topbar { grid-template-columns: 40px 42px minmax(120px, .7fr) minmax(120px, 1.4fr) 42px 40px; gap: 10px !important; padding-inline: 16px !important; }
+  .sistema-app.sistema-contable .sistema-topbar .perfil { display: none !important; }
+}
+@media (max-width: 760px) {
+  .sistema-app.sistema-contable .sistema-cuerpo > .sistema-topbar { grid-template-columns: 40px minmax(0, 1fr) 40px 40px; height: auto !important; min-height: 112px !important; gap: 10px !important; padding: 12px 14px !important; }
+  .sistema-app.sistema-contable .sistema-topbar .topbar-plegar, .sistema-app.sistema-contable .sistema-topbar .topbar-icono { display: none !important; }
+  .sistema-app.sistema-contable .sistema-topbar .abrir-menu { display: grid !important; place-items: center; grid-column: 1; grid-row: 1; width: 40px; height: 40px; padding: 0; border: 1px solid #ffffff40; border-radius: 11px; color: #fff; background: #ffffff10; }
+  .sistema-app.sistema-contable .sistema-topbar .topbar-titulo { grid-column: 2; grid-row: 1; }
+  .sistema-app.sistema-contable .sistema-topbar .topbar-titulo h1 { font-size: 17px !important; }
+  .sistema-app.sistema-contable .sistema-topbar .search-container { grid-column: 1 / -1; grid-row: 2; }
+  .sistema-app.sistema-contable .sistema-topbar > .notificaciones { grid-column: 3; grid-row: 1; }
+  .sistema-app.sistema-contable .sistema-topbar > .salir-rapido { grid-column: 4; grid-row: 1; }
+  .sistema-app.sistema-contable .sistema-topbar .busqueda-global input { font-size: 16px !important; }
+}
