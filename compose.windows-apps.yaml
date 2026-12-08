@@ -1,0 +1,51 @@
+services:
+  api-rrhh:
+    build:
+      context: ../BACK-SYS-RRHH-HME
+      dockerfile: ../FRONT-SYS-CONTA-HME/deploy/Rrhh.Dockerfile
+    restart: unless-stopped
+    init: true
+    env_file: ${HME_CONFIG_DIR:?Configura HME_CONFIG_DIR}/rrhh.env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "5065"
+      RRHH_DATA_DIR: /app/data
+    volumes:
+      - type: bind
+        source: ../BACK-SYS-RRHH-HME/data
+        target: /app/data
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5065/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  web-complementarias:
+    build:
+      context: ./deploy
+      dockerfile: WebComplementarias.Dockerfile
+      additional_contexts:
+        rrhh: ../FRONT-SYS-RRHH-HME
+        hospital: ../HospitalPage
+      args:
+        PAGE_DOCKER_PORT: ${PAGE_DOCKER_PORT:-5180}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${RRHH_DOCKER_PORT:-5164}:5064"
+      - "127.0.0.1:${PAGE_DOCKER_PORT:-5180}:5173"
+    volumes:
+      - ./deploy/nginx.complementarias.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api-rrhh:
+        condition: service_healthy
+      api-clinica:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5064/health && wget -q -O /dev/null http://127.0.0.1:5173/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
