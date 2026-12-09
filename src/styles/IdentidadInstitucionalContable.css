@@ -1,0 +1,89 @@
+/* Identidad compartida con HospitalPage y Estudios. Se integra en la capa
+   del sistema para prevalecer también sobre las vistas cargadas por módulo. */
+@layer contable-diseno-clinico {
+  #root .sistema-contable.sistema-app {
+    --hme-navy: #1d396e;
+    --hme-blue: #294b88;
+    --hme-steel: #41669e;
+    --hme-ink: #202f49;
+    --hme-muted: #586b86;
+    --hme-line: #d4deee;
+    --hme-canvas: #f5f7fc;
+    --hme-soft: #eaf0f8;
+    --conta-plomo: var(--hme-navy);
+    --conta-turquesa: var(--hme-blue);
+    --conta-linea: var(--hme-line);
+    --conta-fondo: var(--hme-canvas);
+    --conta-texto: var(--hme-ink);
+    --conta-secundario: var(--hme-muted);
+    --texto: var(--hme-ink);
+    --muted: var(--hme-muted);
+    --linea: var(--hme-line);
+    --lila-900: var(--hme-navy);
+    --lila-700: var(--hme-blue);
+    --lila-600: var(--hme-steel);
+    --lila-100: var(--hme-soft);
+    --lila-50: var(--hme-canvas);
+    --contable-radio-panel: 14px;
+    --contable-radio-control: 8px;
+    --contable-sombra-panel: 0 4px 18px rgb(29 57 110 / 4%);
+    background: var(--hme-canvas) !important;
+    color: var(--hme-ink) !important;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root .sistema-contable.sistema-app :is(.sistema-cuerpo,.area-trabajo) { background:var(--hme-canvas) !important; background-image:none !important; }
+  #root .sistema-contable.sistema-app .area-trabajo { padding:clamp(18px,2.2vw,34px) !important; }
+  #root .sistema-contable.sistema-app .content-limit { width:100%; min-width:0; }
+  #root .sistema-contable.sistema-app .sistema-cuerpo > .sistema-topbar { background:var(--hme-navy) !important; border-bottom:1px solid #294b88 !important; box-shadow:0 3px 14px #1d396e12 !important; }
+  #root .sistema-contable.sistema-app .sistema-topbar :is(.topbar-titulo h1,.perfil strong) { color:#fff !important; }
+  #root .sistema-contable.sistema-app .sistema-topbar :is(.topbar-titulo small,.perfil small) { color:#d0dced !important; }
+  #root .sistema-contable.sistema-app .sistema-topbar .busqueda-global { background:#f7f9fd !important; border-color:#b8c9e1 !important; border-radius:9px !important; box-shadow:none !important; }
+  #root .sistema-contable.sistema-app .sistema-topbar .busqueda-global input { color:#202f49 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar { background:#fff !important; border-right:1px solid var(--hme-line) !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .sistema-nav section > p { color:#7183a0 !important; font-size:10px !important; letter-spacing:.1em !important; margin-top:16px !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo { border:1px solid transparent !important; border-radius:9px !important; color:#4a6080 !important; min-height:43px !important; font-weight:500 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo svg { color:#6c87ac !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo:hover { color:var(--hme-navy) !important; background:#f5f7fc !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo.activo { color:var(--hme-navy) !important; background:var(--hme-soft) !important; border-color:#ccd9ed !important; font-weight:700 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo.activo svg { color:var(--hme-blue) !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo.activo::before { background:var(--hme-steel) !important; width:3px !important; }
+  #root .sistema-contable.sistema-app :is(.panel,.ventas-panel,.inventario-contenido,.movimientos-contenido,.usuarios-contenido,.dashboard-panel,.dashboard-metricas article,.ventas-contexto,.caja-col,.configuracion-panel) { border:1px solid var(--hme-line) !important; background:#fff !important; border-radius:14px !important; box-shadow:var(--contable-sombra-panel) !important; }
+  #root .sistema-contable.sistema-app :is(h2,h3,h4) { color:var(--hme-navy) !important; letter-spacing:-.025em !important; }
+  #root .sistema-contable.sistema-app .pagina-cabecera h2 { font-size:clamp(23px,2.1vw,30px) !important; line-height:1.25 !important; }
+  #root .sistema-contable.sistema-app .pagina-cabecera > div > p { color:var(--hme-steel) !important; background:var(--hme-soft) !important; border-color:var(--hme-line) !important; }
+  #root .sistema-contable.sistema-app :is(.ventas-tabs,.inventario-subvistas,.movimientos-subvistas,.usuarios-subvistas,.configuracion-subvistas,.traspasos-subvistas,.horizontal-subvista-nav) { background:#eaf0f8 !important; border:1px solid var(--hme-line) !important; border-radius:11px !important; gap:5px !important; padding:5px !important; margin-bottom:20px !important; }
+  #root .sistema-contable.sistema-app :is(.ventas-tabs,.inventario-subvistas,.movimientos-subvistas,.usuarios-subvistas,.configuracion-subvistas,.traspasos-subvistas,.horizontal-subvista-nav) button { color:#586b86 !important; border-radius:7px !important; font-size:12px !important; font-weight:600 !important; }
+  #root .sistema-contable.sistema-app :is(.ventas-tabs,.inventario-subvistas,.movimientos-subvistas,.usuarios-subvistas,.configuracion-subvistas,.traspasos-subvistas,.horizontal-subvista-nav) button:is(.activo,[aria-current="page"]) { color:var(--hme-navy) !important; background:white !important; border-color:#d4deee !important; box-shadow:0 2px 6px #1d396e0a !important; }
+  #root .sistema-contable.sistema-app .area-trabajo :is(.boton-principal,.primario,.ventas-primary,.inventario-nuevo,.inventario-primario,.usuarios-accion,.punto-cobrar) { color:#fff !important; background:var(--hme-blue) !important; border:1px solid var(--hme-blue) !important; border-radius:8px !important; box-shadow:0 3px 7px #1d396e12 !important; min-height:40px; font-weight:600 !important; }
+  #root .sistema-contable.sistema-app .area-trabajo :is(.boton-secundario,.ventas-secondary) { color:var(--hme-blue) !important; border:1px solid var(--hme-line) !important; background:#f7f9fd !important; border-radius:8px !important; }
+  #root .sistema-contable.sistema-app .area-trabajo :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),select,textarea) { color:var(--hme-ink) !important; background:#fbfcff !important; border:1px solid #cad7e9 !important; border-radius:8px !important; font-size:13px !important; box-shadow:none !important; }
+  #root .sistema-contable.sistema-app .area-trabajo :is(input,select,textarea):focus { border-color:var(--hme-steel) !important; box-shadow:0 0 0 3px #41669e1c !important; }
+  #root .sistema-contable.sistema-app :is(button,a,input,select,textarea):focus-visible { outline:2px solid #41669e !important; outline-offset:3px !important; }
+  #root .sistema-contable.sistema-app :is(input[type="checkbox"],input[type="radio"]) { accent-color:var(--hme-blue); }
+  #root .sistema-contable.sistema-app button:disabled { cursor:not-allowed; }
+  #root .sistema-contable.sistema-app .area-trabajo table { border:1px solid var(--hme-line) !important; border-radius:10px !important; font-variant-numeric:tabular-nums; }
+  #root .sistema-contable.sistema-app .area-trabajo table thead th { color:#416080 !important; background:#eaf0f8 !important; border-bottom:1px solid #ccd9eb !important; font-size:11px !important; font-weight:700 !important; letter-spacing:.015em; padding:14px 16px !important; }
+  #root .sistema-contable.sistema-app .area-trabajo table tbody td { color:#304665 !important; border-bottom:1px solid #e7edf6 !important; padding:13px 16px !important; font-size:12px !important; line-height:1.5; }
+  #root .sistema-contable.sistema-app .area-trabajo table tbody tr:nth-child(even) { background:#fafbfe !important; }
+  #root .sistema-contable.sistema-app .area-trabajo table tbody tr:hover { background:#f0f5fc !important; }
+  #root .sistema-contable.sistema-app .dashboard-metricas article { position:relative; padding:23px !important; overflow:hidden; border-top:3px solid #9aafcf !important; }
+  #root .sistema-contable.sistema-app .dashboard-metricas article > div { color:var(--hme-muted) !important; }
+  #root .sistema-contable.sistema-app .dashboard-metricas article > strong { color:var(--hme-navy) !important; font-size:clamp(25px,2.3vw,34px) !important; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  #root .sistema-contable.sistema-app .dashboard-metricas article svg { color:var(--hme-steel) !important; }
+  #root .sistema-contable.sistema-app .dashboard-accesos button { background:white !important; color:var(--hme-blue) !important; border:1px solid var(--hme-line) !important; border-radius:11px !important; box-shadow:none !important; min-height:66px; }
+  #root .sistema-contable.sistema-app .dashboard-accesos button:hover { background:#eef3fb !important; border-color:#9aafcf !important; }
+  #root .sistema-contable.sistema-app .dashboard-panel { padding:24px !important; }
+  #root .sistema-contable.sistema-app .dashboard-panel h3 { font-size:16px !important; }
+  #root .sistema-contable.sistema-app .dashboard-grafico b { background:linear-gradient(180deg,#6e8db9,#294b88) !important; border-radius:5px 5px 0 0; }
+  #root .sistema-contable.sistema-app .dashboard-ranking article > b { color:var(--hme-blue) !important; background:var(--hme-soft) !important; }
+  #root .sistema-contable.sistema-app :is(.inventario-modal,.ventas-modal,.usuarios-modal) { border:1px solid var(--hme-line) !important; border-radius:16px !important; box-shadow:0 25px 80px #152a5038 !important; background:#fff !important; }
+  @media(max-width:760px) {
+    #root .sistema-contable.sistema-app .area-trabajo { padding:16px 12px !important; }
+    #root .sistema-contable.sistema-app :is(.dashboard-panel,.inventario-contenido,.movimientos-contenido,.usuarios-contenido,.ventas-panel) { padding:16px !important; }
+    #root .sistema-contable.sistema-app :is(.ventas-tabs,.inventario-subvistas,.movimientos-subvistas,.usuarios-subvistas,.configuracion-subvistas) { max-width:100%; overflow-x:auto; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    #root .sistema-contable.sistema-app *,#root .sistema-contable.sistema-app *::before,#root .sistema-contable.sistema-app *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
+  }
+}
