@@ -1,3 +1,5 @@
+import { VencimientoMedicamento } from "../../../ui/components/VencimientoMedicamento";
+import { claseVencimiento } from "../../../ui/components/semaforoMedicamentos";
 import BuscadorClienteVenta from '../componentes/BuscadorClienteVenta';
 import '../componentes/CarritoVenta.css';
 import { usePagosAutomaticos } from '../../../utils/usePagosAutomaticos';
@@ -361,10 +363,11 @@ export function PuntoVentaView() {
 
             <div className="punto-tarjetas" ref={galeriaRef}>
               {resultadosPagina.map((item) => (
-              <article key={item.id}>
+              <article key={item.id} className={item.tipo !== 'Servicio' ? claseVencimiento(item.fechaVencimiento) : undefined}>
                 <div className="punto-tarjeta-info">
                   <small>{item.codigo}</small>
                   <strong>{item.nombre}</strong>
+                  {item.tipo !== 'Servicio' && <VencimientoMedicamento fecha={item.fechaVencimiento} />}
                   <span>
                     {item.tipo}
                     {item.stock !== undefined ? ` · Stock ${item.stock}` : ''}
@@ -565,6 +568,7 @@ export function PuntoVentaView() {
               lineas.map((linea) => (
                 <article key={linea.id}>
                   <strong>{linea.nombre}</strong>
+                  {linea.tipo !== 'Servicio' && <VencimientoMedicamento fecha={linea.fechaVencimiento} />}
                   <small>{money(linea.precio)} c/u</small>
                   <div>
                     <button

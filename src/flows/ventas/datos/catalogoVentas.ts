@@ -7,6 +7,7 @@ export type ItemVenta = {
   codigo: string;
   precio: number;
   stock?: number;
+  fechaVencimiento?: string | null;
   almacenId?: number;
   categoria?: string;
 };

@@ -1,3 +1,5 @@
+import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
+import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 ﻿import { apiFetch } from '@ui/auth';
 import { useEffect, useMemo, useState } from 'react';
 import Icon from '@ui/components/Icon';
@@ -67,11 +69,11 @@ export function ControlesVencimientoView() {
       <table className="control-tabla" data-interactiva="true">
         <caption className="control-solo-lectores">Productos por lote y almacén, ordenados por fecha de vencimiento</caption>
         <thead><tr><th scope="col">Producto</th><th scope="col">Marca</th><th scope="col">Lote</th><th scope="col">Almacén</th><th scope="col">Disponibles</th><th scope="col" aria-sort="ascending">Vencimiento</th><th scope="col">Estado</th></tr></thead>
-        <tbody>{!sinDatos && visibles.map(lote => <tr key={lote.id}>
+        <tbody>{!sinDatos && visibles.map(lote => <tr key={lote.id} className={claseVencimiento(lote.vence)}>
           <td><strong>{lote.nombre || lote.codigo}</strong><small>{lote.codigo}</small></td><td>{lote.marca || 'Sin marca'}</td><td>{lote.lote || 'Sin lote'}</td>
           <td>{lote.almacen || 'Sin almacén'}{lote.sucursal && <small>{lote.sucursal}</small>}</td>
           <td className="control-cantidad">{lote.disponible.toLocaleString('es-BO', { maximumFractionDigits: 3 })}{lote.unidad && <small>{lote.unidad}</small>}</td>
-          <td>{fechaVisible(lote.vence!)}</td><td><span className={`control-estado ${lote.dias < 0 ? 'vencido' : lote.dias <= 30 ? 'urgente' : 'vigente'}`}>{estadoVencimiento(lote.dias)}</span></td>
+          <td>{fechaVisible(lote.vence!)}</td><td><VencimientoMedicamento fecha={lote.vence} /></td>
         </tr>)}</tbody>
       </table>
       {cargando && <p className="control-vacio" role="status">Cargando productos…</p>}
