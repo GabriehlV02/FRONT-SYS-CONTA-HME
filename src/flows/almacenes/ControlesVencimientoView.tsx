@@ -1,4 +1,4 @@
-import { VencimientoMedicamento } from "../../ui/components/VencimientoMedicamento";
+import { EstadoVencimiento } from "../../ui/components/EstadoVencimiento";
 import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
 ﻿import { apiFetch } from '@ui/auth';
 import { useEffect, useMemo, useState } from 'react';
@@ -73,7 +73,7 @@ export function ControlesVencimientoView() {
           <td><strong>{lote.nombre || lote.codigo}</strong><small>{lote.codigo}</small></td><td>{lote.marca || 'Sin marca'}</td><td>{lote.lote || 'Sin lote'}</td>
           <td>{lote.almacen || 'Sin almacén'}{lote.sucursal && <small>{lote.sucursal}</small>}</td>
           <td className="control-cantidad">{lote.disponible.toLocaleString('es-BO', { maximumFractionDigits: 3 })}{lote.unidad && <small>{lote.unidad}</small>}</td>
-          <td>{fechaVisible(lote.vence!)}</td><td><VencimientoMedicamento fecha={lote.vence} /></td>
+          <td>{fechaVisible(lote.vence!)}</td><td><EstadoVencimiento fecha={lote.vence} /></td>
         </tr>)}</tbody>
       </table>
       {cargando && <p className="control-vacio" role="status">Cargando productos…</p>}
