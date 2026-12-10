@@ -18,6 +18,8 @@ RUN --mount=type=cache,id=hme-web-npm,target=/root/.npm,sharing=locked npm ci --
 COPY --from=hospital index.html vite.config.js ./
 COPY --from=hospital src ./src
 COPY --from=hospital public ./public
+ARG ESTUDIOS_DOCKER_PORT=5107
+ENV VITE_PATIENT_PORTAL_PORT=$ESTUDIOS_DOCKER_PORT
 RUN npm run build
 
 FROM nginx:stable-alpine

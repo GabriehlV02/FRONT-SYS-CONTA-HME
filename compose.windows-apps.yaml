@@ -1,4 +1,51 @@
 services:
+  api-estudios:
+    build:
+      context: ../BACK-SYS-ESTUDIOS-HME
+      dockerfile: ../FRONT-SYS-CONTA-HME/deploy/Api.Dockerfile
+    restart: unless-stopped
+    env_file: ${HME_CONFIG_DIR:?Configura HME_CONFIG_DIR}/estudios.env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:${ESTUDIOS_DOCKER_PORT:-5107}
+      CLINICO_API_URL: http://api-clinica
+      LOG_CHANNEL: stderr
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+    volumes:
+      - estudios-storage:/var/www/html/storage
+    command: ["sh", "-c", "php artisan migrate --force --no-interaction && apache2-foreground"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    depends_on:
+      api-clinica:
+        condition: service_healthy
+
+  web-estudios:
+    build:
+      context: ./deploy
+      dockerfile: WebEstudios.Dockerfile
+      additional_contexts:
+        estudios: ../FRONT-SYS-ESTUDIOS-HME
+      args:
+        PAGE_DOCKER_PORT: ${PAGE_DOCKER_PORT:-5180}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${ESTUDIOS_DOCKER_PORT:-5107}:5007"
+    depends_on:
+      api-estudios:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5007/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
   api-rrhh:
     build:
       context: ../BACK-SYS-RRHH-HME
@@ -33,6 +80,7 @@ services:
         hospital: ../HospitalPage
       args:
         PAGE_DOCKER_PORT: ${PAGE_DOCKER_PORT:-5180}
+        ESTUDIOS_DOCKER_PORT: ${ESTUDIOS_DOCKER_PORT:-5107}
     restart: unless-stopped
     ports:
       - "127.0.0.1:${RRHH_DOCKER_PORT:-5164}:5064"
@@ -44,8 +92,13 @@ services:
         condition: service_healthy
       api-clinica:
         condition: service_healthy
+      api-estudios:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5064/health && wget -q -O /dev/null http://127.0.0.1:5173/health"]
       interval: 10s
       timeout: 5s
       retries: 6
+
+volumes:
+  estudios-storage:

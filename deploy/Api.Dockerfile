@@ -17,3 +17,10 @@ COPY . .
 RUN mkdir -p bootstrap/cache storage/app/private storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \
     && composer dump-autoload --no-dev --optimize \
     && chown -R www-data:www-data storage bootstrap/cache
+
+ARG CLINICAL_LARGE_STUDIES=0
+RUN if [ "$CLINICAL_LARGE_STUDIES" = 1 ]; then \
+        printf 'upload_max_filesize=0\npost_max_size=0\nmax_input_time=600\n' > "$PHP_INI_DIR/conf.d/uploads.ini"; \
+        printf '<LocationMatch "^/api/v1/estudios/[0-9a-fA-F-]+/archivo$">\n    LimitRequestBody 0\n</LocationMatch>\n' > /etc/apache2/conf-available/clinical-studies.conf; \
+        a2enconf clinical-studies; \
+    fi

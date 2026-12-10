@@ -17,6 +17,8 @@ services:
     build:
       context: ../../SISTEMA CLINICO/BACK-SYS-CLINICO-HME
       dockerfile: ../../SISTEMA CONTABLE/FRONT-SYS-CONTA-HME/deploy/Api.Dockerfile
+      args:
+        CLINICAL_LARGE_STUDIES: "1"
     env_file:
       - path: ../../SISTEMA CLINICO/BACK-SYS-CLINICO-HME/.env
         format: raw
