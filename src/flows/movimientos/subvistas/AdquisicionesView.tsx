@@ -57,6 +57,7 @@ export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = f
   const envioPendiente = useRef<string | null>(null);
   const [pendiente, setPendiente] = useState(false);
   const dialogo = useRef<HTMLElement>(null);
+  const cantidadLoteRef = useRef<HTMLInputElement>(null);
   const origen = useRef<HTMLElement | null>(null);
 
   useEffect(() => setSubvista(resolver(activeId)), [activeId]);
@@ -129,6 +130,17 @@ export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = f
       lote: linea.lote.trim(), cantidad: Number(linea.cantidad), costoUnitario: Number(linea.costoUnitario), unidad: item.unidadMedida };
     setLineas(actuales => editando ? actuales.map(l => l.id === editando ? nueva : l) : [...actuales, nueva]);
     setLinea(lineaInicial); setEditando(null); setErrorModal('');
+  }
+  function editarLinea(l: Linea) {
+    setEditando(l.id);
+    const producto = opciones.items.find(i => i.itemId === l.itemId);
+    setGrupoId(String(producto?.grupoId ?? ''));
+    setModoLote(producto?.lotes.some(lote => normalizar(lote.numero) === normalizar(l.lote)) ? 'existente' : 'nuevo');
+    setLinea({ ...l, itemId: String(l.itemId), cantidad: String(l.cantidad), costoUnitario: String(l.costoUnitario) });
+    requestAnimationFrame(() => {
+      cantidadLoteRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      cantidadLoteRef.current?.focus({ preventScroll: true });
+    });
   }
   async function guardar(event: FormEvent) {
     event.preventDefault(); if (bloqueoEnvio.current || !lineas.length || editando) return;
@@ -249,7 +261,7 @@ export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = f
                     : <select required aria-label="Lote registrado" value={linea.lote} onChange={e => cambiarLote(e.target.value)}><option value="">Selecciona un lote</option>{item?.lotes.map(l => <option key={l.id} value={l.numero}>{l.numero}{l.vencimiento ? ` · Vence ${l.vencimiento}` : ' · Sin vencimiento'}</option>)}</select>}
                   </label>
                   <label>Vencimiento<input type="date" readOnly={modoLote === 'existente'} value={linea.vence} onChange={e => setLinea({ ...linea, vence: e.target.value })} /></label>
-                  <label>Cantidad a recibir{item && <small>En {item.unidadMedida.toLocaleLowerCase('es')}</small>}<input required type="number" min="0.001" max="100000" step="0.001" placeholder="0" value={linea.cantidad} onChange={e => setLinea({ ...linea, cantidad: e.target.value })} /></label>
+                  <label>Cantidad a recibir{item && <small>En {item.unidadMedida.toLocaleLowerCase('es')}</small>}<input ref={cantidadLoteRef} required type="number" min="0.001" max="100000" step="0.001" placeholder="0" value={linea.cantidad} onChange={e => setLinea({ ...linea, cantidad: e.target.value })} /></label>
                   <label>Costo por unidad (Bs)<input required type="number" min="0" max="100000" step="0.0001" placeholder="0.00" value={linea.costoUnitario} onChange={e => setLinea({ ...linea, costoUnitario: e.target.value })} /></label>
                 </div>
                 {modoLote === 'existente' && linea.lote && <p className="recepcion-ayuda">Se sumará la cantidad recibida al lote seleccionado. Su vencimiento se conserva.</p>}
@@ -272,7 +284,7 @@ export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = f
         <div className="adquisiciones-recepcion-lineas">
           {visible.length === 0 && <p>Los lotes que agregues aparecerán aquí. Después podrás confirmar el ingreso completo.</p>}
           {visible.map(l => <article key={l.id}><div><strong>{l.codigo} · {l.producto}</strong><p>{l.marca} · Lote {l.lote} · Vence: {l.vence || 'Sin vencimiento'}</p><p>{l.cantidad} {l.unidad} × {moneda(l.costoUnitario, 4)} · Subtotal: {moneda(l.subtotal ?? l.cantidad * l.costoUnitario)}</p><p>Precio 1: {moneda(l.precio1)} · Precio 2: {moneda(l.precio2)} · Precio 3: {moneda(l.precio3)}</p>{l.observacion && <p>{l.observacion}</p>}</div>
-            {modal === 'crear' && <div className="adquisiciones-linea-acciones"><button type="button" disabled={guardando || pendiente} onClick={() => { setEditando(l.id); const producto = opciones.items.find(i => i.itemId === l.itemId); setGrupoId(String(producto?.grupoId ?? '')); setModoLote(producto?.lotes.some(lote => normalizar(lote.numero) === normalizar(l.lote)) ? 'existente' : 'nuevo'); setLinea({ ...l, itemId: String(l.itemId), cantidad: String(l.cantidad), costoUnitario: String(l.costoUnitario) }); }}>Editar</button><button type="button" disabled={guardando || pendiente} onClick={() => { setLineas(actual => actual.filter(i => i.id !== l.id)); if (editando === l.id) { setEditando(null); setLinea(lineaInicial); } }}>Quitar</button></div>}
+            {modal === 'crear' && <div className="adquisiciones-linea-acciones"><button type="button" disabled={guardando || pendiente} onClick={() => editarLinea(l)}>Editar</button><button type="button" disabled={guardando || pendiente} onClick={() => { setLineas(actual => actual.filter(i => i.id !== l.id)); if (editando === l.id) { setEditando(null); setLinea(lineaInicial); } }}>Quitar</button></div>}
           </article>)}
         </div>
         <div className="adquisiciones-detalle-total">Total: <strong>{moneda(modal === 'detalle' ? detalle?.total ?? 0 : totalProvisional)}</strong></div>
