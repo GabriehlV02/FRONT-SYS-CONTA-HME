@@ -19,7 +19,7 @@ const moneda = (valor: string | number, decimales = 2) => new Intl.NumberFormat(
 const normalizar = (valor: string) => valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
 const hoy = fechaISOEnBolivia;
 
-export function AdquisicionesView({ activeId, administraCatalogo = false }: { activeId?: string; administraCatalogo?: boolean }) {
+export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = false }: { activeId?: string; onNavigate?: (id: string) => void; administraCatalogo?: boolean }) {
   const resolver = (id?: string): SubvistaAdquisiciones => id === 'adquisiciones-comprobante' ? 'comprobante' : 'cargado';
   const [subvista, setSubvista] = useState(() => resolver(activeId));
   const [registros, setRegistros] = useState<Ingreso[]>([]);
@@ -60,6 +60,10 @@ export function AdquisicionesView({ activeId, administraCatalogo = false }: { ac
   const origen = useRef<HTMLElement | null>(null);
 
   useEffect(() => setSubvista(resolver(activeId)), [activeId]);
+  const seleccionarSubvista = (vista: SubvistaAdquisiciones) => {
+    setSubvista(vista);
+    onNavigate?.(vista === 'comprobante' ? 'adquisiciones-comprobante' : 'adquisiciones');
+  };
   useEffect(() => {
     const controller = new AbortController(); setCargando(true); setError('');
     Promise.all([
@@ -155,7 +159,7 @@ export function AdquisicionesView({ activeId, administraCatalogo = false }: { ac
   const totalProvisional = lineas.reduce((total, l) => total + Math.round((l.cantidad * l.costoUnitario + Number.EPSILON) * 100), 0) / 100;
   const visible = modal === 'detalle' ? detalle?.lineas ?? [] : lineas;
   return <>
-    <MovimientosNavegacion activa={subvista} onSeleccionar={setSubvista} />
+    <MovimientosNavegacion activa={subvista} onSeleccionar={seleccionarSubvista} />
     <div className="movimientos-contenido adquisiciones-contenido">
       {mensaje && <AvisoTemporal mensaje={mensaje} />}
       {subvista === 'cargado' ? <>

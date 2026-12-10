@@ -10,32 +10,43 @@ import { FacturasView } from './subvistas/FacturasView';
 import { ClientesView } from '../inventario/subvistas/ClientesView';
 import './VentasView.css';
 
-export function VentasView({ activeId }: { activeId?: string }) {
-  const [subvista, setSubvista] = useState<SubvistaVentas>(() =>
-    activeId === 'ventas-cuentas'
+export function VentasView({
+  activeId,
+  onNavigate,
+}: {
+  activeId?: string;
+  onNavigate?: (id: string) => void;
+}) {
+  const resolverSubvista = (id?: string): SubvistaVentas =>
+    id === 'ventas-cuentas'
       ? 'cuentas-abiertas'
-      : activeId === 'ventas-caja'
+      : id === 'ventas-caja'
         ? 'caja-dia'
-        : activeId === 'ventas-clientes'
-          ? 'clientes'
-          : 'ventas',
-  );
-  useEffect(() => {
-    setSubvista(
-      activeId === 'ventas-cuentas'
-        ? 'cuentas-abiertas'
-        : activeId === 'ventas-caja'
-          ? 'caja-dia'
-          : activeId === 'ventas-clientes'
+        : id === 'ventas-facturas'
+          ? 'facturas'
+          : id === 'ventas-clientes'
             ? 'clientes'
-            : 'ventas',
-    );
-  }, [activeId]);
+            : 'ventas';
+  const [subvista, setSubvista] = useState<SubvistaVentas>(() =>
+    resolverSubvista(activeId),
+  );
+  useEffect(() => setSubvista(resolverSubvista(activeId)), [activeId]);
+  const seleccionarSubvista = (vista: SubvistaVentas) => {
+    setSubvista(vista);
+    const rutas: Record<SubvistaVentas, string> = {
+      ventas: 'ventas',
+      'cuentas-abiertas': 'ventas-cuentas',
+      'caja-dia': 'ventas-caja',
+      facturas: 'ventas-facturas',
+      clientes: 'ventas-clientes',
+    };
+    onNavigate?.(rutas[vista]);
+  };
 
   return (
     <section className="ventas-vista ventas-vista-vacia">
       <div className="ventas-cabecera-subvistas">
-        <VentasNavegacion activa={subvista} onSeleccionar={setSubvista} />
+        <VentasNavegacion activa={subvista} onSeleccionar={seleccionarSubvista} />
         {subvista === 'ventas' && <div id="ventas-contexto-slot" className="ventas-contexto-slot" />}
       </div>
       {subvista === 'ventas' && <PuntoVentaView />}

@@ -43,8 +43,21 @@ async function registrarConfiguracion<T>(recurso: string, datos: object): Promis
   return resultado.data as T;
 }
 
-export function ConfiguracionView({ inicial = 'contable', usuarioSesion = 'Usuario actual', administraCatalogo = false }: { inicial?: SubvistaConfiguracion; usuarioSesion?: string; administraCatalogo?: boolean }) {
-  const [subvista, setSubvista] = useState<SubvistaConfiguracion>(inicial);
+export function ConfiguracionView({ activeId, inicial = 'contable', onNavigate, routeBase = 'configuracion', usuarioSesion = 'Usuario actual', administraCatalogo = false }: { activeId?: string; inicial?: SubvistaConfiguracion; onNavigate?: (id: string) => void; routeBase?: 'configuracion' | 'sucursales-cajas'; usuarioSesion?: string; administraCatalogo?: boolean }) {
+  const resolverSubvista = (id?: string): SubvistaConfiguracion => {
+    const subvistaRuta = id?.startsWith(`${routeBase}-`)
+      ? id.slice(routeBase.length + 1)
+      : undefined;
+    return subvistas.find((item) => item.id === subvistaRuta)?.id ?? inicial;
+  };
+  const [subvista, setSubvista] = useState<SubvistaConfiguracion>(() =>
+    resolverSubvista(activeId),
+  );
+  useEffect(() => setSubvista(resolverSubvista(activeId)), [activeId, inicial, routeBase]);
+  const seleccionarSubvista = (vista: SubvistaConfiguracion) => {
+    setSubvista(vista);
+    onNavigate?.(vista === inicial ? routeBase : `${routeBase}-${vista}`);
+  };
   const [sucursales, setSucursales] = useState<Sucursal[]>([]);
   const [almacenes, setAlmacenes] = useState<Almacen[]>([]);
   const [cajas, setCajas] = useState<Caja[]>([]);
@@ -75,7 +88,7 @@ export function ConfiguracionView({ inicial = 'contable', usuarioSesion = 'Usuar
 
   return <section className="configuracion-vista">
     <HorizontalSubvistaNav className="configuracion-subvistas" ariaLabel="Opciones de configuración">
-      {subvistas.map((item) => <BotonSubvista key={item.id} nombre={item.nombre} icono={item.icono} activa={subvista === item.id} onSeleccionar={() => setSubvista(item.id)} claseIcono="configuracion-subvista-icono" />)}
+      {subvistas.map((item) => <BotonSubvista key={item.id} nombre={item.nombre} icono={item.icono} activa={subvista === item.id} onSeleccionar={() => seleccionarSubvista(item.id)} claseIcono="configuracion-subvista-icono" />)}
     </HorizontalSubvistaNav>
     {error && <div role="alert"><p>{error}</p><button type="button" onClick={() => setRevision(actual => actual + 1)}>Volver a cargar</button></div>}
     {cargando && <p role="status">Cargando configuración general…</p>}

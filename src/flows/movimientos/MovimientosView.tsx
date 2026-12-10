@@ -5,10 +5,12 @@ import './MovimientosView.css';
 
 export function MovimientosView({
   activeId,
+  onNavigate,
   administraCatalogo = false,
   tipo = 'adquisiciones',
 }: {
   activeId?: string;
+  onNavigate?: (id: string) => void;
   administraCatalogo?: boolean;
   tipo?: 'adquisiciones' | 'traspasos';
 }) {
@@ -26,9 +28,9 @@ export function MovimientosView({
   return (
     <section className="movimientos-vista">
       {subvista === 'adquisiciones' && (
-        <AdquisicionesView activeId={activeId} administraCatalogo={administraCatalogo} />
+        <AdquisicionesView activeId={activeId} onNavigate={onNavigate} administraCatalogo={administraCatalogo} />
       )}
-      {subvista === 'traspasos' && <TraspasosView activeId={activeId} />}
+      {subvista === 'traspasos' && <TraspasosView activeId={activeId} onNavigate={onNavigate} />}
     </section>
   );
 }

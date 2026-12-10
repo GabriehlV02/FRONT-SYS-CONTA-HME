@@ -144,23 +144,23 @@ const config: SystemConfig = {
     ) : id === 'vencimientos' ? (
       <VistaDiferida><ControlesVencimientoView /></VistaDiferida>
     ) : id === 'ventas' ? (
-      <VistaDiferida><VentasView activeId={activeId} /></VistaDiferida>
+      <VistaDiferida><VentasView activeId={activeId} onNavigate={select} /></VistaDiferida>
     ) : id === 'medicos' || id === 'horarios-medicos' ? (
       <VistaDiferida><DoctoresView key={id} horarios={id === 'horarios-medicos'} puedeGestionar={session?.permissions.includes('INVENTARIO_GESTIONAR') === true && session?.administraCatalogo === true} /></VistaDiferida>
     ) : id === 'inventario' ? (
-      <VistaDiferida><InventarioView activeId={activeId} permisos={session?.permissions ?? []} administraCatalogo={session?.administraCatalogo} /></VistaDiferida>
+      <VistaDiferida><InventarioView activeId={activeId} onNavigate={select} permisos={session?.permissions ?? []} administraCatalogo={session?.administraCatalogo} /></VistaDiferida>
     ) : id === 'almacenes' ? (
-      <VistaDiferida><AlmacenesView activeId={activeId} puedeGestionarUbicaciones={session?.permissions.includes('INVENTARIO_GESTIONAR') === true && session?.administraCatalogo === true} /></VistaDiferida>
+      <VistaDiferida><AlmacenesView activeId={activeId} onNavigate={select} puedeGestionarUbicaciones={session?.permissions.includes('INVENTARIO_GESTIONAR') === true && session?.administraCatalogo === true} /></VistaDiferida>
     ) : id === 'adquisiciones' ? (
-      <VistaDiferida><MovimientosView activeId={activeId} administraCatalogo={session?.administraCatalogo} tipo="adquisiciones" /></VistaDiferida>
+      <VistaDiferida><MovimientosView activeId={activeId} onNavigate={select} administraCatalogo={session?.administraCatalogo} tipo="adquisiciones" /></VistaDiferida>
     ) : id === 'traspasos' ? (
-      <VistaDiferida><MovimientosView activeId={activeId} administraCatalogo={session?.administraCatalogo} tipo="traspasos" /></VistaDiferida>
+      <VistaDiferida><MovimientosView activeId={activeId} onNavigate={select} administraCatalogo={session?.administraCatalogo} tipo="traspasos" /></VistaDiferida>
     ) : id === 'usuarios' ? (
-      <VistaDiferida><UsuariosView permisos={session?.permissions ?? []} /></VistaDiferida>
+      <VistaDiferida><UsuariosView activeId={activeId} onNavigate={select} permisos={session?.permissions ?? []} /></VistaDiferida>
     ) : id === 'sucursales-cajas' ? (
-      <VistaDiferida><ConfiguracionView administraCatalogo={session?.administraCatalogo} inicial="general" usuarioSesion={session?.user} /></VistaDiferida>
+      <VistaDiferida><ConfiguracionView activeId={activeId} onNavigate={select} routeBase="sucursales-cajas" administraCatalogo={session?.administraCatalogo} inicial="general" usuarioSesion={session?.user} /></VistaDiferida>
     ) : id === 'configuracion' ? (
-      <VistaDiferida><ConfiguracionView administraCatalogo={session?.administraCatalogo} inicial="contable" usuarioSesion={session?.user} /></VistaDiferida>
+      <VistaDiferida><ConfiguracionView activeId={activeId} onNavigate={select} administraCatalogo={session?.administraCatalogo} inicial="contable" usuarioSesion={session?.user} /></VistaDiferida>
     ) : undefined,
 };
 

@@ -8,7 +8,7 @@ import { ReportesInventarioView } from '../inventario/subvistas/ReportesInventar
 import { StockView } from '../inventario/subvistas/StockView';
 import { ControlesVencimientoView } from './ControlesVencimientoView';
 
-export function AlmacenesView({ activeId, puedeGestionarUbicaciones = false }: { activeId?: string; puedeGestionarUbicaciones?: boolean }) {
+export function AlmacenesView({ activeId, onNavigate, puedeGestionarUbicaciones = false }: { activeId?: string; onNavigate?: (id: string) => void; puedeGestionarUbicaciones?: boolean }) {
   const resolveSubvista = (id?: string): SubvistaAlmacenes =>
     id === 'almacenes-almacenes'
       ? 'almacenes'
@@ -21,10 +21,14 @@ export function AlmacenesView({ activeId, puedeGestionarUbicaciones = false }: {
     resolveSubvista(activeId),
   );
   useEffect(() => setSubvista(resolveSubvista(activeId)), [activeId]);
+  const seleccionarSubvista = (vista: SubvistaAlmacenes) => {
+    setSubvista(vista);
+    onNavigate?.(vista === 'stock' ? 'almacenes' : `almacenes-${vista}`);
+  };
 
   return (
     <section className="inventario-vista">
-      <AlmacenesNavegacion activa={subvista} onSeleccionar={setSubvista} />
+      <AlmacenesNavegacion activa={subvista} onSeleccionar={seleccionarSubvista} />
       {subvista === 'stock' && <StockView puedeEditarUbicacion={puedeGestionarUbicaciones} />}
       {subvista === 'almacenes' && <AlmacenesListadoView />}
       {subvista === 'controles' && <ControlesVencimientoView />}

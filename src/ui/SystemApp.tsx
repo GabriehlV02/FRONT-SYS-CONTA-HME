@@ -29,6 +29,33 @@ function sessionKey(id: SystemConfig['id']) {
   return `clinica_${id}_session`;
 }
 
+function navigationKey(id: SystemConfig['id']) {
+  return `hme_${id}_active_module`;
+}
+
+function isValidModule(value: string, modules: ReadonlyArray<{ id: string }>) {
+  return modules.some(module => value === module.id || value.startsWith(`${module.id}-`));
+}
+
+function readStoredModule(id: SystemConfig['id'], modules: ReadonlyArray<{ id: string }>) {
+  try {
+    const stored = sessionStorage.getItem(navigationKey(id));
+    return stored && isValidModule(stored, modules) ? stored : modules[0]?.id ?? 'resumen';
+  } catch {
+    return modules[0]?.id ?? 'resumen';
+  }
+}
+
+function clearStoredNavigation(id: SystemConfig['id']) {
+  try { sessionStorage.removeItem(navigationKey(id)); } catch { /* Almacenamiento opcional. */ }
+  const state = window.history.state ?? {};
+  if (state.hmeSystemNavigation?.app === id) {
+    const nextState = { ...state };
+    delete nextState.hmeSystemNavigation;
+    window.history.replaceState(nextState, '');
+  }
+}
+
 function readStoredSession(id: SystemConfig['id']): AuthSession | null {
   try {
     localStorage.removeItem(sessionKey(id));
@@ -104,7 +131,8 @@ export function SystemApp({ config }: { config: SystemConfig }) {
   const [checkingSession, setCheckingSession] = useState(config.id === 'contable');
   const [sessionError, setSessionError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
-  const [active, setActive] = useState(() => modules[0]?.id ?? 'resumen');
+  const [active, setActive] = useState(() => readStoredModule(config.id, config.modules));
+  const restoredNavigationUser = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(config.id === 'contable');
@@ -119,10 +147,59 @@ export function SystemApp({ config }: { config: SystemConfig }) {
   const quickModules = useMemo(() => modules.filter(item => config.quickIds.includes(item.id)), [config.quickIds, modules]);
 
   useEffect(() => {
+    if (checkingSession) return;
     if (!modules.some(item => active === item.id || active.startsWith(item.id + '-'))) {
       setActive(modules[0]?.id ?? 'resumen');
     }
-  }, [active, modules]);
+  }, [active, checkingSession, modules]);
+
+  useEffect(() => {
+    if (!session) {
+      restoredNavigationUser.current = null;
+      return;
+    }
+
+    const historyKey = 'hmeSystemNavigation';
+    const historyState = window.history.state ?? {};
+    const savedRoute = historyState[historyKey] as { app?: string; user?: string; active?: string } | undefined;
+    const validSavedRoute = savedRoute?.app === config.id
+      && savedRoute.user === session.user
+      && typeof savedRoute.active === 'string'
+      && isValidModule(savedRoute.active, modules);
+
+    if (restoredNavigationUser.current !== `${config.id}:${session.user}`) {
+      restoredNavigationUser.current = `${config.id}:${session.user}`;
+      if (validSavedRoute && savedRoute.active !== active) {
+        setActive(savedRoute.active!);
+        return;
+      }
+    }
+
+    if (!isValidModule(active, config.modules)) return;
+    try { sessionStorage.setItem(navigationKey(config.id), active); } catch { /* Almacenamiento opcional. */ }
+
+    const nextRoute = { app: config.id, user: session.user, active };
+    if (savedRoute?.app === nextRoute.app && savedRoute.user === nextRoute.user && savedRoute.active === nextRoute.active) return;
+    const nextState = { ...historyState, [historyKey]: nextRoute };
+    if (validSavedRoute && savedRoute.app === config.id && savedRoute.user === session.user) {
+      window.history.pushState(nextState, '');
+    } else {
+      window.history.replaceState(nextState, '');
+    }
+  }, [active, config.id, config.modules, modules, session]);
+
+  useEffect(() => {
+    const currentUser = session?.user;
+    if (!currentUser) return;
+    function restoreModule(event: PopStateEvent) {
+      const route = event.state?.hmeSystemNavigation;
+      if (route?.app === config.id && route.user === currentUser && isValidModule(route.active, modules)) {
+        setActive(route.active);
+      }
+    }
+    window.addEventListener('popstate', restoreModule);
+    return () => window.removeEventListener('popstate', restoreModule);
+  }, [config.id, modules, session]);
 
   useEffect(() => {
     if (config.id !== 'contable') return;
@@ -155,6 +232,7 @@ export function SystemApp({ config }: { config: SystemConfig }) {
     }
     function expired() {
       clearStoredSession(config.id);
+      clearStoredNavigation(config.id);
       setSession(null);
       setSessionError('Tu sesión expiró o el acceso fue deshabilitado. Inicia sesión nuevamente.');
     }
@@ -202,6 +280,7 @@ export function SystemApp({ config }: { config: SystemConfig }) {
     const remaining = readStoredExpiration(config.id) - Date.now();
     if (remaining <= 0) {
       clearStoredSession(config.id);
+      clearStoredNavigation(config.id);
       setSession(null);
       return;
     }
@@ -244,6 +323,7 @@ export function SystemApp({ config }: { config: SystemConfig }) {
     try {
       if (config.id === 'contable') await cerrarSesion();
       clearStoredSession(config.id);
+      clearStoredNavigation(config.id);
       setSession(null); setActive(modules[0]?.id ?? 'resumen'); setOpen(false); setQuery('');
     } catch {
       setSessionError('No se pudo cerrar la sesión. Comprueba la conexión y vuelve a intentarlo.');
@@ -298,7 +378,7 @@ export function SystemApp({ config }: { config: SystemConfig }) {
       <main className="area-trabajo" id="contenido-principal" tabIndex={-1}><div className="content-limit">
         {sessionError && <p className="login-error" role="alert">{sessionError}</p>}
         {!moduleContent && <div className="pagina-cabecera"><div><p>{config.category}</p><h2>{active === 'resumen' ? config.dashboardTitle : selected.name}</h2><small>{selected.description}</small></div></div>}
-        {moduleContent ? <div key={active}>{moduleContent}</div> : (active === 'resumen' ? <>
+        {moduleContent ? <div key={moduleId}>{moduleContent}</div> : (active === 'resumen' ? <>
           <section className="metricas" aria-label="Resumen del sistema">{config.metrics.map(item => <article key={item.title}><div className="metrica-heading"><span>{item.title}</span><span className="metric-icon"><Icon name={item.icon}/></span></div><strong>{item.value}</strong><small>{item.note} · Demo</small></article>)}</section>
           <section className="welcome-panel"><div><span className="section-kicker">TU ESPACIO DE TRABAJO</span><h2>{config.welcomeTitle}</h2><p>{config.welcomeDescription}</p><button className="boton-principal" onClick={() => select(config.actionId)}>{config.actionLabel} <Icon name="arrowRight" size={17}/></button></div><div className="welcome-visual" aria-hidden="true"><Icon name="fileText" size={76}/><span><Icon name="check" size={23}/></span></div></section>
           <section className="quick-section"><div className="section-title"><h2>Accesos rápidos</h2><span>{config.name}</span></div><div className="quick-grid">{quickModules.map(item => <button key={item.id} onClick={() => select(item.id)}><span className="quick-icon"><Icon name={item.icon} size={22}/></span><strong>{item.name}</strong><span>{item.description}</span><Icon className="quick-arrow" name="arrowRight" size={17}/></button>)}</div></section>

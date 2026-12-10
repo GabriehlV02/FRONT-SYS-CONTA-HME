@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   UsuariosNavegacion,
   type SubvistaUsuarios,
@@ -10,12 +10,35 @@ import { EspecialidadesView } from './subvistas/EspecialidadesView';
 import './UsuariosView.css';
 import { EncabezadoVista } from '@ui/components/EncabezadoVista';
 
-export function UsuariosView({ permisos }: { permisos: string[] }) {
-  const [subvista, setSubvista] = useState<SubvistaUsuarios>('usuarios');
+export function UsuariosView({
+  activeId,
+  onNavigate,
+  permisos,
+}: {
+  activeId?: string;
+  onNavigate?: (id: string) => void;
+  permisos: string[];
+}) {
+  const resolverSubvista = (id?: string): SubvistaUsuarios =>
+    id === 'usuarios-pacientes-usuarios'
+      ? 'pacientes-usuarios'
+      : id === 'usuarios-roles-permisos'
+        ? 'roles-permisos'
+        : id === 'usuarios-especialidades'
+          ? 'especialidades'
+          : 'usuarios';
+  const [subvista, setSubvista] = useState<SubvistaUsuarios>(() =>
+    resolverSubvista(activeId),
+  );
+  useEffect(() => setSubvista(resolverSubvista(activeId)), [activeId]);
+  const seleccionarSubvista = (vista: SubvistaUsuarios) => {
+    setSubvista(vista);
+    onNavigate?.(vista === 'usuarios' ? 'usuarios' : `usuarios-${vista}`);
+  };
 
   return (
     <section className="usuarios-vista">
-      <UsuariosNavegacion activa={subvista} onSeleccionar={setSubvista} />
+      <UsuariosNavegacion activa={subvista} onSeleccionar={seleccionarSubvista} />
       {subvista !== 'usuarios' && <EncabezadoVista
         titulo={subvista === 'pacientes-usuarios' ? 'Registro de pacientes' : subvista === 'especialidades' ? 'Especialidades' : 'Roles y permisos'}
         descripcion={subvista === 'pacientes-usuarios' ? 'Registra y consulta los pacientes compartidos con el sistema clínico.' : subvista === 'especialidades' ? 'Consulta y administra las especialidades del personal de salud.' : 'Define qué puede consultar y gestionar cada usuario del sistema.'}

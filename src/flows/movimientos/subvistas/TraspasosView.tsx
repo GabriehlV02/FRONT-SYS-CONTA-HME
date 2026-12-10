@@ -121,7 +121,7 @@ const movimientosIniciales: Movimiento[] = [
 ];
 const fechaHoy = "2026-09-21";
 
-export function TraspasosView({ activeId }: { activeId?: string }) {
+export function TraspasosView({ activeId, onNavigate }: { activeId?: string; onNavigate?: (id: string) => void }) {
   const resolver = (id?: string): SubvistaTraspasos =>
     id === "traspasos-recepcion"
       ? "recepcion"
@@ -150,6 +150,10 @@ export function TraspasosView({ activeId }: { activeId?: string }) {
   const [filasTabla, setFilasTabla] = useState(20);
   const [paginaTabla, setPaginaTabla] = useState(1);
   useEffect(() => setSubvista(resolver(activeId)), [activeId]);
+  const seleccionarSubvista = (vista: SubvistaTraspasos) => {
+    setSubvista(vista);
+    onNavigate?.(vista === 'notas-envio' ? 'traspasos' : `traspasos-${vista}`);
+  };
   const producto = useMemo(
     () => catalogo.find((item) => item.codigo === codigo),
     [codigo],
@@ -312,7 +316,7 @@ export function TraspasosView({ activeId }: { activeId?: string }) {
 
   return (
     <>
-      <TraspasosNavegacion activa={subvista} onSeleccionar={setSubvista} />
+      <TraspasosNavegacion activa={subvista} onSeleccionar={seleccionarSubvista} />
       <div className="movimientos-contenido traspasos-contenido">
         {mostrarCabecera && <header className="traspasos-cabecera">
           <div>
