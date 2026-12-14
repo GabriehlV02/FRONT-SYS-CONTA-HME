@@ -1,0 +1,101 @@
+name: hme-backend
+
+x-api: &api
+  restart: unless-stopped
+  command: ["sh", "-ec", "php artisan config:cache && php artisan route:cache && apache2-foreground"]
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://localhost/up"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 30s
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?Configura la version compatible con el respaldo}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hme_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configura una clave nueva en .env}
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hme_admin -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging:
+      driver: local
+
+  api-clinica:
+    <<: *api
+    build:
+      context: ./BACK-SYS-CLINICO-HME
+      dockerfile: ../deploy/Api.Dockerfile
+      args:
+        CLINICAL_LARGE_STUDIES: "1"
+    env_file:
+      - path: ${HME_CONFIG_DIR:-/etc/hme}/clinico.env
+        format: raw
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://${FRONTEND_IP:-192.168.2.118}:5000
+      LOG_CHANNEL: stderr
+      DB_URL: ""
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      USUARIOS_DB_CONNECTION: pgsql
+      USUARIOS_DB_HOST: postgres
+      USUARIOS_DB_PORT: "5432"
+      CONTABLE_API_URL: http://api-contable
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+    ports:
+      - "${BACKEND_IP:-192.168.2.73}:5005:80"
+    volumes:
+      - clinico-storage:/var/www/html/storage
+      - ./deploy/php-performance.ini:/usr/local/etc/php/conf.d/zz-performance.ini:ro
+
+  api-contable:
+    <<: *api
+    build:
+      context: ./BACK-SYS-CONTA-HME
+      dockerfile: ../deploy/Api.Dockerfile
+    env_file:
+      - path: ${HME_CONFIG_DIR:-/etc/hme}/contable.env
+        format: raw
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://${FRONTEND_IP:-192.168.2.118}:5050
+      LOG_CHANNEL: stderr
+      DB_URL: ""
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      CLINICO_API_URL: http://api-clinica
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+    ports:
+      - "${BACKEND_IP:-192.168.2.73}:5055:80"
+    volumes:
+      - contable-storage:/var/www/html/storage
+      - ./deploy/php-performance.ini:/usr/local/etc/php/conf.d/zz-performance.ini:ro
+
+volumes:
+  postgres-data:
+  clinico-storage:
+  contable-storage:
