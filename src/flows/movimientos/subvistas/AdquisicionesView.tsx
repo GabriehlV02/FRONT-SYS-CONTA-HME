@@ -46,7 +46,7 @@ export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = f
   const [errorModal, setErrorModal] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [nuevoAlmacen, setNuevoAlmacen] = useState(false);
-  const [formAlmacen, setFormAlmacen] = useState({ nombre: '', codigo: '', sucursal_id: '' });
+  const [formAlmacen, setFormAlmacen] = useState({ nombre: '', sucursal_id: '' });
   const [guardandoAlmacen, setGuardandoAlmacen] = useState(false);
   const [estudios, setEstudios] = useState<{ codigo: string; nombre: string; stock: number }[]>([]);
   const [errorEstudios, setErrorEstudios] = useState('');
@@ -164,7 +164,7 @@ export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = f
       const { data } = await leerRespuesta<{ data: Almacen }>(await apiFetch('/api/v1/adquisiciones/almacenes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...formAlmacen, sucursal_id: formAlmacen.sucursal_id ? Number(formAlmacen.sucursal_id) : null }) }));
       setOpciones(actual => ({ ...actual, almacenes: [...actual.almacenes, data], sucursales: actual.sucursales.some(s => s.id === data.sucursal.id) ? actual.sucursales : [...actual.sucursales, data.sucursal] }));
       setSucursalDestino(String(data.sucursal.id));
-      setCabecera(actual => ({ ...actual, almacen_id: String(data.id) })); setNuevoAlmacen(false); setFormAlmacen({ nombre: '', codigo: '', sucursal_id: '' });
+      setCabecera(actual => ({ ...actual, almacen_id: String(data.id) })); setNuevoAlmacen(false); setFormAlmacen({ nombre: '', sucursal_id: '' });
     } catch (error) { setErrorModal(error instanceof Error ? error.message : 'No se pudo registrar el almacén.'); }
     finally { setGuardandoAlmacen(false); }
   }
@@ -223,7 +223,7 @@ export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = f
           {nuevoAlmacen && <form onSubmit={guardarAlmacen}><fieldset className="adquisiciones-lote-panel" disabled={guardandoAlmacen}>
             <label>Sucursal<select required value={formAlmacen.sucursal_id} onChange={e => setFormAlmacen({ ...formAlmacen, sucursal_id: e.target.value })}><option value="">Selecciona una sucursal registrada</option>{opciones.sucursales.map(s => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></label>
             <label>Nombre del almacén<input required maxLength={150} value={formAlmacen.nombre} onChange={e => setFormAlmacen({ ...formAlmacen, nombre: e.target.value })} /></label>
-            <label>Código del almacén<input required maxLength={30} value={formAlmacen.codigo} onChange={e => setFormAlmacen({ ...formAlmacen, codigo: e.target.value })} /></label><button type="submit">{guardandoAlmacen ? 'Guardando…' : 'Guardar almacén'}</button>
+            <button type="submit">{guardandoAlmacen ? 'Guardando…' : 'Guardar almacén'}</button>
           </fieldset></form>}
           <form className="recepcion-editor-lote" onSubmit={agregar}>
             <fieldset className="recepcion-editor-contenido" disabled={guardando || pendiente}>
