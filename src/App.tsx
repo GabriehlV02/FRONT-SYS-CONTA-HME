@@ -36,8 +36,6 @@ export const modules: {
   { id: 'medicos', name: 'Médicos y profesionales', icon: 'users', group: 'DOCTORES', description: 'Administra los perfiles profesionales del hospital.' },
   { id: 'horarios-medicos', name: 'Horarios de atención', icon: 'calendar', group: 'DOCTORES', description: 'Registra los turnos semanales de atención de cada médico.' },
   { id: 'notificaciones', name: 'Notificaciones', icon: 'bell', group: 'GENERAL', description: 'Consulta los avisos y cambios recientes.' },
-  { id: 'stock-bajo', name: 'Stock bajo', icon: 'package', group: 'ALMACENES', description: 'Revisa existencias bajas y los movimientos de cada producto.' },
-  { id: 'vencimientos', name: 'Productos por vencer', icon: 'calendar', group: 'ALMACENES', description: 'Consulta los lotes próximos a vencer y vencidos con existencias.' },
   {
     id: 'ventas',
     name: 'Ventas',
@@ -52,6 +50,8 @@ export const modules: {
     group: 'ALMACENES',
     description: 'Organiza los almacenes y sus ubicaciones.',
   },
+  { id: 'stock-bajo', name: 'Stock bajo', icon: 'package', group: 'ALMACENES', description: 'Revisa existencias bajas y los movimientos de cada producto.' },
+  { id: 'vencimientos', name: 'Productos por vencer', icon: 'calendar', group: 'ALMACENES', description: 'Consulta los lotes próximos a vencer y vencidos con existencias.' },
   {
     id: 'adquisiciones',
     name: 'Adquisiciones',
