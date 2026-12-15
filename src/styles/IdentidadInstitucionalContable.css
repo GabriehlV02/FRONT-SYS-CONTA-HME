@@ -1,6 +1,20 @@
 /* Identidad compartida con HospitalPage y Estudios. Se integra en la capa
    del sistema para prevalecer también sobre las vistas cargadas por módulo. */
 @layer contable-diseno-clinico {
+  #root .sistema-contable.sistema-app #contenido-principal .stock-lotes-tabla table thead th {
+    background: #294b88 !important;
+    color: #fff !important;
+    border-right: 1px solid #ffffff26 !important;
+    border-bottom: 2px solid #91a9cd !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+  }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-lotes-tabla table thead th :is(button,span,svg) {
+    color: #fff !important;
+    background: transparent !important;
+    font: inherit !important;
+  }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-lotes-tabla table thead th button:focus-visible { outline: 2px solid #fff !important; outline-offset: 4px; }
   #root .sistema-contable.sistema-app .area-trabajo .adquisiciones-tabla .movimientos-tabla-head { background: #205b92 !important; color: #fff !important; border-color: #205b92 !important; }
   #root .sistema-contable.sistema-app .area-trabajo .adquisiciones-tabla .movimientos-tabla-head :is(span,button,svg) { color: #fff !important; background: transparent !important; font-size: 14px !important; font-weight: 600 !important; }
   #root .sistema-contable.sistema-app .area-trabajo .adquisiciones-tabla .movimientos-tabla-head button:focus-visible { outline: 2px solid #fff !important; outline-offset: -3px; }
