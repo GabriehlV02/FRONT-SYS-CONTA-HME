@@ -38,7 +38,7 @@
     -webkit-font-smoothing: antialiased;
   }
   #root .sistema-contable.sistema-app :is(.sistema-cuerpo,.area-trabajo) { background:var(--hme-canvas) !important; background-image:none !important; }
-  #root .sistema-contable.sistema-app .area-trabajo { padding:clamp(18px,2.2vw,34px) !important; }
+  #root .sistema-contable.sistema-app .area-trabajo { padding:clamp(18px,2.2vw,34px) !important; padding-top:10px !important; }
   #root .sistema-contable.sistema-app .content-limit { width:100%; min-width:0; }
   #root .sistema-contable.sistema-app .sistema-cuerpo > .sistema-topbar { background:var(--hme-navy) !important; border-bottom:1px solid #294b88 !important; box-shadow:0 3px 14px #1d396e12 !important; }
   @media (min-width: 761px) {
