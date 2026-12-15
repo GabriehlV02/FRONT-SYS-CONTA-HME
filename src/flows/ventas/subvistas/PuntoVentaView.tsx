@@ -1,5 +1,3 @@
-import { VencimientoMedicamento } from "../../../ui/components/VencimientoMedicamento";
-import { claseVencimiento } from "../../../ui/components/semaforoMedicamentos";
 import BuscadorClienteVenta from '../componentes/BuscadorClienteVenta';
 import '../componentes/CarritoVenta.css';
 import { usePagosAutomaticos } from '../../../utils/usePagosAutomaticos';
@@ -8,12 +6,12 @@ import { apiFetch } from '@ui/auth';
 import { AvisoTemporal } from '@ui/components/AvisoTemporal';
 import { useEffect, useMemo, useState } from 'react';
 import Icon from '@ui/components/Icon';
+import { SelectMenu } from '@ui/components/SelectMenu';
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { SelectMenu } from '@ui/components/SelectMenu';
+import './PuntoVentaClinico.css';
 import {
   type ItemVenta,
-  type TipoVenta,
 } from '../datos/catalogoVentas';
 import { cargarCatalogoAutorizado, type AlmacenVenta, type CajaVenta } from '../datos/cargarCatalogo';
 
@@ -62,12 +60,9 @@ export function PuntoVentaView() {
     setAlmacen(String(almacenesFiltrados[0]?.id ?? ''));
     setLineas([]);
   };  const [busqueda, setBusqueda] = useState('');
-  const [tipo, setTipo] = useState<'Todos' | TipoVenta>('Todos');
+  const [buscadorAbierto, setBuscadorAbierto] = useState(false);
+  const buscadorRef = useRef<HTMLInputElement>(null);
   const [contextoDestino, setContextoDestino] = useState<HTMLElement | null>(null);
-  const [cantidadVisible, setCantidadVisible] = useState(5);
-  const [paginaCatalogo, setPaginaCatalogo] = useState(1);
-  const [columnasGaleria, setColumnasGaleria] = useState(1);
-  const galeriaRef = useRef<HTMLDivElement>(null);
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [cliente, setCliente] = useState<Cliente>({
     nombre: '',
@@ -133,34 +128,11 @@ export function PuntoVentaView() {
       catalogoVentas.filter(
         (item) =>
           (item.almacenId === undefined || String(item.almacenId) === almacen) &&
-          (tipo === 'Todos' || item.tipo === tipo) &&
-          `${item.nombre} ${item.codigo} ${item.tipo}`
+          `${item.nombre} ${item.codigo} ${item.tipo} ${item.categoria || ''}`
             .toLowerCase()
             .includes(busqueda.toLowerCase()),
       ),
-    [busqueda, tipo, catalogoVentas, almacen],
-  );
-  useEffect(() => {
-    if (!galeriaRef.current) return;
-    const galeria = galeriaRef.current;
-    const medir = () => {
-      const columnas = getComputedStyle(galeria).gridTemplateColumns
-        .split(' ')
-        .filter(Boolean).length;
-      setColumnasGaleria(Math.max(1, columnas));
-    };
-    medir();
-    const observador = new ResizeObserver(medir);
-    observador.observe(galeria);
-    return () => observador.disconnect();
-  }, []);
-
-  const elementosPorPagina = cantidadVisible * columnasGaleria;
-  const totalPaginasCatalogo = Math.max(1, Math.ceil(resultados.length / elementosPorPagina));
-  const paginaCatalogoActual = Math.min(paginaCatalogo, totalPaginasCatalogo);
-  const resultadosPagina = resultados.slice(
-    (paginaCatalogoActual - 1) * elementosPorPagina,
-    paginaCatalogoActual * elementosPorPagina,
+    [busqueda, catalogoVentas, almacen],
   );
   const subtotal = lineas.reduce(
     (total, linea) => total + linea.precio * linea.cantidad,
@@ -190,6 +162,8 @@ export function PuntoVentaView() {
           )
         : [...actual, { ...item, cantidad: 1 }],
     );
+    setBusqueda('');
+    setBuscadorAbierto(false);
   };
   const cantidad = (id: string, delta: number) =>
     setLineas((actual) =>
@@ -283,7 +257,7 @@ export function PuntoVentaView() {
   };
 
   return (
-    <section className="punto-venta punto-pos">{registroPacienteAbierto && <ModalRegistroPaciente onCerrar={()=>setRegistroPacienteAbierto(false)} onRegistrado={p=>usarCliente({paciente_id:p.id,nombre:[p.nombres,p.apellido_paterno,p.apellido_materno].join(' '),documento:p.ci,correo:'',celular:p.telefono || '',direccion:p.direccion_domicilio || ''})} />}
+    <section className="punto-venta punto-pos punto-pos-contable-clinico">{registroPacienteAbierto && <ModalRegistroPaciente onCerrar={()=>setRegistroPacienteAbierto(false)} onRegistrado={p=>usarCliente({paciente_id:p.id,nombre:[p.nombres,p.apellido_paterno,p.apellido_materno].join(' '),documento:p.ci,correo:'',celular:p.telefono || '',direccion:p.direccion_domicilio || ''})} />}
       {avisoClienteDuplicado && createPortal(
         <div className="cliente-duplicado-capa" role="alertdialog" aria-modal="true" aria-labelledby="cliente-duplicado-titulo">
           <div className="cliente-duplicado-dialogo">
@@ -294,114 +268,61 @@ export function PuntoVentaView() {
           </div>
         </div>, document.body,
       )}
-      {contextoDestino && createPortal(<header className="punto-pos-cabecera punto-pos-contexto">
-        <div className="punto-contexto"><label><select aria-label="Almacén de salida" value={almacen} onChange={e => { setAlmacen(e.target.value); setLineas([]); }}><option value="">Seleccionar almacén</option>{almacenes.filter(a => cajaActual?.almacenIds.includes(a.id)).map(a => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select></label>
-          <label><input aria-label="Sucursal de la caja" value={cajaActual?.sucursal || ''} readOnly placeholder="Selecciona una caja" /></label>
-          <label><select aria-label="Seleccionar caja" value={cajaId} onChange={event => cambiarCaja(event.target.value)}><option value="">Seleccionar caja</option>{cajas.map(item => <option key={item.id} value={item.id}>{item.nombre} · {item.codigo}</option>)}</select></label>
+      {contextoDestino && createPortal(<header className="punto-pos-cabecera punto-pos-contexto contable-contexto-clinico">
+        <div className="punto-contexto">
+          <label><span>Caja y sucursal</span><select aria-label="Seleccionar caja" value={cajaId} onChange={event => cambiarCaja(event.target.value)}><option value="">Selecciona una caja</option>{cajas.map(item => <option key={item.id} value={item.id}>{item.sucursal} · {item.nombre}</option>)}</select></label>
+          <label><span>Almacén</span><select aria-label="Almacén de salida" value={almacen} onChange={event => { setAlmacen(event.target.value); setLineas([]); }}><option value="">Selecciona un almacén</option>{almacenes.filter(item => cajaActual?.almacenIds.includes(item.id)).map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}</select></label>
         </div>
       </header>, contextoDestino)}
       <div className="punto-pos-layout">
-        <section className="punto-catalogo">
+        <section className="punto-catalogo contable-carrito-panel">
           {!cargandoCatalogo && !cajas.length && <AvisoTemporal tipo="advertencia" mensaje="No hay cajas habilitadas. Solicita que asignen una caja a tu usuario para iniciar ventas." />}
           <div className="punto-busquedas">
-            <label>
-              <Icon name="search" size={17} />
-              <input
-                value={busqueda}
-                onChange={(event) => { setBusqueda(event.target.value); setPaginaCatalogo(1); }}
-                placeholder="Buscar producto por nombre, código de barras o categoría…"
-              />
-            </label>
-            <button type="button" className="punto-acceso-laboratorios" onClick={() => setLaboratoriosAbiertos(true)}>
-              Laboratorios
-            </button>
-            <button type="button" className="punto-acceso-internacion" onClick={() => setCuentaModalAbierta(true)}>
-              + Cuenta
-            </button>
-          </div>
-          <div className="punto-catalogo-filtros">
-            <div className="punto-categorias">
-              {(['Todos', 'Producto', 'Insumo', 'Servicio'] as const).map(
-                (opcion) => (
-                  <button
-                    type="button"
-                    className={tipo === opcion ? 'activo' : ''}
-                    aria-pressed={tipo === opcion}
-                    key={opcion}
-                    onClick={() => { setTipo(opcion); setPaginaCatalogo(1); }}
-                  >
-                    {opcion}
-                  </button>
-                ),
-              )}
-            </div>
-            <div className="punto-vista-controles">
-              <label className="punto-cantidad-visible">
-                <span>Filas</span>
-                <SelectMenu
-                  ariaLabel="Cantidad de productos y servicios visibles"
-                  value={String(cantidadVisible)}
-                  options={['5', '10', '15']}
-                  onChange={(valor) => { setCantidadVisible(Number(valor)); setPaginaCatalogo(1); }}
-                />
+            <div className="contable-buscador" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setBuscadorAbierto(false); }}>
+              <label>
+                <Icon name="search" size={17} />
+                <input ref={buscadorRef} value={busqueda} role="combobox" aria-label="Buscar producto o servicio" aria-autocomplete="list" aria-expanded={buscadorAbierto && !!busqueda.trim()} aria-controls={buscadorAbierto && busqueda.trim() ? 'contable-venta-sugerencias' : undefined}
+                  onChange={event => { setBusqueda(event.target.value); setBuscadorAbierto(true); }}
+                  onFocus={() => setBuscadorAbierto(true)}
+                  onKeyDown={event => {
+                    if (event.key === 'Escape') setBuscadorAbierto(false);
+                    if (event.key === 'ArrowDown') { const opcion = event.currentTarget.closest('.contable-buscador')?.querySelector<HTMLButtonElement>('[role="option"]'); if (opcion) { event.preventDefault(); opcion.focus(); } }
+                    if (event.key === 'Enter' && !event.repeat && !event.nativeEvent.isComposing) { const exactos = resultados.filter(item => item.codigo === busqueda.trim()); if (exactos.length === 1) { event.preventDefault(); agregar(exactos[0]); } }
+                  }}
+                  placeholder="Buscar producto por nombre, código o categoría…" />
               </label>
-
-              <div className="punto-paginacion-catalogo" aria-label="Paginación del catálogo">
-                <button type="button" disabled={paginaCatalogoActual === 1} onClick={() => setPaginaCatalogo(paginaCatalogoActual - 1)} aria-label="Página anterior">‹</button>
-                <span>{paginaCatalogoActual}/{totalPaginasCatalogo}</span>
-                <button type="button" disabled={paginaCatalogoActual === totalPaginasCatalogo} onClick={() => setPaginaCatalogo(paginaCatalogoActual + 1)} aria-label="Página siguiente">›</button>
-              </div>
+              {buscadorAbierto && busqueda.trim() && <div id="contable-venta-sugerencias" className="contable-venta-sugerencias" role="listbox" aria-label="Productos y servicios encontrados">
+                {resultados.slice(0, 14).map(item => <button type="button" role="option" aria-selected={false} key={item.id} onClick={() => agregar(item)} onKeyDown={event => {
+                  const opciones = Array.from(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? []);
+                  const indice = opciones.indexOf(event.currentTarget);
+                  if (event.key === 'Escape' || (event.key === 'ArrowUp' && indice === 0)) { event.preventDefault(); buscadorRef.current?.focus(); if (event.key === 'Escape') setBuscadorAbierto(false); }
+                  else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); opciones[(indice + (event.key === 'ArrowDown' ? 1 : -1) + opciones.length) % opciones.length]?.focus(); }
+                }}><span>{item.nombre}</span><b>{money(item.precio)}</b></button>)}
+                {!resultados.length && <p>{cargandoCatalogo ? 'Cargando catálogo…' : 'Sin coincidencias para esta búsqueda.'}</p>}
+              </div>}
             </div>
+            <button type="button" className="punto-acceso-laboratorios" onClick={() => setLaboratoriosAbiertos(true)}><Icon name="fileText" size={15} /> Laboratorios</button>
+            <button type="button" className="punto-acceso-internacion" onClick={() => setCuentaModalAbierta(true)}><Icon name="plus" size={15} /> Cuenta</button>
           </div>
-          {mensaje && (/registrada|emitida| creada /i.test(mensaje) ? <AvisoTemporal mensaje={mensaje} /> : (
-            <p
-              className={`punto-aviso ${mensaje.includes('agregado') ? 'exito' : ''}`}
-            >
-              {mensaje}
-            </p>
-          ))}
-
-            <div className="punto-tarjetas" ref={galeriaRef}>
-              {resultadosPagina.map((item) => (
-              <article key={item.id} className={item.tipo !== 'Servicio' ? claseVencimiento(item.fechaVencimiento) : undefined}>
-                <div className="punto-tarjeta-info">
-                  <small>{item.codigo}</small>
-                  <strong>{item.nombre}</strong>
-                  {item.tipo !== 'Servicio' && <VencimientoMedicamento fecha={item.fechaVencimiento} />}
-                  <span>
-                    {item.tipo}
-                    {item.stock !== undefined ? ` · Stock ${item.stock}` : ''}
-                  </span>
-                </div>
-                <footer>
-                  <div>
-                    <b>{money(item.precio)}</b>
-                    <small>{item.tipo}</small>
-                  </div>
-                  <button type="button" disabled={!cajaId || (item.tipo !== 'Servicio' && !almacen)} onClick={() => agregar(item)}>
-                    <Icon name="plus" size={16} /> Agregar
-                  </button>
-                </footer>
-              </article>
-              ))}
-              {!resultadosPagina.length && <div className="punto-catalogo-vacio" role="status"><Icon name="search" size={22} /><strong>{busqueda ? 'No encontramos coincidencias' : 'No hay artículos para mostrar'}</strong><span>{busqueda ? 'Prueba con otro nombre o código.' : 'Cambia el tipo de artículo o revisa el almacén seleccionado.'}</span></div>}
-            </div>
-
-          <footer className="punto-paginacion-inferior" aria-label="Paginación del catálogo">
-            <span className="punto-paginacion-resumen">
-              Mostrando <strong>{resultados.length ? (paginaCatalogoActual - 1) * elementosPorPagina + 1 : 0}–{Math.min(paginaCatalogoActual * elementosPorPagina, resultados.length)}</strong> de <strong>{resultados.length}</strong>
-              <small> · {cantidadVisible} filas × {columnasGaleria} por fila</small>
-            </span>
-            <div className="punto-paginacion-navegacion">
-              <button type="button" disabled={paginaCatalogoActual === 1} onClick={() => setPaginaCatalogo(paginaCatalogoActual - 1)}>
-                <Icon name="chevronLeft" size={16} /> Anterior
-              </button>
-              <span>Página <strong>{paginaCatalogoActual}</strong> de {totalPaginasCatalogo}</span>
-              <button type="button" disabled={paginaCatalogoActual === totalPaginasCatalogo} onClick={() => setPaginaCatalogo(paginaCatalogoActual + 1)}>
-                Siguiente <Icon name="chevronRight" size={16} />
-              </button>
-            </div>
-          </footer>
+          <div className="contable-carrito-tabla-scroll">
+            <table className="contable-carrito-tabla" aria-label="Detalle del carrito de venta">
+              <colgroup><col style={{width:'32%'}} /><col style={{width:'19%'}} /><col style={{width:'14%'}} /><col style={{width:'17%'}} /><col style={{width:'13%'}} /><col style={{width:'5%'}} /></colgroup>
+              <thead><tr><th scope="col">Producto / servicio</th><th scope="col">Vencimiento</th><th scope="col">Precio unitario</th><th scope="col">Cantidad</th><th scope="col">Total</th><th scope="col"><span className="contable-col-quitar">Quitar</span></th></tr></thead>
+              <tbody>
+                {lineas.map(linea => <tr key={linea.id}>
+                  <td><div className="contable-carrito-producto"><span><Icon name={linea.tipo === 'Servicio' ? 'fileText' : 'package'} size={18} /></span><div><strong>{linea.nombre}</strong><small>{linea.tipo}{linea.categoria ? ` · ${linea.categoria}` : ''}</small></div></div></td>
+                  <td className="contable-carrito-fecha">{linea.tipo === 'Servicio' ? 'No aplica' : linea.fechaVencimiento ? linea.fechaVencimiento.slice(0,10).split('-').reverse().join('/') : 'Sin fecha'}</td>
+                  <td className="contable-carrito-precio">{money(linea.precio)}</td>
+                  <td><div className="contable-carrito-cantidad"><button type="button" aria-label={`Reducir cantidad de ${linea.nombre}`} onClick={() => cantidad(linea.id,-1)}>−</button><input className="punto-cantidad-input" type="text" inputMode="numeric" pattern="[0-9]*" aria-label={`Cantidad de ${linea.nombre}`} value={String(linea.cantidad)} onFocus={event => event.currentTarget.select()} onChange={event => escribirCantidad(linea.id,event.target.value)} /><button type="button" aria-label={`Aumentar cantidad de ${linea.nombre}`} onClick={() => cantidad(linea.id,1)}>+</button></div></td>
+                  <td className="contable-carrito-importe">{money(linea.precio*linea.cantidad)}</td>
+                  <td><button className="contable-carrito-quitar" type="button" aria-label={`Eliminar ${linea.nombre} de la cuenta`} onClick={() => quitar(linea.id)}><Icon name="trash" size={15} /></button></td>
+                </tr>)}
+                {!lineas.length && <tr><td colSpan={6} className="contable-carrito-vacio">Agrega productos o servicios para iniciar la venta.</td></tr>}
+              </tbody>
+            </table>
+            <div className="contable-carrito-subtotal"><span>Subtotal ({lineas.length} ítems)</span><b>Total a pagar: {money(total)}</b></div>
+          </div>
+          {mensaje && (/registrada|emitida| creada /i.test(mensaje) ? <AvisoTemporal mensaje={mensaje} /> : <p className="punto-aviso" role="status">{mensaje}</p>)}
         </section>
         <aside className="punto-carrito carrito-renovado">
           <section
@@ -550,55 +471,9 @@ export function PuntoVentaView() {
               </>
             )}
           </section>
-          <div className="punto-carrito-lineas">
-            {lineas.length ? (
-              lineas.map((linea) => (
-                <article key={linea.id}>
-                  <strong>{linea.nombre}</strong>
-                  {linea.tipo !== 'Servicio' && <VencimientoMedicamento fecha={linea.fechaVencimiento} />}
-                  <small>{money(linea.precio)} c/u</small>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => cantidad(linea.id, -1)}
-                    >
-                      −
-                    </button>
-                    <input
-                      className="punto-cantidad-input"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      aria-label={`Cantidad de ${linea.nombre}`}
-                      value={String(linea.cantidad)}
-                      onFocus={(e) => e.currentTarget.select()}
-                      onChange={(e) => escribirCantidad(linea.id, e.target.value)}
-                    />
-                    <button type="button" onClick={() => cantidad(linea.id, 1)}>
-                      +
-                    </button>
-                    <span>{money(linea.precio * linea.cantidad)}</span>
-                    <button
-                      className="punto-quitar"
-                      type="button"
-                      aria-label={`Eliminar ${linea.nombre} de la cuenta`}
-                      title="Eliminar producto"
-                      onClick={() => quitar(linea.id)}
-                    >
-                      ×
-                    </button>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <div className="carrito-vacio"><span><Icon name="cart" size={24} /></span><strong>Tu carrito está vacío</strong><p>Agrega productos o servicios para comenzar.</p></div>
-            )}
-          </div>
+          <div className="contable-monto-a-pagar"><span>Monto a pagar</span><output>{money(total)}</output></div>
+          <details className="contable-opciones-factura"><summary>Descuento y datos de factura</summary>
           <section className="punto-resumen">
-            <div>
-              <span>Subtotal</span>
-              <b>{money(subtotal)}</b>
-            </div>
             <label>
               Descuento (Bs)
               <input
@@ -609,14 +484,11 @@ export function PuntoVentaView() {
                 placeholder="0.00"
               />
             </label>
-            <div className="punto-total">
-              <span>Total a cobrar</span>
-              <b>{money(total)}</b>
-            </div>
           </section>
           <section className="punto-facturacion">
             <label>NIT para factura <small>Opcional: déjalo vacío si no requiere factura.</small><input value={nitFactura} onChange={event => setNitFactura(event.target.value)} inputMode="numeric" maxLength={20} placeholder="NIT" /></label>
           </section>
+          </details>
           <section className="punto-pago-mixto">
             <header>
               <div>
@@ -625,20 +497,10 @@ export function PuntoVentaView() {
               </div>
               <Icon name="cash" size={20} />
             </header>
+            <div className="contable-pago-etiquetas" aria-hidden="true"><span>Método de pago</span><span>Monto (Bs)</span></div>
             {pagos.map((pago) => (
               <div className="punto-pago-fila" key={pago.id}>
-                <select
-                  aria-label="Método de pago"
-                  value={pago.metodo}
-                  onChange={(event) =>
-                    cambiarPago(pago.id, 'metodo', event.target.value)
-                  }
-                >
-                  <option>Efectivo</option>
-                  <option>QR</option>
-                  <option>Tarjeta</option>
-                  <option>Transferencia</option>
-                </select>
+                <div className="contable-metodo-pago"><span><Icon name={pago.metodo === 'Efectivo' ? 'cash' : pago.metodo === 'Transferencia' ? 'arrowRight' : pago.metodo === 'QR' ? 'image' : 'asset'} size={16} /></span><SelectMenu value={pago.metodo} options={['Efectivo','QR','Tarjeta','Transferencia']} onChange={valor => cambiarPago(pago.id,'metodo',valor)} ariaLabel="Método de pago" /></div>
                 <input
                   type="number"
                   min="0"
@@ -684,6 +546,9 @@ export function PuntoVentaView() {
               </button>
             )}
             <div className="punto-pago-totales">
+              <span>Subtotal <b>{money(subtotal)}</b></span>
+              <span>Descuentos <b>{money(descuentoAplicado)}</b></span>
+              <span className="contable-pago-total">Total de la venta <b>{money(total)}</b></span>
               <span>
                 Total pagado <b>{money(pagado)}</b>
               </span>
