@@ -581,17 +581,24 @@
 
 /* Punto de venta: ordena la cabecera y equilibra catálogo, selección y carrito. */
 #root .sistema-contable .ventas-vista .ventas-cabecera-subvistas {
+  margin-top: 0 !important;
   align-items: center !important;
-  gap: 14px !important;
-  padding: 10px 12px !important;
-  border: 1px solid #d4e2eb !important;
-  border-radius: 14px !important;
-  background: #fff !important;
-  box-shadow: 0 5px 18px #173f520b !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  margin-bottom: 6px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
+#root .sistema-contable #contenido-principal:has(.ventas-vista) { padding-top: 8px !important; }
+#root .sistema-contable #contenido-principal .ventas-vista { margin-top: 0 !important; padding-top: 0 !important; }
+#root .sistema-contable .ventas-vista .ventas-cabecera-subvistas > .subvistas-carrusel { margin: 0 !important; padding-block: 0 !important; }
+#root .sistema-contable .ventas-vista .ventas-cabecera-subvistas .ventas-tabs { margin-block: 0 !important; box-shadow: none !important; }
 #root .sistema-contable .ventas-vista .ventas-contexto-slot { flex-basis: 620px !important; }
 #root .sistema-contable .ventas-vista .ventas-contexto-slot .punto-contexto {
-  gap: 10px !important;
+  gap: 6px !important;
+  margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
   background: transparent !important;

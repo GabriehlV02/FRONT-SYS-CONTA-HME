@@ -117,7 +117,7 @@ export function SystemApp({ config }: { config: SystemConfig }) {
     if (config.id !== 'contable') return config.modules;
     const permisosPorModulo: Record<string, string[]> = {
       medicos: ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'], 'horarios-medicos': ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'],
-      resumen: [], notificaciones: [], vencimientos: ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'], 'stock-bajo': ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'], ventas: ['VENTAS_VER'], inventario: ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'],
+      resumen: [], notificaciones: [], vencimientos: ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'], 'stock-bajo': ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'], ventas: ['VENTAS_VER'],
       almacenes: ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'], adquisiciones: ['MOVIMIENTOS_GESTIONAR'], traspasos: ['MOVIMIENTOS_GESTIONAR'],
       usuarios: ['USUARIOS_VER', 'USUARIOS_CREAR', 'ROLES_GESTIONAR'],
       'sucursales-cajas': ['INVENTARIO_GESTIONAR'], configuracion: ['ROLES_GESTIONAR'],

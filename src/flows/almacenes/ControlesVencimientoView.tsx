@@ -19,6 +19,11 @@ export function ControlesVencimientoView() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [recarga, setRecarga] = useState(0);
+  const [consulta, setConsulta] = useState('');
+  useEffect(() => {
+    const demora = window.setTimeout(() => setConsulta(busqueda.trim()), 300);
+    return () => window.clearTimeout(demora);
+  }, [busqueda]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -32,7 +37,7 @@ export function ControlesVencimientoView() {
       .catch((causa) => { if (!controller.signal.aborted) setError(causa instanceof Error ? causa.message : 'No se pudieron cargar los vencimientos.'); })
       .finally(() => { if (!controller.signal.aborted) setCargando(false); });
     return () => controller.abort();
-  }, [recarga]);
+  }, [recarga, consulta]);
 
   const hoy = fechaConsultaVencimientos();
   const alertas = useMemo(() => revisarVencimientos(lotes, hoy, plazo, almacen, busqueda), [lotes, hoy, plazo, almacen, busqueda]);
@@ -46,13 +51,6 @@ export function ControlesVencimientoView() {
   const contador = (cantidad: number) => sinDatos ? '—' : cantidad;
 
   return <section className="controles-vencimiento" aria-label="Productos por vencer">
-    <header className="control-cabecera">
-      <div><h2>Productos por vencer</h2><p>Revisa los lotes con existencias y fecha de vencimiento, ordenados del más urgente al más lejano.</p></div>
-      <div className="control-cabecera-acciones">
-        <div className="control-fecha"><Icon name="calendar" size={17} /><span>Fecha de consulta <b>{fechaVisible(hoy)}</b></span></div>
-        <button type="button" className="control-actualizar" disabled={cargando} onClick={() => setRecarga(actual => actual + 1)}>{cargando ? 'Actualizando…' : 'Actualizar'}</button>
-      </div>
-    </header>
     <div className="control-resumen" aria-label="Filtrar por estado de vencimiento">
       <button type="button" aria-pressed={filtro === 'proximos'} className={`proximo ${filtro === 'proximos' ? 'activo' : ''}`} onClick={() => setFiltro('proximos')}><small>Por vencer en {plazo} días</small><strong>{contador(proximos.length)}</strong><span>lotes por almacén, incluye los que vencen hoy</span></button>
       <button type="button" aria-pressed={filtro === 'vencidos'} className={`vencido ${filtro === 'vencidos' ? 'activo' : ''}`} onClick={() => setFiltro('vencidos')}><small>Ya vencidos</small><strong>{contador(vencidos.length)}</strong><span>lotes con existencia para revisar</span></button>

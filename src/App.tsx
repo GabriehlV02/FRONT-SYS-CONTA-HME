@@ -5,7 +5,6 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { TableEnhancer } from '@ui/components/TableEnhancer';
 
 const DoctoresView = lazy(() => import('./flows/inventario/DoctoresView').then(module => ({ default: module.DoctoresView })));
-const InventarioView = lazy(() => import('./flows/inventario/InventarioView').then((module) => ({ default: module.InventarioView })));
 const MovimientosView = lazy(() => import('./flows/movimientos/MovimientosView').then((module) => ({ default: module.MovimientosView })));
 const UsuariosView = lazy(() => import('./flows/usuarios/UsuariosView').then((module) => ({ default: module.UsuariosView })));
 const VentasView = lazy(() => import('./flows/ventas/VentasView').then((module) => ({ default: module.VentasView })));
@@ -47,15 +46,8 @@ export const modules: {
     description: 'Caja, cuentas de pacientes y facturacion SIAT.',
   },
   {
-    id: 'inventario',
-    name: 'Items/Productos',
-    icon: 'package',
-    group: 'ALMACENES',
-    description: 'Consulta los insumos y sus existencias.',
-  },
-  {
     id: 'almacenes',
-    name: 'Inventarios y Almacenes',
+    name: 'Almacén',
     icon: 'building',
     group: 'ALMACENES',
     description: 'Organiza los almacenes y sus ubicaciones.',
@@ -111,7 +103,7 @@ const config: SystemConfig = {
     'Administra ventas, cuentas de pacientes, pagos y facturacion desde un solo lugar.',
   actionId: 'ventas',
   actionLabel: 'Abrir ventas',
-  quickIds: ['ventas', 'inventario', 'movimientos', 'usuarios'],
+  quickIds: ['ventas', 'almacenes', 'movimientos', 'usuarios'],
   metrics: [
     {
       title: 'Ingresos del mes',
@@ -147,8 +139,6 @@ const config: SystemConfig = {
       <VistaDiferida><VentasView activeId={activeId} onNavigate={select} /></VistaDiferida>
     ) : id === 'medicos' || id === 'horarios-medicos' ? (
       <VistaDiferida><DoctoresView key={id} horarios={id === 'horarios-medicos'} puedeGestionar={session?.permissions.includes('INVENTARIO_GESTIONAR') === true && session?.administraCatalogo === true} /></VistaDiferida>
-    ) : id === 'inventario' ? (
-      <VistaDiferida><InventarioView activeId={activeId} onNavigate={select} permisos={session?.permissions ?? []} administraCatalogo={session?.administraCatalogo} /></VistaDiferida>
     ) : id === 'almacenes' ? (
       <VistaDiferida><AlmacenesView activeId={activeId} onNavigate={select} puedeGestionarUbicaciones={session?.permissions.includes('INVENTARIO_GESTIONAR') === true && session?.administraCatalogo === true} /></VistaDiferida>
     ) : id === 'adquisiciones' ? (

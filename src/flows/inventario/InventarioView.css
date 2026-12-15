@@ -2199,6 +2199,20 @@
 .items-general-modal .items-general-lotes .inventario-nuevo { background: #0066AD; color: white; }
 .items-general-modal button:focus-visible { outline: 2px solid #0066AD; outline-offset: 3px; }
 @media (max-width: 700px) { .items-general .productos-base-resumen { flex-wrap: wrap; } .items-general .inventario-filtros select { max-width: 100%; } .items-general .productos-base-encabezado > .productos-base-acciones { flex-wrap: wrap; } }
+
+/* Acciones principales de registro: fondo azul y texto blanco */
+.sistema-contable :is(.inventario-nuevo, .items-general-registrar, .inventario-admin-registrar) {
+  border: 1px solid #0066AD !important;
+  background: #0066AD !important;
+  color: #fff !important;
+  box-shadow: none;
+}
+
+.sistema-contable :is(.inventario-nuevo, .items-general-registrar, .inventario-admin-registrar):hover {
+  background: #00558f !important;
+  border-color: #00558f !important;
+  color: #fff !important;
+}
 .sistema-contable .items-general-modal-fondo { z-index: 1200; }
 .stock-general-real .stock-lotes-filtros { grid-template-columns: minmax(220px, 2fr) minmax(160px, 1fr) minmax(180px, 1fr) auto; }
 .stock-general-real .stock-actualizar { border: 1px solid #b7d3df; border-radius: 7px; color: #0066AD; padding: 10px 15px; background: white; min-height: 42px; }
