@@ -29,10 +29,10 @@ export function AlmacenesView({ activeId, onNavigate, puedeGestionarUbicaciones 
   return (
     <section className="inventario-vista">
       <AlmacenesNavegacion activa={subvista} onSeleccionar={seleccionarSubvista} />
-      {subvista === 'stock' && <StockView puedeEditarUbicacion={puedeGestionarUbicaciones} />}
+      {subvista === 'stock' && <StockView puedeEditarUbicacion={puedeGestionarUbicaciones} onReportes={() => seleccionarSubvista('reportes')} />}
       {subvista === 'almacenes' && <AlmacenesListadoView />}
       {subvista === 'controles' && <ControlesVencimientoView />}
-      {subvista === 'reportes' && <ReportesInventarioView />}
+      {subvista === 'reportes' && <ReportesInventarioView onVolver={() => seleccionarSubvista('stock')} />}
     </section>
   );
 }

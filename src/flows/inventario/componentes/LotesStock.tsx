@@ -32,7 +32,7 @@ const cantidad = (valor: number) => valor.toLocaleString('es-BO', { maximumFract
 const sumar = (lotes: Lote[]) => Number(lotes.reduce((total, lote) => total + lote.disponible, 0).toFixed(3));
 const dinero = (valor: string | null, decimales = 2) => valor === null ? 'Sin costo registrado' : 'Bs ' + Number(valor).toLocaleString('es-BO', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
 
-export function LotesStock({ puedeEditarUbicacion = false }: { puedeEditarUbicacion?: boolean }) {
+export function LotesStock({ puedeEditarUbicacion = false, onReportes }: { puedeEditarUbicacion?: boolean; onReportes?: () => void }) {
   const [lotes, setLotes] = useState<Lote[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -117,7 +117,10 @@ export function LotesStock({ puedeEditarUbicacion = false }: { puedeEditarUbicac
     <div className="stock-lotes-filtros"><label className="stock-lotes-busqueda"><div><Icon name="search" size={17}/><input type="search" aria-label="Buscar ítem, marca, lote o almacén" placeholder="Buscar ítem, genérico, marca, lote o almacén…" value={busqueda} onChange={evento => { setBusqueda(evento.target.value); setPagina(1); }} /></div></label>
       <label><select aria-label="Filtrar por sucursal" value={sucursal} onChange={evento => { setSucursal(evento.target.value); setAlmacen('todos'); setPagina(1); }}><option value="todas">Todas las sucursales</option>{sucursales.map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}</select></label>
       <label><select aria-label="Filtrar por almacén" value={almacen} onChange={evento => { setAlmacen(evento.target.value); setPagina(1); }}><option value="todos">Todos los almacenes</option>{almacenes.map(([id, datos]) => <option key={id} value={id}>{datos.nombre}{id !== 'sin-asignar' && sucursal === 'todas' ? ' · ' + datos.sucursal : ''}</option>)}</select></label>
-      <button className="stock-actualizar" type="button" disabled={cargando} onClick={() => setRecarga(valor => valor + 1)}>{cargando ? 'Actualizando…' : 'Actualizar'}</button>
+      <div className="stock-lotes-acciones">
+        <button className="stock-actualizar" type="button" disabled={cargando} onClick={() => setRecarga(valor => valor + 1)}>{cargando ? 'Actualizando…' : 'Actualizar'}</button>
+        {onReportes && <button className="stock-reporte-items" type="button" onClick={onReportes}><Icon name="fileText" size={16} /> Reporte de ítems</button>}
+      </div>
     </div>
     {error && <p className="stock-lotes-error" role="alert">{error} <button type="button" onClick={() => setRecarga(valor => valor + 1)}>Reintentar</button></p>}
     {!cargando && !error && sinIngresos > 0 && <p className="stock-general-aviso" role="status">{sinIngresos} {sinIngresos === 1 ? 'lote todavía no tiene un ingreso registrado' : 'lotes todavía no tienen ingresos registrados'}. Su stock es cero hasta registrar la compra y asignar el almacén.</p>}

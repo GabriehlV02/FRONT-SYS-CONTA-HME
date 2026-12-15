@@ -135,7 +135,7 @@ export function SystemApp({ config }: { config: SystemConfig }) {
   const restoredNavigationUser = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(config.id === 'contable');
+  const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState('');
   const menuButton = useRef<HTMLButtonElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);

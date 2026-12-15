@@ -791,3 +791,39 @@ html body .sistema-contable .sistema-cuerpo > .sistema-topbar{background-color:#
   }
 }
 
+@media (min-width: 761px) {
+  .sistema-contable .sidebar-scroll .sistema-nav {
+    padding: 6px 8px 4px !important;
+  }
+  .sistema-contable .sistema-nav section,
+  .sistema-contable .sistema-nav section + section {
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+  }
+  .sistema-contable .sistema-nav section + section {
+    border-top: 0 !important;
+  }
+  .sistema-contable .sistema-nav section > p,
+  .sistema-contable .sistema-nav section p {
+    margin: 4px 10px 2px !important;
+    line-height: 16px !important;
+  }
+  .sistema-contable .sistema-nav .nav-modulo {
+    min-height: 36px !important;
+    height: 36px !important;
+    margin: 1px 0 !important;
+    padding: 4px 9px !important;
+    gap: 8px !important;
+  }
+  .sistema-contable .sistema-nav .nav-modulo .nav-icono {
+    width: 28px !important;
+    height: 28px !important;
+    flex: 0 0 28px !important;
+  }
+  .sistema-contable .boton-salir {
+    min-height: 40px !important;
+    margin: 4px 12px 2px !important;
+    padding: 6px 9px !important;
+  }
+}
+

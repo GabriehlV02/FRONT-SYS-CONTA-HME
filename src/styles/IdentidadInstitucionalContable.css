@@ -1,6 +1,9 @@
 /* Identidad compartida con HospitalPage y Estudios. Se integra en la capa
    del sistema para prevalecer también sobre las vistas cargadas por módulo. */
 @layer contable-diseno-clinico {
+  #root .sistema-contable.sistema-app #contenido-principal .stock-lotes-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-reporte-items { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px !important; padding: 10px 14px !important; border: 1px solid #294b88 !important; border-radius: 7px !important; color: #fff !important; background: #294b88 !important; font-size: 12px !important; font-weight: 650; white-space: nowrap; cursor: pointer; }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-reporte-items:hover { background: #1d396e !important; border-color: #1d396e !important; }
   #root .sistema-contable.sistema-app #contenido-principal .stock-lotes-tabla table thead th {
     background: #294b88 !important;
     color: #fff !important;

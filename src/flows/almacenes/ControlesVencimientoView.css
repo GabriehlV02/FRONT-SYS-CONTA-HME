@@ -1,8 +1,9 @@
 .sistema-contable .controles-vencimiento { display:grid; gap:16px; min-width:0; padding:0; color:#17334d; }
-.sistema-contable .control-filtros { display:grid; grid-template-columns:minmax(150px,.8fr) minmax(180px,1fr) minmax(200px,1.5fr); gap:12px; }
-.sistema-contable .control-filtros label { display:grid; align-content:start; gap:6px; min-width:0; color:#294b61; font-size:12px; font-weight:600; }
-.sistema-contable .control-filtros :is(input,select) { box-sizing:border-box; width:100%; min-width:0; min-height:40px; padding:8px 10px; border:1px solid #b6ccd9; border-radius:7px; background:#fff; color:#17334d; font:inherit; }
+.sistema-contable .control-filtros { display:grid; grid-template-columns:minmax(150px,.8fr) minmax(180px,1fr) minmax(220px,1.5fr); gap:12px; padding:14px; border:1px solid #dbe8ef; border-radius:12px; background:#f8fbfd; }
+.sistema-contable .control-filtros label { display:grid; align-content:start; gap:7px; min-width:0; color:#294b61; font-size:11px; font-weight:800; }
+.sistema-contable .control-filtros :is(input,select) { box-sizing:border-box; width:100%; min-width:0; min-height:42px; padding:8px 11px; border:1px solid #c1d4e0; border-radius:8px; background:#fff; color:#17334d; font:inherit; box-shadow:0 1px 2px rgb(31 67 91 / 3%); }
 .sistema-contable .control-filtros :is(input,select):focus-visible, .sistema-contable .control-resumen button:focus-visible { outline:2px solid #0b6eae; outline-offset:2px; }
+.sistema-contable .control-busqueda input { height:24px; }
 .sistema-contable .control-conteo { margin:0; color:#48677e; font-size:12px; }
 @layer contable-corporativo { .sistema-contable .controles-vencimiento .control-resumen button > strong { font-size:28px !important; line-height:1.15; font-variant-numeric:tabular-nums; } }
 .control-solo-lectores { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -19,19 +20,27 @@
 .sistema-contable .control-actualizar { min-height:40px; padding:0 14px; border:1px solid #1d396e; border-radius:8px; color:#fff; background:#1d396e; font-size:11px; font-weight:750; white-space:nowrap; }
 .sistema-contable .control-actualizar:disabled { opacity:.65; cursor:wait; }
 .sistema-contable .control-resumen { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-.sistema-contable .control-resumen button { display:grid; align-content:center; justify-items:start; gap:5px; min-width:0; min-height:94px; padding:14px 17px; border:1px solid #d4e2eb; border-radius:12px; color:#294b61; background:#fff; text-align:left; box-shadow:0 5px 15px rgb(15 48 75 / 4%); transition:border-color .16s ease,box-shadow .16s ease; }
+.sistema-contable .control-resumen button { display:grid; grid-template-columns:42px 1fr; align-content:center; justify-items:stretch; gap:12px; min-width:0; min-height:112px; padding:16px; border:1px solid #d4e2eb; border-radius:12px; color:#294b61; background:#fff; text-align:left; box-shadow:0 5px 15px rgb(15 48 75 / 4%); transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease; }
 .sistema-contable .control-resumen button:hover { border-color:#8bb8d1; }
 .sistema-contable .control-resumen button.activo { border-color:#0b6eae; background:#eff7fc; box-shadow:0 0 0 2px #d8ebf7; }
-.sistema-contable .control-resumen small { color:#60788a; font-size:11px; font-weight:700; }
-.sistema-contable .control-resumen strong { color:#153e6d; font-size:25px; font-variant-numeric:tabular-nums; }
-.sistema-contable .control-resumen span { color:#71889a; font-size:10px; }
+.sistema-contable .control-resumen-icono { display:grid; place-items:center; width:42px; height:42px; border-radius:10px; color:#0b6eae; background:#eaf4fb; }
+.sistema-contable .control-resumen-copy { display:grid; gap:4px; min-width:0; }
+.sistema-contable .control-resumen small { color:#60788a; font-size:11px; font-weight:800; }
+.sistema-contable .control-resumen strong { color:#153e6d; font-size:28px; line-height:1.1; font-variant-numeric:tabular-nums; }
+.sistema-contable .control-resumen-copy>span { color:#71889a; font-size:10px; line-height:1.35; }
+.sistema-contable .control-resumen .vencido .control-resumen-icono { color:#ad3d4d; background:#fdecef; }
+.sistema-contable .control-resumen .proximo .control-resumen-icono { color:#9a6817; background:#fff4da; }
 .sistema-contable .control-resumen .vencido strong { color:#b43c4e; }
 .sistema-contable .control-resumen .proximo strong { color:#a16b16; }
+.sistema-contable .control-listado-cabecera { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:44px; margin-top:2px; }
+.sistema-contable .control-listado-cabecera strong { color:#17334d; font-size:13px; }
+.sistema-contable .control-listado-cabecera p { margin:3px 0 0; color:#71889a; font-size:11px; }
+.sistema-contable .control-listado-cabecera>span { padding:6px 9px; border:1px solid #d6e3eb; border-radius:999px; color:#48677e; background:#f7fafc; font-size:10px; font-weight:800; }
 .sistema-contable .control-herramientas { display:flex; align-items:center; gap:12px; }
 .sistema-contable .control-herramientas label { display:flex; flex:1; align-items:center; gap:9px; min-width:0; height:42px; padding:0 12px; border:1px solid #cbdde8; border-radius:9px; color:#0b6eae; background:#fff; }
 .sistema-contable .control-herramientas input { width:100%; min-width:0; border:0; outline:0; color:#17334d; background:transparent; font:inherit; font-size:12px; }
 .sistema-contable .control-herramientas>span { color:#60788a; font-size:11px; white-space:nowrap; }
-.sistema-contable .control-tabla-scroll { overflow:auto; max-width:100%; border:1px solid #cbdde8; border-radius:12px; background:#fff; }
+.sistema-contable .control-tabla-scroll { overflow:auto; max-width:100%; border:1px solid #cbdde8; border-radius:12px; background:#fff; box-shadow:0 5px 16px rgb(27 60 73 / 4%); }
 .sistema-contable .control-tabla { width:100%; min-width:900px; border-collapse:separate; border-spacing:0; font-size:12px; }
 .sistema-contable .control-tabla th { position:sticky; top:0; z-index:1; padding:12px 13px; color:#fff; background:#0d4f81; font-size:10px; font-weight:800; letter-spacing:.04em; text-align:left; text-transform:uppercase; white-space:nowrap; }
 .sistema-contable .control-tabla td { padding:12px 13px; border-bottom:1px solid #e2ebf1; color:#36576f; vertical-align:middle; }
