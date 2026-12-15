@@ -404,19 +404,6 @@ export function PuntoVentaView() {
           </footer>
         </section>
         <aside className="punto-carrito carrito-renovado">
-          <header>
-            <div>
-              <p>Resumen de venta</p>
-              <strong>
-                {lineas.reduce(
-                  (totalLineas, linea) => totalLineas + linea.cantidad,
-                  0,
-                )}{' '}
-                productos
-              </strong>
-            </div>
-            <Icon name="cart" size={24} />
-          </header>
           <section
             className={`punto-cliente ${clienteSeleccionado ? 'cliente-seleccionado' : ''}`}
           >
