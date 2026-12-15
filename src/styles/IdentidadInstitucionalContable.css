@@ -41,6 +41,26 @@
   #root .sistema-contable.sistema-app .area-trabajo { padding:clamp(18px,2.2vw,34px) !important; }
   #root .sistema-contable.sistema-app .content-limit { width:100%; min-width:0; }
   #root .sistema-contable.sistema-app .sistema-cuerpo > .sistema-topbar { background:var(--hme-navy) !important; border-bottom:1px solid #294b88 !important; box-shadow:0 3px 14px #1d396e12 !important; }
+  @media (min-width: 761px) {
+    #root .sistema-contable.sistema-app .sistema-cuerpo > .sistema-topbar {
+      height: 60px !important;
+      min-height: 60px !important;
+      padding-block: 7px !important;
+    }
+    #root .sistema-contable.sistema-app .sistema-topbar :is(.topbar-plegar,.salir-rapido,.notificaciones-boton,.topbar-icono) {
+      width: 38px !important;
+      height: 38px !important;
+      min-height: 38px !important;
+    }
+    #root .sistema-contable.sistema-app .sistema-topbar .busqueda-global {
+      height: 38px !important;
+      min-height: 38px !important;
+    }
+    #root .sistema-contable.sistema-app .sistema-topbar .topbar-titulo h1 { font-size: 18px !important; }
+    #root .sistema-contable.sistema-app .sistema-topbar .topbar-titulo small { margin-top: 2px !important; }
+    #root .sistema-contable.sistema-app .sistema-topbar .perfil { min-height: 38px !important; padding-block: 2px !important; }
+    #root .sistema-contable.sistema-app #system-sidebar { padding-top: 60px !important; }
+  }
   #root .sistema-contable.sistema-app .sistema-topbar :is(.topbar-titulo h1,.perfil strong) { color:#fff !important; }
   #root .sistema-contable.sistema-app .sistema-topbar :is(.topbar-titulo small,.perfil small) { color:#d0dced !important; }
   #root .sistema-contable.sistema-app .sistema-topbar .busqueda-global { background:#f7f9fd !important; border-color:#b8c9e1 !important; border-radius:9px !important; box-shadow:none !important; }
