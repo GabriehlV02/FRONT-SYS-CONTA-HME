@@ -35,14 +35,17 @@ export function Login({
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [leyendoHuella, setLeyendoHuella] = useState(false);
+  const [mensajeHuella, setMensajeHuella] = useState('');
   async function ingresarConHuella() {
     if (loading) return;
-    setLoading(true); setLeyendoHuella(true); setError('');
+    setLoading(true); setLeyendoHuella(true); setError(''); setMensajeHuella('Coloca uno de tus índices registrados sobre el lector.');
     try {
       const estado = await estadoLector().catch(() => { throw new Error('Abre el servicio del lector de huellas en este equipo.'); });
       if (!estado.disponible) throw new Error(estado.message || 'El lector no está disponible.');
       const ticket = await leerRespuesta<{ datos: string; firma: string }>(await apiFetch('/api/biometria/reto', { method: 'POST', headers: { 'X-HME-Origin': location.origin } }));
-      const captura = await capturarHuella(ticket);
+      const captura = await capturarHuella(ticket, undefined, estado => {
+        if (estado.indicacion) setMensajeHuella(estado.indicacion + (estado.intento ? ` Intento ${estado.intento} de 3.` : ''));
+      });
       const sesion = await readSession(await apiFetch('/api/biometria/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(captura) }));
       onLogin(sesion);
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo verificar la huella.'); }
@@ -173,7 +176,7 @@ export function Login({
         {!loading && <Icon name="arrowRight" size={18} />}
       </button>
       {esContable && <button className="login-huella" type="button" disabled={loading} onClick={() => void ingresarConHuella()}><IconoHuella size={22} />{leyendoHuella ? 'Esperando tu huella…' : 'Ingresar con huella dactilar'}</button>}
-      {leyendoHuella && <p className="login-huella-aviso" role="status">Coloca uno de tus dedos registrados sobre el lector.</p>}
+      {leyendoHuella && <p className="login-huella-aviso" role="status">{mensajeHuella}</p>}
     </form>
   );
 

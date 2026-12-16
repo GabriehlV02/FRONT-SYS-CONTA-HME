@@ -3,13 +3,15 @@ $ErrorActionPreference = 'Stop'
 $raizBiometria = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $localBiometria = Join-Path $raizBiometria '.docker-local/biometria'
 New-Item -ItemType Directory -Path $localBiometria -Force | Out-Null
-$seguridadBiometria = New-Object Security.AccessControl.DirectorySecurity
+if ($Configurar -or $PrepararLocal) {
+$seguridadBiometria = Get-Acl -LiteralPath $localBiometria
 $seguridadBiometria.SetAccessRuleProtection($true, $false)
 foreach ($sidBiometria in @([Security.Principal.WindowsIdentity]::GetCurrent().User, (New-Object Security.Principal.SecurityIdentifier('S-1-5-18')), (New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')))) {
     $reglaBiometria = New-Object Security.AccessControl.FileSystemAccessRule($sidBiometria, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')
     $seguridadBiometria.AddAccessRule($reglaBiometria)
 }
 Set-Acl -LiteralPath $localBiometria -AclObject $seguridadBiometria
+}
 $ejecutableBiometria = Join-Path $localBiometria 'HmeBiometriaServicio.exe'
 Get-Process -Name HmeBiometriaServicio -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $ejecutableBiometria } | Stop-Process -Force
 $compiladorBiometria = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'

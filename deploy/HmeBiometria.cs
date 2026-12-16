@@ -48,6 +48,8 @@ public class HmeBiometria
     static readonly Queue<KeyValuePair<string, long>> UsedExpiry = new Queue<KeyValuePair<string, long>>();
     static JavaScriptSerializer Json { get { return new JavaScriptSerializer { MaxJsonLength = 16384 }; } }
     static int Touches;
+    static volatile int IdentificationAttempt;
+    static volatile string Instruction = "";
     static string State = "idle";
     static string OperationOrigin;
     static long Now { get { return DateTimeOffset.UtcNow.ToUnixTimeSeconds(); } }
@@ -85,7 +87,45 @@ public class HmeBiometria
     }
     static void Check(int hr)
     {
+        if (hr == unchecked((int)0x80098004)) throw new Exception("Se agotó el tiempo de lectura. Vuelve a intentarlo colocando el dedo registrado sobre el lector.");
         if (hr < 0) throw new Exception("El lector no pudo completar la operación (0x" + hr.ToString("X8") + "). Comprueba su configuración o vuelve a colocar el dedo.");
+    }
+    internal struct IdentificationResult
+    {
+        internal int Code;
+        internal uint Unit, Reject;
+        internal Identity Identity;
+        internal byte Finger;
+    }
+    static string QualityInstruction(uint reject)
+    {
+        switch (reject)
+        {
+            case 1: case 2: case 3: case 4: return "Centra la yema del dedo sobre el sensor y apóyala por completo.";
+            case 5: case 9: return "Mantén el dedo quieto sobre el sensor hasta que termine de leerlo.";
+            case 6: return "Levanta completamente el dedo y vuelve a apoyarlo.";
+            case 7: case 10: return "La muestra no tiene suficiente calidad. Limpia el sensor y vuelve a apoyar el mismo dedo.";
+            case 8: return "Apoya el dedo recto sobre el sensor, sin girarlo demasiado.";
+            default: return "Levanta completamente el dedo y vuelve a apoyar uno de tus índices registrados.";
+        }
+    }
+    internal static IdentificationResult IdentifyWithRetries(Func<IdentificationResult> read, Action pause)
+    {
+        for (int attempt = 1; attempt <= 3; attempt++)
+        {
+            IdentificationAttempt = attempt;
+            var result = read();
+            if (result.Code == 0) return result;
+            if (result.Code != unchecked((int)0x80098003) && result.Code != unchecked((int)0x80098008))
+            {
+                Check(result.Code);
+                throw new Exception("El lector no confirmó la identificación. Vuelve a intentarlo.");
+            }
+            Instruction = result.Code == unchecked((int)0x80098008) ? QualityInstruction(result.Reject)
+                : "No coincidió esta lectura. Levanta el dedo, cambia ligeramente el apoyo y vuelve a colocar un índice registrado.";
+            if (attempt < 3) pause();
+        }
+        throw new Exception("No se reconoció la huella tras tres lecturas. Usa el índice derecho o izquierdo registrado. Si persiste, vuelve a capturar ambas huellas desde Editar usuario.");
     }
     static uint Open()
     {
@@ -121,28 +161,34 @@ public class HmeBiometria
         bool enrolling = false;
         try
         {
-            using (var timer = new Timer(_ => WinBioCancel(session), null, 90000, Timeout.Infinite))
+            using (var timer = new Timer(_ => WinBioCancel(session), null, operation == "registrar" ? 240000 : 90000, Timeout.Infinite))
             {
-                Identity identity; byte isNew = 0; uint reject, unit;
+                Identity identity; byte isNew = 0; uint reject;
                 if (operation == "registrar")
                 {
                     Check(WinBioEnrollBegin(session, finger, UnitId())); enrolling = true;
-                    Touches = 0; State = "capturing";
+                    Touches = 0; State = "capturing"; Instruction = "Apoya y levanta el mismo dedo. El lector necesita varias muestras para completar la huella.";
                     for (int attempts = 0; ; attempts++)
                     {
                         if (attempts >= 40) throw new Exception("No se obtuvo una captura suficiente. Vuelve a intentarlo.");
                         int hr = WinBioEnrollCapture(session, out reject);
-                        if (hr == 0) break;
-                        if (hr == 0x00090001) { Interlocked.Increment(ref Touches); continue; }
-                        if (hr == unchecked((int)0x80098008)) continue;
+                        if (hr == 0) { Interlocked.Increment(ref Touches); break; }
+                        if (hr == 0x00090001) { Interlocked.Increment(ref Touches); Instruction = "Muestra recibida. Levanta el dedo por completo y vuelve a apoyarlo con una ligera variación."; continue; }
+                        if (hr == unchecked((int)0x80098008)) { Instruction = QualityInstruction(reject); continue; }
                         Check(hr);
                     }
+                    State = "saving"; Instruction = "Muestras completas. Guardando la huella en este equipo…";
                     Check(WinBioEnrollCommit(session, out identity, out isNew)); enrolling = false;
                 }
                 else
                 {
-                    State = "identifying";
-                    Check(WinBioIdentify(session, out unit, out identity, out finger, out reject));
+                    State = "identifying"; Instruction = "Coloca un índice registrado sobre el lector y mantenlo quieto hasta completar la lectura.";
+                    var match = IdentifyWithRetries(() => {
+                        var reading = new IdentificationResult();
+                        reading.Code = WinBioIdentify(session, out reading.Unit, out reading.Identity, out reading.Finger, out reading.Reject);
+                        return reading;
+                    }, () => Thread.Sleep(1000));
+                    identity = match.Identity; finger = match.Finger;
                 }
                 if (identity.Type != 2) throw new Exception("El lector devolvió una identidad de Windows y no una huella del hospital.");
                 if (expires < Now) throw new Exception("La solicitud venció. Vuelve a capturar.");
@@ -154,7 +200,7 @@ public class HmeBiometria
         finally
         {
             if (enrolling) WinBioEnrollDiscard(session);
-            WinBioCloseSession(session); State = "idle"; Touches = 0;
+            WinBioCloseSession(session); State = "idle"; Touches = 0; IdentificationAttempt = 0; Instruction = "";
         }
     }
     static void Respond(HttpListenerContext context, object value, int code)
@@ -186,7 +232,8 @@ public class HmeBiometria
                 catch (Exception e) { Respond(context, new { disponible = false, message = e.Message }, 200); }
                 finally { Monitor.Exit(Gate); }
             }
-            else { Respond(context, new { disponible = true, estado = OperationOrigin == origin ? State : "busy", capturas = OperationOrigin == origin ? Touches : 0 }, 200); }
+            else { Respond(context, new { disponible = true, estado = OperationOrigin == origin ? State : "busy", capturas = OperationOrigin == origin ? Touches : 0,
+                intento = OperationOrigin == origin ? IdentificationAttempt : 0, indicacion = OperationOrigin == origin ? Instruction : "El lector está ocupado." }, 200); }
             return;
         }
         if (path != "/capturar" || context.Request.HttpMethod != "POST") { Respond(context, new { message = "Ruta no disponible." }, 404); return; }

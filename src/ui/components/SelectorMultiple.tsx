@@ -14,6 +14,7 @@ export default function SelectorMultiple({ etiqueta, opciones, seleccionados, on
   const normalizar = (valor: string) => valor.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const visibles = opciones.filter(o => !o.inactiva && normalizar(`${o.nombre} ${o.detalle || ''}`).includes(normalizar(buscar)));
   const cambiar = (valor: number) => onChange(seleccionados.includes(valor) ? seleccionados.filter(i => i !== valor) : [...seleccionados, valor]);
+  const elegir = (valor: number) => { cambiar(valor); setBuscar(''); setAbierto(false); };
   return <div className="selector-multiple" ref={contenedor} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setAbierto(false); }} onKeyDown={event => {
     if (event.key === 'Escape' && abierto) { event.stopPropagation(); setAbierto(false); }
   }}>
@@ -22,13 +23,20 @@ export default function SelectorMultiple({ etiqueta, opciones, seleccionados, on
     <div className="selector-multiple-control">
       <Icon name="search" size={16} />
       <input id={id} type="search" disabled={disabled} autoComplete="off" placeholder={placeholder} value={buscar} aria-expanded={abierto && !disabled} aria-controls={`${id}-opciones`} onFocus={() => setAbierto(true)} onChange={event => { setBuscar(event.target.value); setAbierto(true); }} onKeyDown={event => {
-        if (event.key === 'Enter') { event.preventDefault(); if (abierto && visibles[0]) cambiar(visibles[0].id); }
-        if (event.key === 'ArrowDown') { event.preventDefault(); setAbierto(true); requestAnimationFrame(() => contenedor.current?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus()); }
+        if (event.key === 'Enter') { event.preventDefault(); if (abierto && visibles[0]) elegir(visibles[0].id); }
+        if (event.key === 'ArrowDown') { event.preventDefault(); setAbierto(true); requestAnimationFrame(() => contenedor.current?.querySelector<HTMLButtonElement>('[role="option"]')?.focus()); }
       }} />
       <button type="button" disabled={disabled} aria-label={`Mostrar opciones de ${etiqueta.toLowerCase()}`} aria-expanded={abierto && !disabled} onClick={() => setAbierto(valor => !valor)}><span aria-hidden="true">▾</span></button>
     </div>
-    {abierto && !disabled && <div id={`${id}-opciones`} className="selector-multiple-opciones" role="group" aria-label={`Opciones de ${etiqueta.toLowerCase()}`}>
-      {visibles.map(opcion => <label key={opcion.id}><input type="checkbox" checked={seleccionados.includes(opcion.id)} onChange={() => cambiar(opcion.id)} /><span>{opcion.nombre}{opcion.detalle && <small>{opcion.detalle}</small>}</span></label>)}
+    {abierto && !disabled && <div id={`${id}-opciones`} className="selector-multiple-opciones" role="listbox" aria-multiselectable="true" aria-label={`Opciones de ${etiqueta.toLowerCase()}`}>
+      {visibles.map(opcion => <button key={opcion.id} className="selector-multiple-opcion" type="button" role="option" aria-selected={seleccionados.includes(opcion.id)} onClick={() => elegir(opcion.id)} onKeyDown={event => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          const opciones = Array.from(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? []);
+          const indice = opciones.indexOf(event.currentTarget);
+          opciones[(indice + (event.key === 'ArrowDown' ? 1 : -1) + opciones.length) % opciones.length]?.focus();
+        }
+      }}><span>{opcion.nombre}{opcion.detalle && <small>{opcion.detalle}</small>}</span></button>)}
       {!visibles.length && <p>{buscar ? 'No hay coincidencias.' : vacio}</p>}
     </div>}
     </div>

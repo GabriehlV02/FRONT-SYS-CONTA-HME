@@ -1,9 +1,9 @@
 .usuarios-modal.usuario-registro-modal { width: min(1040px, 100%); max-height: calc(100dvh - 48px); border: 1px solid #d5e4ee; border-radius: 22px; background: #f4f8fc; box-shadow: 0 28px 90px #12354c40; color: #24465e; }
-.usuario-registro-modal > .usuario-registro-cabecera { position: sticky; top: 0; z-index: 5; justify-content: flex-start; padding: 24px 30px; gap: 16px; background: linear-gradient(115deg, #164f72, #107fa2); color: #fff; border: 0; }
+.usuario-registro-modal > .usuario-registro-cabecera { position: sticky; top: 0; z-index: 5; justify-content: flex-start; padding: 24px 30px; gap: 16px; background: var(--hme-blue, #294b88); color: #fff; border: 0; }
 .usuario-registro-cabecera .usuario-registro-emblema { display: grid; place-items: center; width: 54px; height: 54px; flex-shrink: 0; border: 1px solid #ffffff45; border-radius: 16px; background: #ffffff18; }
-.usuario-registro-modal .usuario-registro-cabecera p { color: #bceaff; font-size: 10px; letter-spacing: .14em; }
+.usuario-registro-modal .usuario-registro-cabecera p { color: #fff; font-size: 10px; letter-spacing: .14em; }
 .usuario-registro-modal .usuario-registro-cabecera h3 { margin: 5px 0; color: #fff; font-size: 24px; letter-spacing: -.025em; }
-.usuario-registro-cabecera > div > span { font-size: 12px; color: #d6eef8; }
+.usuario-registro-cabecera > div > span { font-size: 12px; color: #fff; }
 .usuario-registro-modal .usuario-registro-cabecera > button { margin-left: auto; width: 38px; height: 38px; color: #fff; background: #ffffff12; border-color: #ffffff35; border-radius: 11px; }
 .usuario-registro-cuerpo { display: grid; gap: 18px; padding: 24px 28px; }
 .usuario-registro-seccion, .usuario-huellas { min-width: 0; padding: 22px; border: 1px solid #dbe6ef; border-radius: 15px; background: #fff; box-shadow: 0 3px 12px #254b6b04; }
@@ -58,19 +58,22 @@
 
 /* El formulario tiene su propia composición frente a las reglas globales de diálogos. */
 @layer contable-diseno-clinico {
+  #root .sistema-contable.sistema-app #contenido-principal #usuario-registro-form > header.usuario-registro-cabecera { background: var(--hme-blue, #294b88) !important; color: #fff !important; }
+  #root .sistema-contable.sistema-app #contenido-principal #usuario-registro-form > header.usuario-registro-cabecera * { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  #root .sistema-contable.sistema-app #contenido-principal #usuario-registro-form > header.usuario-registro-cabecera svg { stroke: #fff !important; }
   #usuario-registro-form .selector-multiple-control { gap: 8px; padding: 0 10px; }
   #usuario-registro-form .selector-multiple .selector-multiple-control input { border-radius: 0 !important; outline: none !important; }
   #usuario-registro-form .selector-multiple-control > button { display: grid; place-items: center; min-width: 24px !important; width: 24px !important; min-height: 28px !important; height: 28px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
   #usuario-registro-form .selector-multiple-opciones { top: 100%; margin-top: 4px; padding: 4px; border-radius: 9px; box-shadow: 0 6px 18px #24476018; }
-  #usuario-registro-form .selector-multiple-opciones > label { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; min-height: 36px !important; padding: 7px 8px !important; margin: 0 !important; cursor: pointer; border-radius: 5px; }
-  #usuario-registro-form .selector-multiple-opciones input[type=checkbox] { flex: 0 0 15px !important; width: 15px !important; height: 15px !important; min-width: 15px !important; min-height: 15px !important; padding: 0 !important; margin: 0 !important; }
-  #usuario-registro-form .selector-multiple-opciones label > span { display: flex !important; align-items: baseline; justify-content: space-between; flex: 1; min-width: 0; gap: 8px; font-size: 12px; line-height: 1.4; }
-  #usuario-registro-form .selector-multiple-opciones label > span > small { color: #8193a1; font-size: 10px; font-weight: 400; text-align: right; overflow-wrap: anywhere; }
+  #usuario-registro-form .selector-multiple-opciones > .selector-multiple-opcion { display: flex !important; align-items: center !important; width: 100% !important; min-height: 36px !important; padding: 8px 10px !important; margin: 0 !important; border: 0 !important; border-radius: 5px !important; background: transparent !important; text-align: left !important; box-shadow: none !important; cursor: pointer; }
+  #usuario-registro-form .selector-multiple-opciones > .selector-multiple-opcion:hover, #usuario-registro-form .selector-multiple-opciones > .selector-multiple-opcion[aria-selected=true] { background: #eaf3fa !important; }
+  #usuario-registro-form .selector-multiple-opcion > span { display: flex !important; align-items: baseline; justify-content: space-between; flex: 1; min-width: 0; gap: 8px; font-size: 12px; line-height: 1.4; }
+  #usuario-registro-form .selector-multiple-opcion > span > small { color: #8193a1; font-size: 10px; font-weight: 400; text-align: right; overflow-wrap: anywhere; }
   #usuario-registro-form { background: #f4f8fc !important; border-radius: 20px !important; }
-  #usuario-registro-form > .usuario-registro-cabecera { padding: 22px 26px !important; background: linear-gradient(115deg, #164f72, #107fa2) !important; border: 0 !important; }
+  #usuario-registro-form > .usuario-registro-cabecera { padding: 22px 26px !important; background: var(--hme-blue, #294b88) !important; border: 0 !important; }
   #usuario-registro-form .usuario-registro-cabecera h3 { margin: 4px 0 !important; color: #fff !important; font-size: 23px !important; font-weight: 700 !important; }
-  #usuario-registro-form .usuario-registro-cabecera p { color: #bceaff !important; font-size: 10px !important; letter-spacing: .12em !important; }
-  #usuario-registro-form .usuario-registro-cabecera > div > span { color: #d6eef8 !important; }
+  #usuario-registro-form .usuario-registro-cabecera p { color: #fff !important; font-size: 10px !important; letter-spacing: .12em !important; }
+  #usuario-registro-form .usuario-registro-cabecera > div > span { color: #fff !important; }
   #usuario-registro-form .usuario-registro-cabecera > button { color: #fff !important; background: #ffffff12 !important; border-color: #ffffff35 !important; }
   #usuario-registro-form .usuario-registro-emblema { color: #fff; }
   #usuario-registro-form .usuarios-modal-grid { padding: 0 !important; gap: 14px 16px !important; }
@@ -81,10 +84,10 @@
   @media (max-width: 650px) { #usuario-registro-form > .usuario-registro-cabecera { padding: 18px !important; } }
 }
 #usuario-registro-form { width: min(1100px, 100%); background: #f4f8fc !important; border-radius: 20px !important; }
-#usuario-registro-form > .usuario-registro-cabecera { justify-content: flex-start; padding: 22px 26px !important; background: linear-gradient(115deg, #164f72, #107fa2) !important; border: 0 !important; }
+#usuario-registro-form > .usuario-registro-cabecera { justify-content: flex-start; padding: 22px 26px !important; background: var(--hme-blue, #294b88) !important; border: 0 !important; }
 #usuario-registro-form .usuario-registro-cabecera h3 { margin: 4px 0 !important; color: #fff !important; font-size: 23px !important; font-weight: 700 !important; }
-#usuario-registro-form .usuario-registro-cabecera p { color: #bceaff !important; font-size: 10px !important; letter-spacing: .12em !important; }
-#usuario-registro-form .usuario-registro-cabecera > div > span { color: #d6eef8 !important; }
+#usuario-registro-form .usuario-registro-cabecera p { color: #fff !important; font-size: 10px !important; letter-spacing: .12em !important; }
+#usuario-registro-form .usuario-registro-cabecera > div > span { color: #fff !important; }
 #usuario-registro-form .usuario-registro-cabecera > button { color: #fff !important; background: #ffffff12 !important; border-color: #ffffff35 !important; }
 #usuario-registro-form .usuario-registro-cuerpo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .9fr); align-items: start; gap: 14px; padding: 20px; }
 #usuario-registro-form .usuario-registro-seccion { grid-column: 1; padding: 18px; }

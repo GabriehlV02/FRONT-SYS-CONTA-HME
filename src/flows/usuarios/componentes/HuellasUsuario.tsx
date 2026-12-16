@@ -3,7 +3,7 @@ import { apiFetch } from '@ui/auth';
 import { leerRespuesta } from '../accesos';
 
 export type CapturaHuella = { datos: string; firma: string };
-type Estado = { disponible: boolean; message?: string; capturas?: number; estado?: string };
+type Estado = { disponible: boolean; message?: string; capturas?: number; estado?: string; intento?: number; indicacion?: string };
 const puente = 'http://127.0.0.1:17864/hme';
 const dedos = ['Pulgar derecho', 'Índice derecho', 'Medio derecho', 'Anular derecho', 'Meñique derecho', 'Pulgar izquierdo', 'Índice izquierdo', 'Medio izquierdo', 'Anular izquierdo', 'Meñique izquierdo'];
 
@@ -17,14 +17,16 @@ export async function estadoLector(): Promise<Estado> {
   return respuesta.json();
 }
 
-export async function capturarHuella(ticket: CapturaHuella, dedo?: number): Promise<CapturaHuella> {
+export async function capturarHuella(ticket: CapturaHuella, dedo?: number, onEstado?: (estado: Estado) => void): Promise<CapturaHuella> {
   let respuesta: Response;
+  const progreso = onEstado ? window.setInterval(() => { void estadoLector().then(onEstado).catch(() => undefined); }, 800) : undefined;
   try {
     respuesta = await fetch(puente + '/capturar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ticket, dedo }), signal: AbortSignal.timeout(95000) });
+      body: JSON.stringify({ ticket, dedo }), signal: AbortSignal.timeout(dedo === undefined ? 95000 : 245000) });
   } catch {
     throw new Error('No se pudo completar la lectura. Comprueba que el servicio del lector esté abierto y vuelve a intentarlo.');
   }
+  finally { if (progreso !== undefined) window.clearInterval(progreso); }
   return leerRespuesta<CapturaHuella>(respuesta);
 }
 
@@ -75,7 +77,7 @@ export function HuellasUsuario({ usuarioId, registradas = [], disabled, soloLect
       const leyendo = capturando === indice;
       return <article key={indice} className={'usuario-huella-tarjeta ' + (lista ? 'lista' : '') + (leyendo ? ' leyendo' : '')}>
         <div className="usuario-huella-superior"><span>HUELLA {indice + 1}</span><strong>{leyendo ? 'Leyendo…' : lista ? capturas[indice] ? 'Capturada · pendiente de guardar' : 'Registrada' : 'Sin registrar'}</strong></div>
-        <div className="usuario-huella-centro"><span className="usuario-huella-dibujo"><IconoHuella size={42} /></span><div><h5>{indice === 0 ? 'Huella principal' : 'Huella alternativa'}</h5><p>{leyendo ? `Coloca y levanta el dedo varias veces. ${estado?.capturas ?? 0} lecturas completadas.` : 'Apoya el dedo sobre el sensor hasta completar la captura.'}</p></div></div>
+        <div className="usuario-huella-centro"><span className="usuario-huella-dibujo"><IconoHuella size={42} /></span><div><h5>{indice === 0 ? 'Huella principal' : 'Huella alternativa'}</h5><p role={leyendo ? 'status' : undefined}>{leyendo ? `${estado?.indicacion || 'Coloca y levanta el mismo dedo varias veces.'} ${estado?.capturas ?? 0} muestras recibidas; la huella aún no está guardada.` : 'Apoya el dedo sobre el sensor hasta completar la captura.'}</p></div></div>
         {soloLectura ? <p>{existente ? dedos[existente.dedo - 1] : 'Sin huella registrada'}</p> : <><label>Dedo a registrar<select value={seleccion[indice]} disabled={disabled || capturando !== null || !!capturas[indice]} onChange={e => setSeleccion(actual => actual.map((valor, n) => n === indice ? Number(e.target.value) : valor))}>{dedos.map((nombre, n) => <option key={nombre} value={n + 1} disabled={seleccion[1 - indice] === n + 1}>{nombre}</option>)}</select></label><button className="usuario-huella-capturar" type="button" disabled={disabled || capturando !== null || !estado?.disponible} onClick={() => void capturar(indice)}><IconoHuella size={18} />{leyendo ? 'Capturando huella…' : capturas[indice] ? 'Volver a capturar' : 'Capturar huella'}</button></>}
       </article>;
     })}</div>
