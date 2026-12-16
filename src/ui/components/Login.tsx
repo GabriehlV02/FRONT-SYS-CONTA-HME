@@ -7,6 +7,7 @@ import { LoginFondoFiguras } from './LoginFondoFiguras';
 import type { AuthSession, SystemConfig } from '../types';
 import { iniciarSesion, readSession, apiFetch } from '../auth';
 import { estadoLector, capturarHuella, IconoHuella } from '../../flows/usuarios/componentes/HuellasUsuario';
+import { useAccesoDactilarAutomatico } from '../useAccesoDactilarAutomatico';
 import { leerRespuesta } from '../../flows/usuarios/accesos';
 import '../styles/AccesoHuella.css';
 
@@ -34,24 +35,19 @@ export function Login({
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [leyendoHuella, setLeyendoHuella] = useState(false);
-  const [mensajeHuella, setMensajeHuella] = useState('');
-  async function ingresarConHuella() {
-    if (loading) return;
-    setLoading(true); setLeyendoHuella(true); setError(''); setMensajeHuella('Coloca uno de tus índices registrados sobre el lector.');
-    try {
+  const { leyendo: leyendoHuella, mensaje: mensajeHuella, reintentar: ingresarConHuella } = useAccesoDactilarAutomatico(esContable && !loading,
+    async (signal, indicar): Promise<AuthSession> => {
       const estado = await estadoLector().catch(() => { throw new Error('Abre el servicio del lector de huellas en este equipo.'); });
+      signal.throwIfAborted();
       if (!estado.disponible) throw new Error(estado.message || 'El lector no está disponible.');
-      const ticket = await leerRespuesta<{ datos: string; firma: string }>(await apiFetch('/api/biometria/reto', { method: 'POST', headers: { 'X-HME-Origin': location.origin } }));
+      if (['busy', 'capturing', 'saving', 'identifying'].includes(estado.estado || '')) throw new Error('El lector está ocupado. El acceso automático se reanudará al quedar libre.');
+      const ticket = await leerRespuesta<{ datos: string; firma: string }>(await apiFetch('/api/biometria/reto', { method: 'POST', headers: { 'X-HME-Origin': location.origin }, signal }));
       const captura = await capturarHuella(ticket, undefined, estado => {
-        if (estado.indicacion) setMensajeHuella(estado.indicacion + (estado.intento ? ` Intento ${estado.intento} de 3.` : ''));
-      });
-      const sesion = await readSession(await apiFetch('/api/biometria/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(captura) }));
-      onLogin(sesion);
-    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo verificar la huella.'); }
-    finally { setLoading(false); setLeyendoHuella(false); }
-  }
-
+        if (estado.indicacion) indicar(estado.indicacion + (estado.intento ? ' Intento ' + estado.intento + ' de 3.' : ''));
+      }, signal);
+      signal.throwIfAborted();
+      return readSession(await apiFetch('/api/biometria/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(captura), signal }));
+    }, onLogin);
 
   async function enter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -175,8 +171,8 @@ export function Login({
         {loading ? 'Conectando...' : 'Iniciar sesión'}{' '}
         {!loading && <Icon name="arrowRight" size={18} />}
       </button>
-      {esContable && <button className="login-huella" type="button" disabled={loading} onClick={() => void ingresarConHuella()}><IconoHuella size={22} />{leyendoHuella ? 'Esperando tu huella…' : 'Ingresar con huella dactilar'}</button>}
-      {leyendoHuella && <p className="login-huella-aviso" role="status">{mensajeHuella}</p>}
+      {esContable && <button className="login-huella" type="button" disabled={loading || leyendoHuella} onClick={ingresarConHuella}><IconoHuella size={22} />{leyendoHuella ? 'Coloca tu huella para ingresar' : 'Acceso automático con huella'}</button>}
+      {esContable && !loading && <p className="login-huella-aviso" role="status">{mensajeHuella}</p>}
     </form>
   );
 

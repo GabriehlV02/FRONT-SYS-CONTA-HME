@@ -44,6 +44,10 @@ public class HmeBiometria
     static string Station;
     static readonly string[] Origins = { "http://localhost:5100", "http://localhost:5150", "http://127.0.0.1:5100", "http://127.0.0.1:5150" };
     static readonly object Gate = new object();
+    static readonly object SessionGate = new object();
+    static readonly Dictionary<string, long> Cancelled = new Dictionary<string, long>();
+    static uint ActiveSession;
+    static string ActiveNonce, ActiveOrigin;
     static readonly HashSet<string> Used = new HashSet<string>();
     static readonly Queue<KeyValuePair<string, long>> UsedExpiry = new Queue<KeyValuePair<string, long>>();
     static JavaScriptSerializer Json { get { return new JavaScriptSerializer { MaxJsonLength = 16384 }; } }
@@ -134,6 +138,29 @@ public class HmeBiometria
         if (hr < 0) throw new Exception("El lector está conectado pero su registro privado aún no está disponible (0x" + hr.ToString("X8") + ").");
         return session;
     }
+    static void CheckCancelled(string nonce)
+    {
+        lock (SessionGate) { if (Cancelled.ContainsKey(nonce)) throw new OperationCanceledException("Lectura cancelada."); }
+    }
+    static void CancelTicket(Dictionary<string, object> request, string origin)
+    {
+        var ticket = (Dictionary<string, object>)request["ticket"];
+        string raw = Text(ticket, "datos");
+        if (!Equal(Sign("ticket." + raw), Text(ticket, "firma"))) throw new Exception("Cancelación no autorizada.");
+        var command = Decode(raw);
+        string operation = Text(command, "operacion"), nonce = Text(command, "id");
+        long expires = Convert.ToInt64(command["exp"]);
+        Guid id;
+        if (!Guid.TryParse(nonce, out id) || expires < Now || expires > Now + 610 || Text(command, "origen") != origin
+            || Text(command, "estacion") != Station || (operation != "login-clinico" && operation != "login-contable"))
+            throw new Exception("Cancelación no autorizada.");
+        lock (SessionGate)
+        {
+            foreach (var expired in Cancelled.Where(entry => entry.Value < Now).Select(entry => entry.Key).ToArray()) Cancelled.Remove(expired);
+            Cancelled[nonce] = expires;
+            if (ActiveSession != 0 && ActiveNonce == nonce && ActiveOrigin == origin) WinBioCancel(ActiveSession);
+        }
+    }
     static object Capture(Dictionary<string, object> request, string origin)
     {
         var ticket = (Dictionary<string, object>)request["ticket"];
@@ -151,6 +178,7 @@ public class HmeBiometria
         while (UsedExpiry.Count > 0 && UsedExpiry.Peek().Value < Now) Used.Remove(UsedExpiry.Dequeue().Key);
         if (Used.Contains(nonce)) throw new Exception("La solicitud ya fue utilizada.");
         Used.Add(nonce); UsedExpiry.Enqueue(new KeyValuePair<string, long>(nonce, expires));
+        CheckCancelled(nonce);
         byte finger = 0;
         if (operation == "registrar")
         {
@@ -161,7 +189,12 @@ public class HmeBiometria
         bool enrolling = false;
         try
         {
-            using (var timer = new Timer(_ => WinBioCancel(session), null, operation == "registrar" ? 240000 : 90000, Timeout.Infinite))
+            lock (SessionGate)
+            {
+                CheckCancelled(nonce);
+                ActiveSession = session; ActiveNonce = nonce; ActiveOrigin = origin;
+            }
+            using (var timer = new Timer(_ => { lock (SessionGate) { if (ActiveSession == session && ActiveNonce == nonce) WinBioCancel(session); } }, null, operation == "registrar" ? 240000 : 90000, Timeout.Infinite))
             {
                 Identity identity; byte isNew = 0; uint reject;
                 if (operation == "registrar")
@@ -191,6 +224,7 @@ public class HmeBiometria
                     identity = match.Identity; finger = match.Finger;
                 }
                 if (identity.Type != 2) throw new Exception("El lector devolvió una identidad de Windows y no una huella del hospital.");
+                CheckCancelled(nonce);
                 if (expires < Now) throw new Exception("La solicitud venció. Vuelve a capturar.");
                 var result = new Dictionary<string, object> { { "ticket", ticket }, { "identidad", identity.Value.ToString() }, { "dedo", finger }, { "nuevo", isNew != 0 } };
                 string data = Convert.ToBase64String(Encoding.UTF8.GetBytes(Json.Serialize(result)));
@@ -200,18 +234,27 @@ public class HmeBiometria
         finally
         {
             if (enrolling) WinBioEnrollDiscard(session);
-            WinBioCloseSession(session); State = "idle"; Touches = 0; IdentificationAttempt = 0; Instruction = "";
+            lock (SessionGate)
+            {
+                if (ActiveSession == session) { ActiveSession = 0; ActiveNonce = null; ActiveOrigin = null; }
+                Cancelled.Remove(nonce);
+                WinBioCloseSession(session);
+            }
+            State = "idle"; Touches = 0; IdentificationAttempt = 0; Instruction = "";
         }
     }
     static void Respond(HttpListenerContext context, object value, int code)
     {
         var response = context.Response;
+        try {
         response.StatusCode = code;
         response.ContentType = "application/json; charset=utf-8";
         response.Headers["Cache-Control"] = "no-store";
         byte[] bytes = Encoding.UTF8.GetBytes(Json.Serialize(value));
         response.ContentLength64 = bytes.Length;
-        try { response.OutputStream.Write(bytes, 0, bytes.Length); } finally { response.Close(); }
+        response.OutputStream.Write(bytes, 0, bytes.Length);
+        } catch (HttpListenerException) { } catch (IOException) { } catch (ObjectDisposedException) { }
+        finally { try { response.Close(); } catch (ObjectDisposedException) { } catch (HttpListenerException) { } catch (IOException) { } }
     }
     static void Handle(HttpListenerContext context)
     {
@@ -224,6 +267,18 @@ public class HmeBiometria
         context.Response.Headers["Access-Control-Allow-Private-Network"] = "true";
         if (context.Request.HttpMethod == "OPTIONS") { Respond(context, new { }, 200); return; }
         string path = context.Request.Url.AbsolutePath.Substring("/hme".Length);
+        if (path == "/cancelar" && context.Request.HttpMethod == "POST")
+        {
+            try
+            {
+                if (context.Request.ContentLength64 < 1 || context.Request.ContentLength64 > 16384 || context.Request.ContentType == null || !context.Request.ContentType.StartsWith("application/json")) throw new Exception("Formato inválido.");
+                string body; using (var reader = new StreamReader(context.Request.InputStream, Encoding.UTF8)) body = reader.ReadToEnd();
+                CancelTicket(Json.Deserialize<Dictionary<string, object>>(body), origin);
+                Respond(context, new { cancelada = true }, 200);
+            }
+            catch (Exception e) { Respond(context, new { message = e.Message }, 403); }
+            return;
+        }
         if (path == "/estado" && context.Request.HttpMethod == "GET")
         {
             if (Monitor.TryEnter(Gate))

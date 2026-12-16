@@ -17,16 +17,30 @@ export async function estadoLector(): Promise<Estado> {
   return respuesta.json();
 }
 
-export async function capturarHuella(ticket: CapturaHuella, dedo?: number, onEstado?: (estado: Estado) => void): Promise<CapturaHuella> {
+export async function capturarHuella(ticket: CapturaHuella, dedo?: number, onEstado?: (estado: Estado) => void, signal?: AbortSignal): Promise<CapturaHuella> {
   let respuesta: Response;
   const progreso = onEstado ? window.setInterval(() => { void estadoLector().then(onEstado).catch(() => undefined); }, 800) : undefined;
+  const lectura = new AbortController();
+  const limite = setTimeout(() => lectura.abort(), dedo === undefined ? 95000 : 245000);
+  const cancelar = () => {
+    lectura.abort();
+    void fetch(puente + '/cancelar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticket }), keepalive: true }).catch(() => undefined);
+  };
+  signal?.addEventListener('abort', cancelar, { once: true });
   try {
+    signal?.throwIfAborted();
     respuesta = await fetch(puente + '/capturar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ticket, dedo }), signal: AbortSignal.timeout(dedo === undefined ? 95000 : 245000) });
+      body: JSON.stringify({ ticket, dedo }), signal: lectura.signal });
   } catch {
     throw new Error('No se pudo completar la lectura. Comprueba que el servicio del lector esté abierto y vuelve a intentarlo.');
   }
-  finally { if (progreso !== undefined) window.clearInterval(progreso); }
+  finally {
+    clearTimeout(limite);
+    signal?.removeEventListener('abort', cancelar);
+    if (progreso !== undefined) window.clearInterval(progreso);
+  }
+  signal?.throwIfAborted();
   return leerRespuesta<CapturaHuella>(respuesta);
 }
 
