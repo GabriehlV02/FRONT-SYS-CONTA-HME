@@ -30,13 +30,13 @@ export async function apiFetch(url: string, options: RequestInit = {}): Promise<
     headers.set('X-CSRF-TOKEN', decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)));
   }
   const response = await fetch(url, { ...options, credentials: 'same-origin', headers, cache: 'no-store' });
-  if (response.status === 401 && url !== '/api/login') {
+  if (response.status === 401 && url !== '/api/login' && url !== '/api/biometria/login') {
     window.dispatchEvent(new Event('contable:sesion-expirada'));
   }
   return response;
 }
 
-async function readSession(response: Response): Promise<AuthSession> {
+export async function readSession(response: Response): Promise<AuthSession> {
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     const message = response.status === 419

@@ -18,6 +18,7 @@ export default function SelectorMultiple({ etiqueta, opciones, seleccionados, on
     if (event.key === 'Escape' && abierto) { event.stopPropagation(); setAbierto(false); }
   }}>
     <label htmlFor={id}>{etiqueta}</label>
+    <div className="selector-multiple-desplegable">
     <div className="selector-multiple-control">
       <Icon name="search" size={16} />
       <input id={id} type="search" disabled={disabled} autoComplete="off" placeholder={placeholder} value={buscar} aria-expanded={abierto && !disabled} aria-controls={`${id}-opciones`} onFocus={() => setAbierto(true)} onChange={event => { setBuscar(event.target.value); setAbierto(true); }} onKeyDown={event => {
@@ -26,13 +27,14 @@ export default function SelectorMultiple({ etiqueta, opciones, seleccionados, on
       }} />
       <button type="button" disabled={disabled} aria-label={`Mostrar opciones de ${etiqueta.toLowerCase()}`} aria-expanded={abierto && !disabled} onClick={() => setAbierto(valor => !valor)}><span aria-hidden="true">▾</span></button>
     </div>
-    <div className="selector-multiple-elegidos" aria-label={`${etiqueta} seleccionados`}>
-      {seleccionados.map(valor => <span key={valor}>{opciones.find(o => o.id === valor)?.nombre || `Registro ${valor}`}{!disabled && <button type="button" aria-label={`Quitar ${opciones.find(o => o.id === valor)?.nombre || valor}`} onClick={() => cambiar(valor)}>×</button>}</span>)}
-    </div>
     {abierto && !disabled && <div id={`${id}-opciones`} className="selector-multiple-opciones" role="group" aria-label={`Opciones de ${etiqueta.toLowerCase()}`}>
       {visibles.map(opcion => <label key={opcion.id}><input type="checkbox" checked={seleccionados.includes(opcion.id)} onChange={() => cambiar(opcion.id)} /><span>{opcion.nombre}{opcion.detalle && <small>{opcion.detalle}</small>}</span></label>)}
       {!visibles.length && <p>{buscar ? 'No hay coincidencias.' : vacio}</p>}
     </div>}
+    </div>
+    <div className="selector-multiple-elegidos" aria-label={`${etiqueta} seleccionados`}>
+      {seleccionados.map(valor => <span key={valor}>{opciones.find(o => o.id === valor)?.nombre || `Registro ${valor}`}{!disabled && <button type="button" aria-label={`Quitar ${opciones.find(o => o.id === valor)?.nombre || valor}`} onClick={() => cambiar(valor)}>×</button>}</span>)}
+    </div>
     {!seleccionados.length && <small className="selector-multiple-ayuda">{disabled ? 'Sin asignaciones' : 'Puedes seleccionar uno o varios.'}</small>}
   </div>;
 }

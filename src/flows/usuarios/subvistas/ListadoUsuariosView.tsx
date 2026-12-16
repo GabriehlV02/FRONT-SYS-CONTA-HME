@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, Fragment, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Icon from '@ui/components/Icon';
 import SelectorMultiple, { type OpcionMultiple } from '@ui/components/SelectorMultiple';
 import PaginacionTabla from '@ui/components/PaginacionTabla';
+import { HuellasUsuario, type CapturaHuella } from '../componentes/HuellasUsuario';
+import '../RegistroUsuario.css';
 import { apiFetch } from '@ui/auth';
 import { leerRespuesta, type Rol, type CatalogoRoles } from '../accesos';
 
-type Usuario = { id: string; nombres: string; apellidos: string | null; ci: string | null; sucursal: string | null; cajas: string[] | null; cajas_asignadas: { id: number; nombre: string; codigo: string; sucursal_id: number }[]; almacenes: string[] | null; usuario: string; estado: 'ACTIVO' | 'INACTIVO'; sucursales_asignadas: { id: number; nombre: string }[]; almacenes_asignados: { id: number; nombre: string; sucursal_id: number }[]; roles: { id: string; nombre: string; codigo: string }[] };
+type Usuario = { huellas?: { indice: number; dedo: number }[]; id: string; nombres: string; apellidos: string | null; ci: string | null; sucursal: string | null; cajas: string[] | null; cajas_asignadas: { id: number; nombre: string; codigo: string; sucursal_id: number }[]; almacenes: string[] | null; usuario: string; estado: 'ACTIVO' | 'INACTIVO'; sucursales_asignadas: { id: number; nombre: string }[]; almacenes_asignados: { id: number; nombre: string; sucursal_id: number }[]; roles: { id: string; nombre: string; codigo: string }[] };
 type Pagina = { data: Usuario[]; total: number; last_page: number };
 const formularioInicial = { nombres: '', apellidos: '', ci: '', sucursal_ids: [] as number[], caja_ids: [] as number[], almacen_ids: [] as number[], rol_id: '', usuario: '', password: '', password_confirmation: '', estado: 'ACTIVO' };
 const campos = [['nombres', 'Nombres'], ['apellidos', 'Apellidos'], ['ci', 'CI'], ['usuario', 'Usuario']] as const;
@@ -26,6 +28,9 @@ export function ListadoUsuariosView({ puedeCrear = true }: { puedeCrear?: boolea
   const [formulario, setFormulario] = useState(formularioInicial);
   const [errorFormulario, setErrorFormulario] = useState('');
   const [guardando, setGuardando] = useState(false);
+  const [huellas, setHuellas] = useState<CapturaHuella[] | undefined>();
+  const [capturandoHuellas, setCapturandoHuellas] = useState(false);
+  const [huellasIncompletas, setHuellasIncompletas] = useState(false);
   const [filas, setFilas] = useState(20);
   const [pagina, setPagina] = useState(1);
   const [total, setTotal] = useState(0);
@@ -71,13 +76,14 @@ export function ListadoUsuariosView({ puedeCrear = true }: { puedeCrear?: boolea
   }, [modal]);
 
   function abrir(modo: 'crear' | 'ver' | 'editar', usuario: Usuario | null, boton: HTMLButtonElement) {
+    setHuellas(undefined); setCapturandoHuellas(false); setHuellasIncompletas(false);
     abrirButton.current = boton;
     setSeleccionado(usuario); setErrorFormulario('');
     setFormulario(usuario ? { nombres: usuario.nombres, apellidos: usuario.apellidos || '', ci: usuario.ci || '', sucursal_ids: (usuario.sucursales_asignadas || []).map(s => s.id), caja_ids: (usuario.cajas_asignadas || []).map(c => c.id), almacen_ids: (usuario.almacenes_asignados || []).map(a => a.id), rol_id: usuario.roles[0]?.id || '', usuario: usuario.usuario, password: '', password_confirmation: '', estado: usuario.estado } : formularioInicial);
     setModal(modo);
   }
   function cerrar() {
-    if (guardando) return;
+    if (guardando || capturandoHuellas) return;
     setModal(null); setFormulario(formularioInicial); setSeleccionado(null);
     requestAnimationFrame(() => abrirButton.current?.focus());
   }
@@ -86,10 +92,10 @@ export function ListadoUsuariosView({ puedeCrear = true }: { puedeCrear?: boolea
   }
   async function guardar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (guardando || modal === 'ver') return;
+    if (guardando || capturandoHuellas || huellasIncompletas || modal === 'ver') return;
     setGuardando(true); setErrorFormulario('');
     try {
-      const body = { ...formulario, tipo_usuario: 'EMPRESA' };
+      const body = { ...formulario, tipo_usuario: 'EMPRESA', ...(huellas ? { huellas } : {}) };
       await leerRespuesta(await apiFetch(modal === 'editar' && seleccionado ? '/api/v1/usuarios/' + seleccionado.id : '/api/v1/usuarios', {
         method: modal === 'editar' ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       }));
@@ -137,7 +143,7 @@ export function ListadoUsuariosView({ puedeCrear = true }: { puedeCrear?: boolea
       {cargando && <div className="usuarios-vacio" role="status">Cargando usuarios…</div>}
       {!cargando && !usuarios.length && !error && <div className="usuarios-vacio"><Icon name="users" size={25} /><strong>No hay usuarios para mostrar</strong><small>Registra un usuario o cambia los filtros.</small></div>}
     </div>
-    {modal && <div className="usuarios-modal-fondo" onMouseDown={cerrar}><form className="usuarios-modal" role="dialog" aria-modal="true" aria-labelledby="usuario-modal-titulo" onSubmit={guardar} onMouseDown={event => event.stopPropagation()} onKeyDown={event => {
+    {modal && <div className="usuarios-modal-fondo" onMouseDown={cerrar}><form id="usuario-registro-form" className="usuarios-modal usuario-registro-modal" role="dialog" aria-modal="true" aria-labelledby="usuario-modal-titulo" onSubmit={guardar} onMouseDown={event => event.stopPropagation()} onKeyDown={event => {
       if (event.key === 'Escape') cerrar();
       if (event.key === 'Tab') {
         const campos = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled)'));
@@ -146,20 +152,25 @@ export function ListadoUsuariosView({ puedeCrear = true }: { puedeCrear?: boolea
         else if (!event.shiftKey && document.activeElement === ultimo) { event.preventDefault(); primero?.focus(); }
       }
     }}>
-      <header><div><p>{modal === 'crear' ? 'REGISTRO DE USUARIO' : soloLectura ? 'DETALLE DE USUARIO' : 'EDICIÓN DE USUARIO'}</p><h3 id="usuario-modal-titulo">{modal === 'crear' ? 'Nuevo usuario' : seleccionado?.nombres}</h3></div><button type="button" disabled={guardando} aria-label="Cerrar usuario" autoFocus={soloLectura} onClick={cerrar}><Icon name="close" size={18} /></button></header>
-      <div className="usuarios-modal-grid">
-        {campos.map(([campo, etiqueta]) => <Fragment key={campo}><label>{etiqueta}<input ref={campo === 'nombres' ? nombreInput : undefined} disabled={soloLectura || guardando || (campo === 'usuario' && modal === 'editar')} required={campo === 'nombres' || campo === 'usuario'} maxLength={campo === 'ci' ? 25 : campo === 'usuario' ? 60 : 100} value={formulario[campo]} onChange={event => actualizar(campo, event.target.value)} /></label>{campo === 'ci' && <>{selectorSucursales}{selectorAlmacenes}{selectorCajas}</>}</Fragment>)}
-
-
-        {cargandoUbicaciones && <p role="status">Cargando sucursales y almacenes…</p>}
-        {errorUbicaciones && <p role="alert">{errorUbicaciones}</p>}
-        <label>Rol<select required disabled={soloLectura || guardando} value={formulario.rol_id} onChange={event => actualizar('rol_id', event.target.value)}><option value="">Selecciona un rol</option>{roles.filter(rol => rol.activo || rol.id === formulario.rol_id).map(rol => <option key={rol.id} value={rol.id}>{rol.nombre}{!rol.activo ? ' (Inactivo)' : ''}</option>)}</select></label>
-        {!soloLectura && <><label>{modal === 'editar' ? 'Nueva contraseña (opcional)' : 'Contraseña'}<input type="password" autoComplete="new-password" required={modal === 'crear'} minLength={8} maxLength={255} disabled={guardando} value={formulario.password} onChange={event => actualizar('password', event.target.value)} /></label><label>Confirmar contraseña<input type="password" autoComplete="new-password" required={modal === 'crear' || !!formulario.password} minLength={8} maxLength={255} disabled={guardando} value={formulario.password_confirmation} onChange={event => actualizar('password_confirmation', event.target.value)} /></label></>}
+      <header className="usuario-registro-cabecera"><span className="usuario-registro-emblema"><Icon name="userCheck" size={26} style={{ color: "#fff" }} /></span><div><p>PERSONAL Y ACCESOS</p><h3 id="usuario-modal-titulo"><span style={{ color: "#fff" }}>{modal === 'crear' ? 'Registrar nuevo usuario' : soloLectura ? 'Detalle del usuario' : 'Editar usuario'}</span></h3><span>Datos del personal, permisos y acceso biométrico.</span></div><button type="button" disabled={guardando || capturandoHuellas} aria-label="Cerrar usuario" autoFocus={soloLectura} onClick={cerrar}><Icon name="close" size={18} /></button></header>
+      <div className="usuario-registro-cuerpo">
+        <section className="usuario-registro-seccion"><div className="usuario-seccion-titulo"><span className="usuario-seccion-icono"><Icon name="user" size={20} /></span><div><h4>Datos personales</h4><p>Identifica al colaborador que utilizará el sistema.</p></div><small>01</small></div>
+          <div className="usuarios-modal-grid">{campos.filter(([campo]) => campo !== 'usuario').map(([campo, etiqueta]) => <label key={campo}>{etiqueta}{campo === 'nombres' && <span className="usuario-requerido">*</span>}<input ref={campo === 'nombres' ? nombreInput : undefined} disabled={soloLectura || guardando || capturandoHuellas} required={campo === 'nombres'} autoComplete={campo === 'nombres' ? 'given-name' : campo === 'apellidos' ? 'family-name' : 'off'} placeholder={campo === 'nombres' ? 'Nombres del colaborador' : campo === 'apellidos' ? 'Apellidos del colaborador' : 'Número de documento'} maxLength={campo === 'ci' ? 25 : 100} value={formulario[campo]} onChange={event => actualizar(campo, event.target.value)} /></label>)}</div>
+        </section>
+        <section className="usuario-registro-seccion"><div className="usuario-seccion-titulo"><span className="usuario-seccion-icono"><Icon name="building" size={20} /></span><div><h4>Asignaciones de trabajo</h4><p>Selecciona las sucursales y sus almacenes y cajas.</p></div><small>02</small></div><div className="usuarios-modal-grid">{selectorSucursales}{selectorAlmacenes}{selectorCajas}</div>
+          {cargandoUbicaciones && <p role="status">Cargando sucursales y almacenes…</p>}{errorUbicaciones && <p role="alert">{errorUbicaciones}</p>}
+        </section>
+        <section className="usuario-registro-seccion"><div className="usuario-seccion-titulo"><span className="usuario-seccion-icono"><Icon name="userCheck" size={20} /></span><div><h4>Cuenta y permisos</h4><p>Define el usuario y el rol que tendrá en los sistemas.</p></div><small>03</small></div><div className="usuarios-modal-grid">
+          <label>Usuario<span className="usuario-requerido">*</span><input autoComplete="off" placeholder="Ej. ana.perez" disabled={soloLectura || guardando || capturandoHuellas || modal === 'editar'} required maxLength={60} value={formulario.usuario} onChange={event => actualizar('usuario', event.target.value)} /></label>
+          <label>Rol<span className="usuario-requerido">*</span><select required disabled={soloLectura || guardando || capturandoHuellas} value={formulario.rol_id} onChange={event => actualizar('rol_id', event.target.value)}><option value="">Selecciona un rol</option>{roles.filter(rol => rol.activo || rol.id === formulario.rol_id).map(rol => <option key={rol.id} value={rol.id}>{rol.nombre}{!rol.activo ? ' (Inactivo)' : ''}</option>)}</select></label>
+          {!soloLectura && <><label>{modal === 'editar' ? 'Nueva contraseña (opcional)' : 'Contraseña'}<input type="password" autoComplete="new-password" placeholder="Mínimo 8 caracteres" required={modal === 'crear'} minLength={8} maxLength={255} disabled={guardando || capturandoHuellas} value={formulario.password} onChange={event => actualizar('password', event.target.value)} /></label><label>Confirmar contraseña<input type="password" autoComplete="new-password" placeholder="Repite la contraseña" required={modal === 'crear' || !!formulario.password} minLength={8} maxLength={255} disabled={guardando || capturandoHuellas} value={formulario.password_confirmation} onChange={event => actualizar('password_confirmation', event.target.value)} /></label></>}
+        </div></section>
+        <HuellasUsuario usuarioId={seleccionado?.id} registradas={seleccionado?.huellas} disabled={guardando} soloLectura={soloLectura} onChange={(capturas, ocupado, incompleto) => { setHuellas(capturas); setCapturandoHuellas(ocupado); setHuellasIncompletas(!!incompleto); }} />
       </div>
       {rolSeleccionado && <p className="usuarios-rol-resumen">Rol: {rolSeleccionado.nombre} · {rolSeleccionado.permisos.length} permisos</p>}
       {modal !== 'crear' && <label className="usuarios-estado-switch"><input type="checkbox" disabled={soloLectura || guardando} checked={formulario.estado === 'ACTIVO'} onChange={event => actualizar('estado', event.target.checked ? 'ACTIVO' : 'INACTIVO')} /> Usuario activo</label>}
       {errorFormulario && <p className="usuarios-modal-error" role="alert">{errorFormulario}</p>}
-      <footer><button type="button" disabled={guardando} onClick={cerrar}>{soloLectura ? 'Cerrar' : 'Cancelar'}</button>{!soloLectura && <button type="submit" disabled={guardando || cargandoUbicaciones || !!errorUbicaciones}><Icon name="check" size={16} />{guardando ? 'Guardando…' : modal === 'crear' ? 'Registrar usuario' : 'Guardar cambios'}</button>}</footer>
+      <footer><button type="button" disabled={guardando || capturandoHuellas} onClick={cerrar}>{soloLectura ? 'Cerrar' : 'Cancelar'}</button>{!soloLectura && <button type="submit" disabled={guardando || capturandoHuellas || huellasIncompletas || cargandoUbicaciones || !!errorUbicaciones}><Icon name="check" size={16} />{guardando ? 'Guardando…' : modal === 'crear' ? 'Registrar usuario' : 'Guardar cambios'}</button>}</footer>
     </form></div>}
   </div>;
 }

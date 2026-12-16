@@ -16,6 +16,10 @@ services:
         condition: service_healthy
 
   api-clinica:
+    env_file:
+      - path: ./.docker-local/biometria/servicio.env
+        required: false
+        format: raw
     command: ["sh", "-c", "php artisan migrate --force --no-interaction && php artisan config:cache && php artisan route:cache && apache2-foreground"]
     environment:
       PERFIL_SIGNOS_TOKEN: ${HME_PERFIL_SIGNOS_TOKEN:?Ejecuta iniciar-docker-bd.ps1}
@@ -23,6 +27,10 @@ services:
       - ./deploy/php-performance.ini:/usr/local/etc/php/conf.d/zz-performance.ini:ro
 
   api-contable:
+    env_file:
+      - path: ./.docker-local/biometria/servicio.env
+        required: false
+        format: raw
     command: ["sh", "-c", "php artisan migrate --force --no-interaction && php artisan config:cache && php artisan route:cache && apache2-foreground"]
     volumes:
       - ./deploy/php-performance.ini:/usr/local/etc/php/conf.d/zz-performance.ini:ro

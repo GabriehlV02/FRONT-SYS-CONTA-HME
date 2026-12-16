@@ -1,0 +1,107 @@
+.usuarios-modal.usuario-registro-modal { width: min(1040px, 100%); max-height: calc(100dvh - 48px); border: 1px solid #d5e4ee; border-radius: 22px; background: #f4f8fc; box-shadow: 0 28px 90px #12354c40; color: #24465e; }
+.usuario-registro-modal > .usuario-registro-cabecera { position: sticky; top: 0; z-index: 5; justify-content: flex-start; padding: 24px 30px; gap: 16px; background: linear-gradient(115deg, #164f72, #107fa2); color: #fff; border: 0; }
+.usuario-registro-cabecera .usuario-registro-emblema { display: grid; place-items: center; width: 54px; height: 54px; flex-shrink: 0; border: 1px solid #ffffff45; border-radius: 16px; background: #ffffff18; }
+.usuario-registro-modal .usuario-registro-cabecera p { color: #bceaff; font-size: 10px; letter-spacing: .14em; }
+.usuario-registro-modal .usuario-registro-cabecera h3 { margin: 5px 0; color: #fff; font-size: 24px; letter-spacing: -.025em; }
+.usuario-registro-cabecera > div > span { font-size: 12px; color: #d6eef8; }
+.usuario-registro-modal .usuario-registro-cabecera > button { margin-left: auto; width: 38px; height: 38px; color: #fff; background: #ffffff12; border-color: #ffffff35; border-radius: 11px; }
+.usuario-registro-cuerpo { display: grid; gap: 18px; padding: 24px 28px; }
+.usuario-registro-seccion, .usuario-huellas { min-width: 0; padding: 22px; border: 1px solid #dbe6ef; border-radius: 15px; background: #fff; box-shadow: 0 3px 12px #254b6b04; }
+.usuario-seccion-titulo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.usuario-seccion-icono { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border: 1px solid #d0e7f3; border-radius: 11px; background: #eff8fd; color: #087aa9; }
+.usuario-registro-modal .usuario-seccion-titulo h4 { margin: 0 0 4px; color: #204b69; font-size: 15px; }
+.usuario-registro-modal .usuario-seccion-titulo p { margin: 0; color: #74899b; font-size: 12px; line-height: 1.5; }
+.usuario-seccion-titulo > small { margin-left: auto; font-size: 22px; font-weight: 750; color: #dce9f2; }
+.usuario-registro-modal .usuarios-modal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; gap: 18px 22px; }
+.usuario-registro-modal .usuarios-modal-grid > label { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; color: #3d5d74; font-size: 12px; font-weight: 650; }
+.usuario-requerido { position: absolute; top: 0; right: 0; color: #0c87ac; }
+.usuario-registro-modal .usuarios-modal-grid :is(input, select) { min-height: 45px; height: 45px; border-color: #c8dce9; border-radius: 9px; background: #fcfdff; color: #234760; font: 400 14px 'Segoe UI', Arial, sans-serif; }
+.usuario-registro-modal .usuarios-modal-grid input::placeholder { color: #9aabba; font-size: 13px; }
+.usuario-registro-modal :is(input, select, button):focus-visible { outline: 2px solid #168ab5; outline-offset: 3px; }
+.usuario-registro-modal .selector-multiple input { background: transparent; }
+.usuario-registro-modal .selector-multiple .selector-multiple-control { min-height: 45px; border-radius: 9px; border-color: #c8dce9; background: #fcfdff; }
+.usuario-registro-modal .selector-multiple .selector-multiple-control input { min-width: 0; min-height: 40px; height: 40px; padding: 0; border: 0; background: transparent; box-shadow: none; outline-offset: -2px; }
+.usuario-registro-modal > footer { position: sticky; bottom: 0; z-index: 5; padding: 18px 28px; border-top: 1px solid #dbe6ef; background: #ffffffef; backdrop-filter: blur(10px); gap: 12px; }
+.usuario-registro-modal > footer button { min-height: 45px; border-radius: 10px; font-size: 13px; }
+.usuario-registro-modal > footer button[type=submit] { padding-inline: 24px; background: linear-gradient(110deg, #086ea2, #119bb5); border-color: #0786ac; box-shadow: 0 5px 14px #0786ac25; }
+.usuario-huellas { background: linear-gradient(145deg, #fff, #f6fbfe); }
+.usuario-huellas-contador { margin-left: auto; padding: 6px 12px; border: 1px solid #c7e3ef; border-radius: 20px; color: #117ca0; background: #eaf7fc; font-size: 12px; font-weight: 750; white-space: nowrap; }
+.usuario-lector-estado { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; padding: 10px 12px; border: 1px solid #e5eaf0; border-radius: 9px; background: #f7f9fc; color: #6c7e8c; font-size: 12px; line-height: 1.5; }
+.usuario-lector-punto { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: #a0acb6; }
+.usuario-lector-estado.conectado { color: #19715a; border-color: #c9e7da; background: #f0faf5; }
+.usuario-lector-estado.conectado .usuario-lector-punto { background: #21a77a; box-shadow: 0 0 0 3px #21a77a15; }
+.usuario-lector-estado > button { margin-left: auto; padding: 3px 0; border: 0; background: transparent; color: #117ca0; font: inherit; font-weight: 650; cursor: pointer; white-space: nowrap; }
+.usuario-huellas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.usuario-huella-tarjeta { min-width: 0; padding: 18px; border: 1px solid #d6e5ef; border-radius: 12px; background: #fff; }
+.usuario-huella-superior { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 10px; }
+.usuario-huella-superior > span { color: #879aa9; letter-spacing: .08em; font-weight: 750; }
+.usuario-huella-superior > strong { color: #8295a4; font-size: 10px; text-align: right; font-weight: 600; }
+.usuario-huella-centro { display: flex; align-items: center; gap: 14px; padding: 20px 0; }
+.usuario-huella-dibujo { display: grid; place-items: center; flex-shrink: 0; width: 68px; height: 74px; border-radius: 18px; background: #edf7fc; color: #2394b6; }
+.usuario-huella-centro h5 { margin: 0 0 6px; font-size: 14px; color: #2b536e; }
+.usuario-huella-centro p { margin: 0; font-size: 11px; line-height: 1.6; color: #8496a5; }
+.usuario-registro-modal .usuario-huella-tarjeta label { color: #667e91; font-size: 11px; font-weight: 500; }
+.usuario-registro-modal .usuario-huella-tarjeta select { height: 40px; min-height: 40px; margin-top: 2px; font-size: 12px; border-color: #d3e2ec; }
+.usuario-huella-capturar { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 40px; margin-top: 12px; border: 1px solid #b2d8e8; border-radius: 8px; color: #0b7d9f; background: #f0f9fd; font: 650 12px 'Segoe UI', Arial, sans-serif; cursor: pointer; }
+.usuario-huella-capturar:hover:not(:disabled) { background: #def3fb; border-color: #72bbd5; }
+.usuario-registro-modal button:disabled { opacity: .55; cursor: not-allowed; }
+.usuario-huella-tarjeta.lista { border-color: #a6d6c5; background: #fcfffd; }
+.usuario-huella-tarjeta.lista .usuario-huella-superior strong { color: #208463; }
+.usuario-huella-tarjeta.lista .usuario-huella-dibujo { color: #259676; background: #eaf8f1; }
+.usuario-huella-tarjeta.leyendo { border-color: #158db5; box-shadow: 0 0 0 3px #158db514; }
+.usuario-huellas-pie { margin: 14px 0 0; color: #8a9ba8; font-size: 11px; line-height: 1.6; }
+.usuario-huellas-aviso, .usuario-huellas-error { padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.5; }
+.usuario-huellas-aviso { color: #89692a; background: #fff8e8; }
+.usuario-huellas-error { color: #a3433c; background: #fff0ed; }
+.usuario-huellas-descartar { margin-top: 12px; padding: 0; border: 0; color: #678195; background: transparent; text-decoration: underline; cursor: pointer; font-size: 12px; }
+@media (max-width: 650px) { .usuarios-modal.usuario-registro-modal { max-height: calc(100dvh - 20px); border-radius: 15px; } .usuario-registro-modal > .usuario-registro-cabecera { padding: 18px; gap: 12px; } .usuario-registro-modal .usuario-registro-cabecera h3 { font-size: 20px; } .usuario-registro-emblema { display: none !important; } .usuario-registro-cuerpo { padding: 14px; gap: 14px; } .usuario-registro-seccion, .usuario-huellas { padding: 16px; } .usuario-registro-modal .usuarios-modal-grid, .usuario-huellas-grid { grid-template-columns: minmax(0, 1fr); } .usuario-lector-estado { flex-wrap: wrap; } .usuario-lector-estado > button { margin-left: 16px; } .usuario-registro-modal > footer { padding: 14px 18px; } }
+
+/* El formulario tiene su propia composición frente a las reglas globales de diálogos. */
+@layer contable-diseno-clinico {
+  #usuario-registro-form .selector-multiple-control { gap: 8px; padding: 0 10px; }
+  #usuario-registro-form .selector-multiple .selector-multiple-control input { border-radius: 0 !important; outline: none !important; }
+  #usuario-registro-form .selector-multiple-control > button { display: grid; place-items: center; min-width: 24px !important; width: 24px !important; min-height: 28px !important; height: 28px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+  #usuario-registro-form .selector-multiple-opciones { top: 100%; margin-top: 4px; padding: 4px; border-radius: 9px; box-shadow: 0 6px 18px #24476018; }
+  #usuario-registro-form .selector-multiple-opciones > label { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; min-height: 36px !important; padding: 7px 8px !important; margin: 0 !important; cursor: pointer; border-radius: 5px; }
+  #usuario-registro-form .selector-multiple-opciones input[type=checkbox] { flex: 0 0 15px !important; width: 15px !important; height: 15px !important; min-width: 15px !important; min-height: 15px !important; padding: 0 !important; margin: 0 !important; }
+  #usuario-registro-form .selector-multiple-opciones label > span { display: flex !important; align-items: baseline; justify-content: space-between; flex: 1; min-width: 0; gap: 8px; font-size: 12px; line-height: 1.4; }
+  #usuario-registro-form .selector-multiple-opciones label > span > small { color: #8193a1; font-size: 10px; font-weight: 400; text-align: right; overflow-wrap: anywhere; }
+  #usuario-registro-form { background: #f4f8fc !important; border-radius: 20px !important; }
+  #usuario-registro-form > .usuario-registro-cabecera { padding: 22px 26px !important; background: linear-gradient(115deg, #164f72, #107fa2) !important; border: 0 !important; }
+  #usuario-registro-form .usuario-registro-cabecera h3 { margin: 4px 0 !important; color: #fff !important; font-size: 23px !important; font-weight: 700 !important; }
+  #usuario-registro-form .usuario-registro-cabecera p { color: #bceaff !important; font-size: 10px !important; letter-spacing: .12em !important; }
+  #usuario-registro-form .usuario-registro-cabecera > div > span { color: #d6eef8 !important; }
+  #usuario-registro-form .usuario-registro-cabecera > button { color: #fff !important; background: #ffffff12 !important; border-color: #ffffff35 !important; }
+  #usuario-registro-form .usuario-registro-emblema { color: #fff; }
+  #usuario-registro-form .usuarios-modal-grid { padding: 0 !important; gap: 14px 16px !important; }
+  #usuario-registro-form .selector-multiple .selector-multiple-control input { min-height: 40px !important; height: 40px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+  #usuario-registro-form .usuario-huella-capturar { background: #eff9fd !important; color: #117da2 !important; border-color: #b2d8e8 !important; }
+  #usuario-registro-form .usuario-huella-tarjeta select { min-height: 40px !important; height: 40px !important; font-size: 12px !important; }
+  #usuario-registro-form > footer { background: #ffffffef !important; padding: 16px 24px !important; }
+  @media (max-width: 650px) { #usuario-registro-form > .usuario-registro-cabecera { padding: 18px !important; } }
+}
+#usuario-registro-form { width: min(1100px, 100%); background: #f4f8fc !important; border-radius: 20px !important; }
+#usuario-registro-form > .usuario-registro-cabecera { justify-content: flex-start; padding: 22px 26px !important; background: linear-gradient(115deg, #164f72, #107fa2) !important; border: 0 !important; }
+#usuario-registro-form .usuario-registro-cabecera h3 { margin: 4px 0 !important; color: #fff !important; font-size: 23px !important; font-weight: 700 !important; }
+#usuario-registro-form .usuario-registro-cabecera p { color: #bceaff !important; font-size: 10px !important; letter-spacing: .12em !important; }
+#usuario-registro-form .usuario-registro-cabecera > div > span { color: #d6eef8 !important; }
+#usuario-registro-form .usuario-registro-cabecera > button { color: #fff !important; background: #ffffff12 !important; border-color: #ffffff35 !important; }
+#usuario-registro-form .usuario-registro-cuerpo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .9fr); align-items: start; gap: 14px; padding: 20px; }
+#usuario-registro-form .usuario-registro-seccion { grid-column: 1; padding: 18px; }
+#usuario-registro-form .usuario-huellas { grid-column: 2; grid-row: 1 / span 3; padding: 18px; }
+#usuario-registro-form .usuario-huellas-grid { grid-template-columns: minmax(0, 1fr); }
+#usuario-registro-form .usuario-seccion-titulo { margin-bottom: 16px; }
+#usuario-registro-form .usuarios-modal-grid { padding: 0 !important; gap: 14px 16px !important; }
+#usuario-registro-form .selector-multiple .selector-multiple-control input { min-height: 40px !important; height: 40px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+#usuario-registro-form .usuario-huella-tarjeta select { min-height: 40px !important; height: 40px !important; font-size: 12px !important; }
+#usuario-registro-form > footer { background: #ffffffef !important; padding: 16px 24px !important; }
+@media (max-width: 850px) {
+  #usuario-registro-form .usuario-registro-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  #usuario-registro-form .usuario-huellas { grid-column: 1; grid-row: auto; }
+  #usuario-registro-form .usuario-huellas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  #usuario-registro-form .usuario-registro-cuerpo { padding: 12px; }
+  #usuario-registro-form .usuario-huellas-grid { grid-template-columns: minmax(0, 1fr); }
+  #usuario-registro-form > .usuario-registro-cabecera { padding: 18px !important; }
+}
