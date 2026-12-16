@@ -140,3 +140,10 @@
     #root .sistema-contable.sistema-app *,#root .sistema-contable.sistema-app *::before,#root .sistema-contable.sistema-app *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
   }
 }
+#root .sistema-contable.sistema-app #contenido-principal .usuarios-listado,
+#root .sistema-contable.sistema-app #contenido-principal .usuarios-listado > .usuarios-filtros {
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}

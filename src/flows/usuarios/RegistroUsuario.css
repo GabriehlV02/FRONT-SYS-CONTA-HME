@@ -83,7 +83,7 @@
   #usuario-registro-form > footer { background: #ffffffef !important; padding: 16px 24px !important; }
   @media (max-width: 650px) { #usuario-registro-form > .usuario-registro-cabecera { padding: 18px !important; } }
 }
-#usuario-registro-form { width: min(1100px, 100%); background: #f4f8fc !important; border-radius: 20px !important; }
+#usuario-registro-form { width: min(1200px, 100%); background: #f4f8fc !important; border-radius: 20px !important; }
 #usuario-registro-form > .usuario-registro-cabecera { justify-content: flex-start; padding: 22px 26px !important; background: var(--hme-blue, #294b88) !important; border: 0 !important; }
 #usuario-registro-form .usuario-registro-cabecera h3 { margin: 4px 0 !important; color: #fff !important; font-size: 23px !important; font-weight: 700 !important; }
 #usuario-registro-form .usuario-registro-cabecera p { color: #fff !important; font-size: 10px !important; letter-spacing: .12em !important; }

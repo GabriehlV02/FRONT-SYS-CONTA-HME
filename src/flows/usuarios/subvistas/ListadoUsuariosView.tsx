@@ -125,7 +125,7 @@ export function ListadoUsuariosView({ puedeCrear = true }: { puedeCrear?: boolea
   for (const a of seleccionado?.almacenes_asignados || []) if (!opcionesAlmacenes.some(o => o.id === a.id)) opcionesAlmacenes.push({ ...a, inactiva: true });
   const selectorSucursales = <SelectorMultiple etiqueta="Sucursales" opciones={opcionesSucursales} seleccionados={formulario.sucursal_ids} disabled={soloLectura || guardando || cargandoUbicaciones || !!errorUbicaciones} onChange={ids => cambiarUbicaciones(ids, formulario.almacen_ids.filter(id => ubicaciones.almacenes.some(a => a.id === id && ids.includes(a.sucursal_id))))} />;
   const selectorAlmacenes = <SelectorMultiple etiqueta="Almacenes" placeholder={formulario.sucursal_ids.length ? 'Buscar por nombre o código…' : 'Selecciona primero una sucursal'} opciones={opcionesAlmacenes} seleccionados={formulario.almacen_ids} disabled={soloLectura || guardando || cargandoUbicaciones || !!errorUbicaciones || !formulario.sucursal_ids.length} vacio="No hay almacenes activos en las sucursales seleccionadas." onChange={ids => cambiarUbicaciones(formulario.sucursal_ids, ids)} />;
-  return <div className="usuarios-contenido">
+  return <div className="usuarios-contenido usuarios-listado">
     <div className="usuarios-filtros">
       <label className="usuarios-buscador-ventas"><Icon name="search" size={17} /><input type="search" placeholder="Buscar por nombre, usuario o rol" aria-label="Buscar en usuarios" value={query} onChange={event => { setQuery(event.target.value); setPagina(1); }} /></label>
       <select aria-label="Filtrar por estado" value={estado} onChange={event => { setEstado(event.target.value); setPagina(1); }}><option value="">Todos</option><option value="ACTIVO">Activos</option><option value="INACTIVO">Inactivos</option></select>
@@ -152,7 +152,11 @@ export function ListadoUsuariosView({ puedeCrear = true }: { puedeCrear?: boolea
         else if (!event.shiftKey && document.activeElement === ultimo) { event.preventDefault(); primero?.focus(); }
       }
     }}>
-      <header className="usuario-registro-cabecera"><span className="usuario-registro-emblema"><Icon name="userCheck" size={26} style={{ color: "#fff" }} /></span><div><p>PERSONAL Y ACCESOS</p><h3 id="usuario-modal-titulo"><span style={{ color: "#fff" }}>{modal === 'crear' ? 'Registrar nuevo usuario' : soloLectura ? 'Detalle del usuario' : 'Editar usuario'}</span></h3><span>Datos del personal, permisos y acceso biométrico.</span></div><button type="button" disabled={guardando || capturandoHuellas} aria-label="Cerrar usuario" autoFocus={soloLectura} onClick={cerrar}><Icon name="close" size={18} /></button></header>
+      <header className="usuario-registro-cabecera">
+        <span className="usuario-registro-emblema"><Icon name="userCheck" size={26} style={{ color: "#fff" }} /></span>
+        <h3 id="usuario-modal-titulo"><span style={{ color: "#fff" }}>{modal === 'crear' ? 'Registrar nuevo usuario' : soloLectura ? 'Detalle del usuario' : 'Editar usuario'}</span></h3>
+        <button type="button" disabled={guardando || capturandoHuellas} aria-label="Cerrar usuario" autoFocus={soloLectura} onClick={cerrar}><Icon name="close" size={18} /></button>
+      </header>
       <div className="usuario-registro-cuerpo">
         <section className="usuario-registro-seccion"><div className="usuario-seccion-titulo"><span className="usuario-seccion-icono"><Icon name="user" size={20} /></span><div><h4>Datos personales</h4><p>Identifica al colaborador que utilizará el sistema.</p></div><small>01</small></div>
           <div className="usuarios-modal-grid">{campos.filter(([campo]) => campo !== 'usuario').map(([campo, etiqueta]) => <label key={campo}>{etiqueta}{campo === 'nombres' && <span className="usuario-requerido">*</span>}<input ref={campo === 'nombres' ? nombreInput : undefined} disabled={soloLectura || guardando || capturandoHuellas} required={campo === 'nombres'} autoComplete={campo === 'nombres' ? 'given-name' : campo === 'apellidos' ? 'family-name' : 'off'} placeholder={campo === 'nombres' ? 'Nombres del colaborador' : campo === 'apellidos' ? 'Apellidos del colaborador' : 'Número de documento'} maxLength={campo === 'ci' ? 25 : 100} value={formulario[campo]} onChange={event => actualizar(campo, event.target.value)} /></label>)}</div>
