@@ -4,23 +4,68 @@
   #root .sistema-contable.sistema-app #contenido-principal .stock-lotes-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   #root .sistema-contable.sistema-app #contenido-principal .stock-reporte-items { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px !important; padding: 10px 14px !important; border: 1px solid #294b88 !important; border-radius: 7px !important; color: #fff !important; background: #294b88 !important; font-size: 12px !important; font-weight: 650; white-space: nowrap; cursor: pointer; }
   #root .sistema-contable.sistema-app #contenido-principal .stock-reporte-items:hover { background: #1d396e !important; border-color: #1d396e !important; }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-general-real .stock-lotes-filtros {
+    background:linear-gradient(105deg,#e7effb,#f1f5fc) !important;
+    border:0 !important;
+    border-radius:14px !important;
+    box-shadow:none !important;
+    padding:14px 16px !important;
+  }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-general-real .stock-lotes-filtros > label {
+    display:grid !important;
+    gap:6px !important;
+    color:var(--hme-navy) !important;
+    font-size:12px !important;
+    font-weight:700 !important;
+  }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-general-real .stock-campo-busqueda {
+    position:relative;
+    display:block;
+    min-width:0;
+  }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-general-real .stock-campo-busqueda svg {
+    position:absolute;
+    top:50%;
+    left:13px;
+    transform:translateY(-50%);
+    color:var(--hme-blue);
+    pointer-events:none;
+  }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-general-real .stock-lotes-filtros :is(input,select) {
+    width:100% !important;
+    border:0 !important;
+    border-radius:9px !important;
+    background:#fff !important;
+    color:var(--hme-ink) !important;
+    font-weight:500;
+  }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-general-real .stock-campo-busqueda input { padding-inline:40px 12px !important; }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-general-real .stock-actualizar {
+    min-height:44px !important;
+    border:0 !important;
+    border-radius:9px !important;
+    background:#dce8fa !important;
+    color:var(--hme-navy) !important;
+    font-weight:650;
+  }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-general-real .stock-actualizar:hover:not(:disabled) { background:#cfdef5 !important; }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-general-real .stock-reporte-items { min-height:44px !important; border-radius:9px !important; }
   #root .sistema-contable.sistema-app #contenido-principal .stock-lotes-tabla table thead th {
-    background: #294b88 !important;
-    color: #fff !important;
-    border-right: 1px solid #ffffff26 !important;
-    border-bottom: 2px solid #91a9cd !important;
-    font-size: 12px !important;
+    background: var(--hme-soft) !important;
+    color: var(--hme-navy) !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--hme-line) !important;
+    font-size: 13px !important;
     font-weight: 700 !important;
   }
   #root .sistema-contable.sistema-app #contenido-principal .stock-lotes-tabla table thead th :is(button,span,svg) {
-    color: #fff !important;
+    color: inherit !important;
     background: transparent !important;
     font: inherit !important;
   }
-  #root .sistema-contable.sistema-app #contenido-principal .stock-lotes-tabla table thead th button:focus-visible { outline: 2px solid #fff !important; outline-offset: 4px; }
-  #root .sistema-contable.sistema-app .area-trabajo .adquisiciones-tabla .movimientos-tabla-head { background: #205b92 !important; color: #fff !important; border-color: #205b92 !important; }
-  #root .sistema-contable.sistema-app .area-trabajo .adquisiciones-tabla .movimientos-tabla-head :is(span,button,svg) { color: #fff !important; background: transparent !important; font-size: 14px !important; font-weight: 600 !important; }
-  #root .sistema-contable.sistema-app .area-trabajo .adquisiciones-tabla .movimientos-tabla-head button:focus-visible { outline: 2px solid #fff !important; outline-offset: -3px; }
+  #root .sistema-contable.sistema-app #contenido-principal .stock-lotes-tabla table thead th button:focus-visible { outline: 2px solid var(--hme-blue) !important; outline-offset: 2px; }
+  #root .sistema-contable.sistema-app .area-trabajo .adquisiciones-tabla .movimientos-tabla-head :is(span,button,svg) { color: inherit !important; background: transparent !important; font: inherit !important; }
+  #root .sistema-contable.sistema-app .area-trabajo .adquisiciones-tabla .movimientos-tabla-head button:focus-visible { outline: 2px solid var(--hme-blue) !important; outline-offset: -3px; }
   #root .sistema-contable.sistema-app .area-trabajo .stock-bajo-tabla table thead th,
   #root .sistema-contable.sistema-app .area-trabajo .stock-bajo-tabla table thead th :is(button,span,svg) { color: #fff !important; background: #205b92 !important; border-color: #ffffff26 !important; font-size: 15px !important; }
   #root .sistema-contable.sistema-app {
@@ -55,7 +100,12 @@
     -webkit-font-smoothing: antialiased;
   }
   #root .sistema-contable.sistema-app :is(.sistema-cuerpo,.area-trabajo) { background:var(--hme-canvas) !important; background-image:none !important; }
-  #root .sistema-contable.sistema-app .area-trabajo { padding:clamp(18px,2.2vw,34px) !important; padding-top:10px !important; }
+  #root .sistema-contable.sistema-app .area-trabajo { min-height:100dvh !important; padding:clamp(18px,2.2vw,34px) !important; padding-top:10px !important; }
+  @media (max-width: 900px) {
+    #root .sistema-contable.sistema-app .sistema-cuerpo { margin-left:0 !important; }
+    #root .sistema-contable.sistema-app #system-sidebar { padding-top:38px !important; }
+    #root .sistema-contable.sistema-app .area-trabajo { min-height:calc(100dvh - 48px) !important; }
+  }
   #root .sistema-contable.sistema-app .content-limit { width:100%; min-width:0; }
   #root .sistema-contable.sistema-app #contenido-principal:focus { outline: none !important; }
   #root .sistema-contable.sistema-app .sistema-cuerpo > .sistema-topbar { background:var(--hme-navy) !important; border-bottom:1px solid #294b88 !important; box-shadow:0 3px 14px #1d396e12 !important; }
@@ -86,28 +136,50 @@
     #root .sistema-contable.sistema-app .sistema-topbar .perfil strong { font-size: 11px !important; line-height: 1.2 !important; }
     #root .sistema-contable.sistema-app .sistema-topbar .perfil small { font-size: 9px !important; line-height: 1.2 !important; }
     #root .sistema-contable.sistema-app .sistema-topbar .notificaciones-boton > span { min-width: 14px !important; height: 14px !important; font-size: 9px !important; top: -4px; right: -4px; }
-    #root .sistema-contable.sistema-app #system-sidebar { padding-top: 48px !important; }
-    #root .sistema-contable.sistema-app .area-trabajo { min-height: calc(100dvh - 48px) !important; }
   }
   #root .sistema-contable.sistema-app .sistema-topbar :is(.topbar-titulo h1,.perfil strong) { color:#fff !important; }
   #root .sistema-contable.sistema-app .sistema-topbar :is(.topbar-titulo small,.perfil small) { color:#d0dced !important; }
   #root .sistema-contable.sistema-app .sistema-topbar .busqueda-global { background:#f7f9fd !important; border-color:#b8c9e1 !important; border-radius:9px !important; box-shadow:none !important; }
   #root .sistema-contable.sistema-app .sistema-topbar .busqueda-global input { color:#202f49 !important; }
-  #root .sistema-contable.sistema-app #system-sidebar { background:#fff !important; border-right:1px solid var(--hme-line) !important; }
-  #root .sistema-contable.sistema-app #system-sidebar .sistema-nav section > p { color:#7183a0 !important; font-size:10px !important; letter-spacing:.1em !important; margin-top:16px !important; }
-  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo { border:1px solid transparent !important; border-radius:9px !important; color:#4a6080 !important; min-height:43px !important; font-weight:500 !important; }
-  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo svg { color:#6c87ac !important; }
-  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo:hover { color:var(--hme-navy) !important; background:#f5f7fc !important; }
-  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo.activo { color:var(--hme-navy) !important; background:var(--hme-soft) !important; border-color:#ccd9ed !important; font-weight:700 !important; }
-  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo.activo svg { color:var(--hme-blue) !important; }
+  #root .sistema-contable.sistema-app #system-sidebar {
+    color:#fff !important;
+    background:linear-gradient(180deg, #152c56, var(--hme-navy)) !important;
+    border-right:1px solid #152c56 !important;
+  }
+  #root .sistema-contable.sistema-app #system-sidebar .marca-container { background:transparent !important; border-bottom-color:#ffffff38 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar :is(.marca-logo-completo,.marca-logo-compacto) { background:transparent !important; }
+  #root .sistema-contable.sistema-app #system-sidebar :is(.marca-logo-completo,.marca-logo-compacto) img { filter:brightness(0) invert(1) !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .sistema-nav { scrollbar-color:#a4bce0 transparent; }
+  #root .sistema-contable.sistema-app #system-sidebar .sistema-nav section > p { color:#c4d6f2 !important; font-size:10px !important; letter-spacing:.1em !important; margin-top:16px !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .sistema-nav .nav-modulo { border:1px solid transparent !important; border-radius:9px !important; color:#f5f8ff !important; background:transparent !important; min-height:43px !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo :is(.nav-texto,.nav-icono,svg) { color:inherit !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .sistema-nav .nav-modulo:hover:not(.activo) { color:#fff !important; background:#385486 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .sistema-nav .nav-modulo.activo { color:var(--hme-navy) !important; background:#edf3ff !important; border-color:#c8daf4 !important; box-shadow:none !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .nav-modulo.activo .nav-texto { font-weight:750 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar :is(.boton-salir,.contable-menu-plegar,.cerrar-menu) { color:#fff !important; border-color:#a4bce0 !important; background:#294b88 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar :is(.boton-salir,.contable-menu-plegar,.cerrar-menu):hover { color:#fff !important; background:#385486 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar :is(.boton-salir,.contable-menu-plegar,.cerrar-menu) svg { color:inherit !important; }
+  #root .sistema-contable.sistema-app #system-sidebar button:focus-visible { outline:3px solid #b6d5ff !important; outline-offset:-3px !important; }
   #root .sistema-contable.sistema-app #system-sidebar .nav-modulo.activo::before { background:var(--hme-steel) !important; width:3px !important; }
   #root .sistema-contable.sistema-app :is(.panel,.ventas-panel,.inventario-contenido,.movimientos-contenido,.usuarios-contenido,.dashboard-panel,.dashboard-metricas article,.ventas-contexto,.caja-col,.configuracion-panel) { border:1px solid var(--hme-line) !important; background:#fff !important; border-radius:14px !important; box-shadow:var(--contable-sombra-panel) !important; }
   #root .sistema-contable.sistema-app :is(h2,h3,h4) { color:var(--hme-navy) !important; letter-spacing:-.025em !important; }
   #root .sistema-contable.sistema-app .pagina-cabecera h2 { font-size:clamp(23px,2.1vw,30px) !important; line-height:1.25 !important; }
   #root .sistema-contable.sistema-app .pagina-cabecera > div > p { color:var(--hme-steel) !important; background:var(--hme-soft) !important; border-color:var(--hme-line) !important; }
-  #root .sistema-contable.sistema-app :is(.ventas-tabs,.inventario-subvistas,.movimientos-subvistas,.usuarios-subvistas,.configuracion-subvistas,.traspasos-subvistas,.horizontal-subvista-nav) { background:#eaf0f8 !important; border:1px solid var(--hme-line) !important; border-radius:11px !important; gap:5px !important; padding:5px !important; margin-bottom:20px !important; }
-  #root .sistema-contable.sistema-app :is(.ventas-tabs,.inventario-subvistas,.movimientos-subvistas,.usuarios-subvistas,.configuracion-subvistas,.traspasos-subvistas,.horizontal-subvista-nav) button { color:#586b86 !important; border-radius:7px !important; font-size:12px !important; font-weight:600 !important; }
-  #root .sistema-contable.sistema-app :is(.ventas-tabs,.inventario-subvistas,.movimientos-subvistas,.usuarios-subvistas,.configuracion-subvistas,.traspasos-subvistas,.horizontal-subvista-nav) button:is(.activo,[aria-current="page"]) { color:var(--hme-navy) !important; background:white !important; border-color:#d4deee !important; box-shadow:0 2px 6px #1d396e0a !important; }
+  #root .sistema-contable.sistema-app :is(.subvistas-carrusel > nav,.ventas-tabs,.inventario-subvistas,.movimientos-subvistas,.usuarios-subvistas,.configuracion-subvistas,.traspasos-subvistas,.horizontal-subvista-nav) {
+    display:flex !important; width:auto !important; min-width:0 !important; box-sizing:border-box !important; flex-wrap:nowrap !important; overflow-x:auto !important;
+    background:transparent !important; border:0 !important; border-bottom:1px solid var(--hme-line) !important;
+    border-radius:0 !important; box-shadow:none !important; gap:12px !important; padding:3px 4px 0 !important; margin-bottom:16px !important;
+  }
+  #root .sistema-contable.sistema-app :is(.subvistas-carrusel > nav,.ventas-tabs,.inventario-subvistas,.movimientos-subvistas,.usuarios-subvistas,.configuracion-subvistas,.traspasos-subvistas,.horizontal-subvista-nav) > button {
+    flex:0 0 auto !important; min-height:42px !important; padding:7px 10px !important; white-space:nowrap;
+    color:var(--hme-muted) !important; background:transparent !important; border:0 !important; border-bottom:3px solid transparent !important;
+    border-radius:0 !important; box-shadow:none !important; font-size:13px !important; font-weight:600 !important;
+  }
+  #root .sistema-contable.sistema-app :is(.subvistas-carrusel > nav,.ventas-tabs,.inventario-subvistas,.movimientos-subvistas,.usuarios-subvistas,.configuracion-subvistas,.traspasos-subvistas,.horizontal-subvista-nav) > button:is(.activo,.activa,[aria-current="page"],[aria-selected="true"]) {
+    color:var(--hme-navy) !important; border-bottom-color:var(--hme-blue) !important; font-weight:750 !important;
+  }
+  #root .sistema-contable.sistema-app .subvistas-carrusel > nav > button > span:has(svg) { color:inherit !important; border:0 !important; background:transparent !important; box-shadow:none !important; }
+  #root .sistema-contable.sistema-app .subvistas-carrusel > nav > button:focus-visible { outline-offset:-3px !important; }
   #root .sistema-contable.sistema-app .area-trabajo :is(.boton-principal,.primario,.ventas-primary,.inventario-nuevo,.inventario-primario,.usuarios-accion,.punto-cobrar) { color:#fff !important; background:var(--hme-blue) !important; border:1px solid var(--hme-blue) !important; border-radius:8px !important; box-shadow:0 3px 7px #1d396e12 !important; min-height:40px; font-weight:600 !important; }
   #root .sistema-contable.sistema-app .area-trabajo :is(.boton-secundario,.ventas-secondary) { color:var(--hme-blue) !important; border:1px solid var(--hme-line) !important; background:#f7f9fd !important; border-radius:8px !important; }
   #root .sistema-contable.sistema-app .area-trabajo :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),select,textarea) { color:var(--hme-ink) !important; background:#fbfcff !important; border:1px solid #cad7e9 !important; border-radius:8px !important; font-size:13px !important; box-shadow:none !important; }
@@ -116,10 +188,18 @@
   #root .sistema-contable.sistema-app :is(input[type="checkbox"],input[type="radio"]) { accent-color:var(--hme-blue); }
   #root .sistema-contable.sistema-app button:disabled { cursor:not-allowed; }
   #root .sistema-contable.sistema-app .area-trabajo table { border:1px solid var(--hme-line) !important; border-radius:10px !important; font-variant-numeric:tabular-nums; }
-  #root .sistema-contable.sistema-app .area-trabajo table thead th { color:#416080 !important; background:#eaf0f8 !important; border-bottom:1px solid #ccd9eb !important; font-size:11px !important; font-weight:700 !important; letter-spacing:.015em; padding:14px 16px !important; }
-  #root .sistema-contable.sistema-app .area-trabajo table tbody td { color:#304665 !important; border-bottom:1px solid #e7edf6 !important; padding:13px 16px !important; font-size:12px !important; line-height:1.5; }
+  #root .sistema-contable.sistema-app .area-trabajo table thead th,
+  #root .sistema-contable.sistema-app .area-trabajo :is(.movimientos-tabla-head,.recepcion-tabla-head,.configuracion-tabla-head,.inventario-tabla-head,.usuarios-tabla-head,.cuentas-listado-cabecera,.caja-dia-fila.encabezado,.facturas-encabezado,.estudio-stock-head,[role="columnheader"]) {
+    color:var(--hme-navy) !important; background:var(--hme-soft) !important; border-bottom:1px solid var(--hme-line) !important;
+    font-size:13px !important; font-weight:700 !important;
+  }
+  #root .sistema-contable.sistema-app .area-trabajo table thead th { padding:11px 14px !important; text-align:left !important; }
+  #root .sistema-contable.sistema-app .area-trabajo table tbody td { color:var(--hme-ink) !important; border-bottom:1px solid var(--hme-line) !important; border-right:0 !important; padding:10px 14px !important; font-size:13px !important; line-height:1.45; }
+  #root .sistema-contable.sistema-app .area-trabajo table tbody td small { color:var(--hme-muted) !important; }
   #root .sistema-contable.sistema-app .area-trabajo table tbody tr:nth-child(even) { background:#fafbfe !important; }
   #root .sistema-contable.sistema-app .area-trabajo table tbody tr:hover { background:#f0f5fc !important; }
+  #root .sistema-contable.sistema-app .area-trabajo :is(.paginacion-tabla,.productos-base-paginacion,.stock-bajo-paginacion) { gap:8px !important; padding:10px 0 !important; }
+  #root .sistema-contable.sistema-app .area-trabajo :is(.paginacion-tabla,.productos-base-paginacion,.stock-bajo-paginacion) button { min-height:34px !important; border:1px solid var(--hme-line) !important; border-radius:8px !important; background:white !important; color:var(--hme-navy) !important; }
   #root .sistema-contable.sistema-app .dashboard-metricas article { position:relative; padding:23px !important; overflow:hidden; border-top:3px solid #9aafcf !important; }
   #root .sistema-contable.sistema-app .dashboard-metricas article > div { color:var(--hme-muted) !important; }
   #root .sistema-contable.sistema-app .dashboard-metricas article > strong { color:var(--hme-navy) !important; font-size:clamp(25px,2.3vw,34px) !important; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }

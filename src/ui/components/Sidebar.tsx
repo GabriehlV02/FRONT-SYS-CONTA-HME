@@ -1,6 +1,6 @@
 import Icon from './Icon';
 import { Brand } from './Brand';
-import type { AuthSession, SystemConfig } from '../types';
+import type { SystemConfig } from '../types';
 type Props = {
   config: SystemConfig;
   active: string;
@@ -9,7 +9,8 @@ type Props = {
   onSelect: (id: string) => void;
   onClose: () => void;
   onLogout: () => void;
-  session: AuthSession;
+  loggingOut: boolean;
+  onToggleCollapse: () => void;
 };
 export function Sidebar({
   config,
@@ -19,7 +20,8 @@ export function Sidebar({
   onSelect,
   onClose,
   onLogout,
-  session,
+  loggingOut,
+  onToggleCollapse,
 }: Props) {
   const modules = config.modules;
   const groups = [
@@ -46,6 +48,17 @@ export function Sidebar({
           </button>
         </div>
         <div className="sidebar-scroll">
+          <button
+            className="contable-menu-plegar"
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={collapsed ? 'Desplegar menú lateral' : 'Replegar menú lateral'}
+            title={collapsed ? 'Desplegar menú lateral' : 'Replegar menú lateral'}
+            aria-expanded={!collapsed}
+            aria-controls="system-sidebar"
+          >
+            <Icon name={collapsed ? 'chevronRight' : 'chevronLeft'} size={18} />
+          </button>
           <nav className="sistema-nav" aria-label="Módulos del sistema">
             {groups.filter(group => modules.some(item => item.group === group)).map((group) => (
               <section key={group}>
@@ -78,6 +91,7 @@ export function Sidebar({
           <button
             className="boton-salir"
             onClick={onLogout}
+            disabled={loggingOut}
             aria-label="Cerrar sesión"
             title={collapsed ? 'Cerrar sesión' : undefined}
           >

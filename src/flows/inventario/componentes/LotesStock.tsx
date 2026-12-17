@@ -2,7 +2,7 @@ import { EstadoVencimiento } from "../../../ui/components/EstadoVencimiento";
 import { VencimientoMedicamento } from "../../../ui/components/VencimientoMedicamento";
 import { claseVencimiento, fechaVencimientoVisible } from "../../../ui/components/semaforoMedicamentos";
 import { apiFetch } from '@ui/auth';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '@ui/components/Icon';
 import PaginacionTabla from '@ui/components/PaginacionTabla';
@@ -18,13 +18,11 @@ type Lote = {
   ubicacion: string | null;
   precio1: string; precio2: string; precio3: string;
 };
-type Campo = 'codigo' | 'nombre' | 'tipo' | 'categoria' | 'subcategoria' | 'unidad' | 'marca' | 'lote' | 'disponible' | 'almacen' | 'vence';
+type Campo = 'nombre' | 'lote' | 'disponible' | 'almacen' | 'vence';
 const columnas: { texto: string; campo: Campo }[] = [
-  { texto: 'Código', campo: 'codigo' }, { texto: 'Nombre o identificación', campo: 'nombre' },
-  { texto: 'Tipo', campo: 'tipo' }, { texto: 'Categoría', campo: 'categoria' },
-  { texto: 'Subcategoría', campo: 'subcategoria' }, { texto: 'Unidad', campo: 'unidad' },
-  { texto: 'Marca', campo: 'marca' }, { texto: 'Lote', campo: 'lote' },
-  { texto: 'Stock', campo: 'disponible' }, { texto: 'Almacén', campo: 'almacen' }, { texto: 'Vence', campo: 'vence' },
+  { texto: 'Ítem', campo: 'nombre' }, { texto: 'Almacén / Sucursal', campo: 'almacen' },
+  { texto: 'Lote', campo: 'lote' }, { texto: 'Stock', campo: 'disponible' },
+  { texto: 'Vencimiento', campo: 'vence' },
 ];
 const clave = (id: number | null) => id === null ? 'sin-asignar' : String(id);
 const textoBusqueda = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
@@ -42,9 +40,10 @@ export function LotesStock({ puedeEditarUbicacion = false, onReportes }: { puede
   const [almacen, setAlmacen] = useState('todos');
   const [filas, setFilas] = useState(20);
   const [pagina, setPagina] = useState(1);
-  const [orden, setOrden] = useState<Campo>('codigo');
+  const [orden, setOrden] = useState<Campo>('nombre');
   const [direccion, setDireccion] = useState<'asc' | 'desc'>('asc');
   const [detalle, setDetalle] = useState<Lote | null>(null);
+  const [expandido, setExpandido] = useState<string | null>(null);
   const [almacenDetalle, setAlmacenDetalle] = useState('todos');
   const [ubicaciones, setUbicaciones] = useState<Record<string, string>>({});
   const [guardandoUbicacion, setGuardandoUbicacion] = useState(false);
@@ -114,9 +113,9 @@ export function LotesStock({ puedeEditarUbicacion = false, onReportes }: { puede
   };
 
   return <section className="stock-lotes stock-general-real">
-    <div className="stock-lotes-filtros"><label className="stock-lotes-busqueda"><div><Icon name="search" size={17}/><input type="search" aria-label="Buscar ítem, marca, lote o almacén" placeholder="Buscar ítem, genérico, marca, lote o almacén…" value={busqueda} onChange={evento => { setBusqueda(evento.target.value); setPagina(1); }} /></div></label>
-      <label><select aria-label="Filtrar por sucursal" value={sucursal} onChange={evento => { setSucursal(evento.target.value); setAlmacen('todos'); setPagina(1); }}><option value="todas">Todas las sucursales</option>{sucursales.map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}</select></label>
-      <label><select aria-label="Filtrar por almacén" value={almacen} onChange={evento => { setAlmacen(evento.target.value); setPagina(1); }}><option value="todos">Todos los almacenes</option>{almacenes.map(([id, datos]) => <option key={id} value={id}>{datos.nombre}{id !== 'sin-asignar' && sucursal === 'todas' ? ' · ' + datos.sucursal : ''}</option>)}</select></label>
+    <div className="stock-lotes-filtros"><label className="stock-lotes-busqueda"><span>Buscar ítem</span><span className="stock-campo-busqueda"><Icon name="search" size={18} aria-hidden="true" /><input type="search" aria-label="Buscar ítem, marca, lote o almacén" placeholder="Nombre, código, marca, lote o almacén…" value={busqueda} onChange={evento => { setBusqueda(evento.target.value); setPagina(1); }} /></span></label>
+      <label><span>Sucursal</span><select aria-label="Filtrar por sucursal" value={sucursal} onChange={evento => { setSucursal(evento.target.value); setAlmacen('todos'); setPagina(1); }}><option value="todas">Todas las sucursales</option>{sucursales.map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}</select></label>
+      <label><span>Almacén</span><select aria-label="Filtrar por almacén" value={almacen} onChange={evento => { setAlmacen(evento.target.value); setPagina(1); }}><option value="todos">Todos los almacenes</option>{almacenes.map(([id, datos]) => <option key={id} value={id}>{datos.nombre}{id !== 'sin-asignar' && sucursal === 'todas' ? ' · ' + datos.sucursal : ''}</option>)}</select></label>
       <div className="stock-lotes-acciones">
         <button className="stock-actualizar" type="button" disabled={cargando} onClick={() => setRecarga(valor => valor + 1)}>{cargando ? 'Actualizando…' : 'Actualizar'}</button>
         {onReportes && <button className="stock-reporte-items" type="button" onClick={onReportes}><Icon name="fileText" size={16} /> Reporte de ítems</button>}
@@ -124,13 +123,49 @@ export function LotesStock({ puedeEditarUbicacion = false, onReportes }: { puede
     </div>
     {error && <p className="stock-lotes-error" role="alert">{error} <button type="button" onClick={() => setRecarga(valor => valor + 1)}>Reintentar</button></p>}
     {!cargando && !error && sinIngresos > 0 && <p className="stock-general-aviso" role="status">{sinIngresos} {sinIngresos === 1 ? 'lote todavía no tiene un ingreso registrado' : 'lotes todavía no tienen ingresos registrados'}. Su stock es cero hasta registrar la compra y asignar el almacén.</p>}
-    <PaginacionTabla total={visibles.length} filas={filas} pagina={paginaActual} totalPaginas={totalPaginas} onFilas={valor => { setFilas(valor); setPagina(1); }} onPagina={setPagina}/>
-    <div className="stock-lotes-tabla" aria-busy={cargando}><table data-interactiva="true"><thead><tr>{columnas.map(columna => <th key={columna.campo} scope="col" aria-sort={orden === columna.campo ? direccion === 'asc' ? 'ascending' : 'descending' : 'none'}><button type="button" className="stock-orden" onClick={() => { setOrden(columna.campo); setDireccion(orden === columna.campo && direccion === 'asc' ? 'desc' : 'asc'); setPagina(1); }}>{columna.texto}<span aria-hidden="true">{orden === columna.campo ? direccion === 'asc' ? '↑' : '↓' : '↕'}</span></button></th>)}<th scope="col">Estado vencimiento</th><th scope="col">Acciones</th></tr></thead><tbody>{lotesPagina.map(lote => <tr key={lote.id} className={claseVencimiento(lote.vence)}>
-      <td>{lote.codigo}<small>{lote.codigoGenerico}</small></td><td className="stock-lote-nombre">{lote.nombre}<small>{lote.generico} · {lote.presentacion}</small></td><td><span className="stock-lote-tipo">{lote.tipo}</span></td><td>{lote.categoria}</td><td>{lote.subcategoria}</td><td>{lote.unidad}</td><td>{lote.marca}</td><td>{lote.lote}</td><td className="stock-cantidad-celda"><span className={`stock-cantidad-etiqueta ${lote.disponible === 0 ? 'stock-cero' : lote.disponible < 0 ? 'stock-negativo' : ''}`}>{cantidad(lote.disponible)}</span></td><td>{lote.almacen}<small>{lote.sucursalId !== null ? lote.sucursal : ''}</small></td><td>{fechaVencimientoVisible(lote.vence)}</td><td><EstadoVencimiento fecha={lote.vence} /></td><td><button className="stock-lote-detalle" aria-label={'Ver detalle de ' + lote.nombre + ', lote ' + lote.lote} type="button" onClick={evento => { origen.current = evento.currentTarget; setDetalle(lote); setAlmacenDetalle(clave(lote.almacenId)); }}><Icon name="eye" size={15}/> Ver detalle</button></td>
-    </tr>)}</tbody></table>
+    <div className="stock-lotes-tabla" role="region" aria-label="Tabla de existencias" tabIndex={0} aria-busy={cargando}>
+      <table data-interactiva="true">
+        <thead><tr>{columnas.map(columna => (
+          <th key={columna.campo} scope="col" aria-sort={orden === columna.campo ? direccion === 'asc' ? 'ascending' : 'descending' : 'none'}>
+            <button type="button" className="stock-orden" onClick={() => {
+              setOrden(columna.campo);
+              setDireccion(orden === columna.campo && direccion === 'asc' ? 'desc' : 'asc');
+              setPagina(1);
+            }}>{columna.texto}<span aria-hidden="true">{orden === columna.campo ? direccion === 'asc' ? '↑' : '↓' : '↕'}</span></button>
+          </th>
+        ))}<th scope="col">Detalle</th></tr></thead>
+        <tbody>{lotesPagina.map(lote => (
+          <Fragment key={lote.id}>
+            <tr className={claseVencimiento(lote.vence)}>
+              <td className="stock-lote-nombre">{lote.nombre}<small>{lote.codigo}</small></td>
+              <td>{lote.almacen}<small>{lote.sucursalId !== null ? lote.sucursal : ''}</small></td>
+              <td>{lote.lote}</td>
+              <td className="stock-cantidad-celda"><strong>{cantidad(lote.disponible)}</strong><small>{lote.unidad}</small></td>
+              <td><EstadoVencimiento fecha={lote.vence} />{lote.vence && <small>{fechaVencimientoVisible(lote.vence)}</small>}</td>
+              <td><button className="stock-lote-detalle stock-detalle-toggle" type="button" aria-label={'Detalle de ' + lote.nombre + ', lote ' + lote.lote} aria-expanded={expandido === lote.id} onClick={() => setExpandido(actual => actual === lote.id ? null : lote.id)}>{expandido === lote.id ? '−' : '+'}</button></td>
+            </tr>
+            {expandido === lote.id && <tr className="stock-detalle-fila"><td colSpan={6}>
+              <dl className="stock-general-datos">
+                <div><dt>Producto base</dt><dd>{lote.generico} · {lote.codigoGenerico}</dd></div>
+                <div><dt>Tipo</dt><dd>{lote.tipo}</dd></div>
+                <div><dt>Categoría</dt><dd>{lote.categoria}</dd></div>
+                <div><dt>Subcategoría</dt><dd>{lote.subcategoria}</dd></div>
+                <div><dt>Presentación</dt><dd>{lote.presentacion}</dd></div>
+                <div><dt>Marca</dt><dd>{lote.marca}</dd></div>
+              </dl>
+              <button className="stock-lote-detalle" type="button" onClick={evento => {
+                origen.current = evento.currentTarget;
+                setDetalle(lote);
+                setAlmacenDetalle(clave(lote.almacenId));
+              }}><Icon name="eye" size={15} /> Ver existencias y ubicación</button>
+            </td></tr>}
+          </Fragment>
+        ))}</tbody>
+      </table>
       {cargando && <p className="stock-lotes-vacio" role="status">Consultando existencias…</p>}
       {!cargando && !error && !visibles.length && <div className="stock-lotes-vacio" role="status"><Icon name="package" size={24}/><div><strong>{lotes.length ? 'No hay coincidencias' : 'No hay lotes registrados'}</strong><p>{lotes.length ? 'Cambia la búsqueda o los filtros para consultar otras existencias.' : 'Registra los lotes en Ítems general. Las cantidades aparecerán al registrar los ingresos de compra.'}</p></div></div>}
     </div>
+    <PaginacionTabla total={visibles.length} filas={filas} pagina={paginaActual} totalPaginas={totalPaginas} onFilas={valor => { setFilas(valor); setPagina(1); }} onPagina={setPagina}/>
     {detalle && createPortal(<div className="stock-lote-detalle-fondo stock-general-detalle-fondo"><section ref={dialogo} className="stock-lote-detalle-modal stock-general-detalle" role="dialog" aria-modal="true" aria-labelledby="stock-lote-detalle-titulo" onKeyDown={evento => {
       if (evento.key === 'Escape') { evento.preventDefault(); evento.stopPropagation(); cerrar(); }
       if (evento.key === 'Tab') {

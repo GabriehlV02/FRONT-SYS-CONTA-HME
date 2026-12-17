@@ -2218,11 +2218,17 @@
 .stock-general-real .stock-actualizar { border: 1px solid #b7d3df; border-radius: 7px; color: #0066AD; padding: 10px 15px; background: white; min-height: 42px; }
 .stock-general-real .stock-general-aviso { padding: 12px 15px; border: 1px solid #d0e5ea; border-radius: 7px; background: #f0f8fa; color: #476876; font-size: 13px; }
 .stock-general-real .stock-lotes-tabla { overflow-x: auto; }
-.stock-general-real .stock-lotes-tabla table { width: 100%; min-width: 1580px; table-layout: auto; }
+.stock-general-real .stock-lotes-tabla table { width: 100%; min-width: 660px; table-layout: auto; }
 .stock-general-real .stock-lotes-tabla th { white-space: nowrap; }
 .stock-general-real .stock-lotes-tabla td { white-space: normal; }
-.stock-general-real .stock-lotes-tabla td:nth-child(2) { min-width: 250px; }
-.stock-general-real .stock-lotes-tabla td:nth-child(10) { min-width: 175px; }
+.stock-general-real .stock-lotes-tabla td:first-child { min-width: 160px; }
+.stock-general-real .stock-lotes-tabla td:nth-child(4) { text-align: right; }
+.stock-general-real .stock-lotes-tabla td:nth-child(5) { white-space: nowrap; }
+.stock-general-real .stock-lotes-filtros > label { align-self: end; display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
+.stock-general-real .stock-lotes-acciones { align-self: end; }
+.stock-general-real .stock-detalle-fila > td { background: var(--hme-soft, #eaf0f8); }
+.stock-general-real .stock-detalle-fila dl { margin: 0 0 10px; }
+.stock-general-real .stock-detalle-toggle { min-width: 34px; min-height: 34px; padding: 4px; justify-content: center; }
 .stock-general-real .stock-lotes-tabla td small { display: block; font-size: 11px; font-weight: 400; color: #58717b; margin-top: 5px; }
 .stock-general-real .stock-orden { padding: 0; border: 0; background: transparent; color: inherit; display: inline-flex; align-items: center; gap: 8px; font: inherit; text-align: left; }
 .stock-general-real .stock-orden span { color: #63828e; }

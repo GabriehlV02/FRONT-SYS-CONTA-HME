@@ -5,7 +5,7 @@
     flex-direction: column !important;
     width: 270px !important;
     height: 100dvh !important;
-    padding: 70px 0 12px !important;
+    padding: 0 0 12px !important;
     box-sizing: border-box;
     color: #243e56 !important;
     background: #f7fafc !important;
@@ -211,10 +211,36 @@
       border-top: 1px solid #dce6ee !important;
     }
   }
+  @media (max-width: 900px) {
+    #root .sistema-contable .sistema-cuerpo,
+    #root .sistema-contable.sidebar-replegado .sistema-cuerpo { margin-left: 0 !important; }
+  }
   @media (max-width: 760px) {
-    #root .sistema-contable #system-sidebar { width: min(270px, 88vw) !important; padding-top: 68px !important; }
+    #root .sistema-contable #system-sidebar { width: min(270px, 88vw) !important; }
     #root .sistema-contable .sistema-cuerpo { margin-left: 0 !important; }
     #root .sistema-contable #system-sidebar .nav-modulo { min-height: 46px !important; }
     #root .sistema-contable #system-sidebar .cerrar-menu { position: absolute; right: -4px; top: 4px; }
   }
+}
+.sistema-contable .contable-menu-movil,
+.sistema-contable .contable-menu-plegar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--hme-line, #d4deee);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--hme-navy, #1d396e);
+  cursor: pointer;
+}
+
+.sistema-contable .contable-menu-movil { display: none; }
+.sistema-contable .contable-menu-plegar { display: grid; margin: 0 10px 8px auto; }
+.sistema-contable.sidebar-replegado .contable-menu-plegar { margin-inline: auto; }
+
+@media (max-width: 900px) {
+  .sistema-contable .contable-menu-plegar { display: none; }
+  .sistema-contable .contable-menu-movil { display: grid; margin: 10px 12px 0; }
 }

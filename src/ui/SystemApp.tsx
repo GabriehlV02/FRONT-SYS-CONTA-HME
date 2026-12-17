@@ -8,16 +8,6 @@ import { cerrarSesion, recuperarSesion } from './auth';
 
 const sessionDurationMs = 6 * 60 * 60_000;
 const memoryExpirations = new Map<SystemConfig['id'], number>();
-const notifications = [
-  { id: 'stock', tone: 'alerta', title: 'Stock por revisar', detail: '3 insumos estan cerca del minimo definido.', time: 'Hace 12 min' },
-  { id: 'caja', tone: 'exito', title: 'Caja actualizada', detail: 'El cierre parcial fue guardado correctamente.', time: 'Hace 28 min' },
-  { id: 'facturacion', tone: 'info', title: 'Facturacion pendiente', detail: 'Hay comprobantes listos para validacion.', time: 'Hoy' },
-];
-
-function normalizarBusqueda(value: string) {
-  return value.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-}
-
 type StoredSession = {
   user: string;
   role?: string;
@@ -134,16 +124,9 @@ export function SystemApp({ config }: { config: SystemConfig }) {
   const [active, setActive] = useState(() => readStoredModule(config.id, config.modules));
   const restoredNavigationUser = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [query, setQuery] = useState('');
   const menuButton = useRef<HTMLButtonElement>(null);
-  const notificationsRef = useRef<HTMLDivElement>(null);
   const selected = useMemo(() => modules.find(item => item.id === active || active.startsWith(`${item.id}-`)) ?? modules[0], [active, modules]);
-  const results = useMemo(() => {
-    const normalizedQuery = normalizarBusqueda(query);
-    return normalizedQuery ? modules.filter(item => normalizarBusqueda(item.name).includes(normalizedQuery)) : [];
-  }, [modules, query]);
   const quickModules = useMemo(() => modules.filter(item => config.quickIds.includes(item.id)), [config.quickIds, modules]);
 
   useEffect(() => {
@@ -291,25 +274,9 @@ export function SystemApp({ config }: { config: SystemConfig }) {
     return () => window.clearTimeout(timer);
   }, [config.id, session]);
 
-  useEffect(() => {
-    if (!notificationsOpen) return;
-    function handlePointer(event: PointerEvent) {
-      if (!notificationsRef.current?.contains(event.target as Node)) setNotificationsOpen(false);
-    }
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setNotificationsOpen(false);
-    }
-    window.addEventListener('pointerdown', handlePointer);
-    window.addEventListener('keydown', handleKey);
-    return () => {
-      window.removeEventListener('pointerdown', handlePointer);
-      window.removeEventListener('keydown', handleKey);
-    };
-  }, [notificationsOpen]);
-
   function select(id: string) {
     if (!modules.some(item => id === item.id || id.startsWith(item.id + '-'))) return;
-    setActive(id); setQuery(''); if (open) closeMenu();
+    setActive(id); if (open) closeMenu();
   }
   function login(nextSession: AuthSession) {
     if (config.id !== 'contable') storeSession(config.id, nextSession);
@@ -324,7 +291,7 @@ export function SystemApp({ config }: { config: SystemConfig }) {
       if (config.id === 'contable') await cerrarSesion();
       clearStoredSession(config.id);
       clearStoredNavigation(config.id);
-      setSession(null); setActive(modules[0]?.id ?? 'resumen'); setOpen(false); setQuery('');
+      setSession(null); setActive(modules[0]?.id ?? 'resumen'); setOpen(false);
     } catch {
       setSessionError('No se pudo cerrar la sesión. Comprueba la conexión y vuelve a intentarlo.');
     } finally {
@@ -345,36 +312,9 @@ export function SystemApp({ config }: { config: SystemConfig }) {
   const moduleContent = config.renderModule?.(moduleId, select, active, session);
   return <div className={`sistema-app sistema-${config.id} ${collapsed ? 'sidebar-replegado' : ''}`}>
     <a className="saltar-contenido" href="#contenido-principal">Ir al contenido principal</a>
-    <Sidebar config={visibleConfig} active={active} open={open} collapsed={collapsed} onSelect={select} onClose={closeMenu} onLogout={logout} session={session}/>
+    <Sidebar config={visibleConfig} active={active} open={open} collapsed={collapsed} onSelect={select} onClose={closeMenu} onLogout={logout} loggingOut={loggingOut} onToggleCollapse={() => setCollapsed(value => !value)}/>
     <div className="sistema-cuerpo" inert={open}>
-      <header className="sistema-topbar">
-        <button ref={menuButton} className="abrir-menu" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open} aria-controls="system-sidebar"><Icon name="menu"/></button>
-        <button className="topbar-plegar" type="button" onClick={() => setCollapsed(value => !value)} aria-label={collapsed ? 'Desplegar menú lateral' : 'Replegar menú lateral'} title={collapsed ? 'Desplegar menú lateral' : 'Replegar menú lateral'} aria-expanded={!collapsed} aria-controls="system-sidebar"><Icon name={collapsed ? 'chevronRight' : 'chevronLeft'} size={19}/></button>
-        <span className="topbar-icono" aria-hidden="true">
-          <Icon name={selected.icon} />
-        </span>
-        <div className="topbar-titulo"><h1>{selected.name}</h1><small>{config.name}</small></div>
-        <div className="search-container"><label className="busqueda-global"><Icon name="search" size={17}/><input type="search" aria-label="Buscar módulo" placeholder="Buscar un módulo…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setQuery(''); }}/></label>
-          {query.trim() && <div className="search-results" aria-label="Resultados de módulos">{results.length ? results.map(item => <button key={item.id} onClick={() => select(item.id)}><Icon name={item.icon} size={17}/>{item.name}<Icon name="chevronRight" size={14}/></button>) : <p role="status">No se encontraron módulos.</p>}</div>}
-        </div>
-        <div className="notificaciones" ref={notificationsRef}>
-          <button className="notificaciones-boton" type="button" onClick={() => setNotificationsOpen(value => !value)} aria-label="Ver notificaciones" aria-expanded={notificationsOpen}>
-            <Icon name="bell" size={19}/>
-            <span>{notifications.length}</span>
-          </button>
-          {notificationsOpen && <section className="notificaciones-panel" aria-label="Notificaciones">
-            <header><div><strong>Notificaciones</strong><small>{notifications.length} novedades del sistema</small></div><button type="button" onClick={() => setNotificationsOpen(false)} aria-label="Cerrar notificaciones"><Icon name="close" size={16}/></button></header>
-            <div className="notificaciones-lista">
-              {notifications.map(item => <article className={`notificacion notificacion-${item.tone}`} key={item.id}>
-                <span className="notificacion-punto"/>
-                <div><strong>{item.title}</strong><p>{item.detail}</p><small>{item.time}</small></div>
-              </article>)}
-            </div>
-          </section>}
-        </div>
-        <div className="perfil"><span className="perfil-avatar"><Icon name="user" size={21}/></span><div><strong title={session.user}>{session.user}</strong><small>{session.role || config.role}</small></div></div>
-        <button className="salir-rapido" onClick={logout} disabled={loggingOut} aria-label="Cerrar sesión" title="Cerrar sesión"><Icon name="logout" size={19}/></button>
-      </header>
+      <button ref={menuButton} className="contable-menu-movil" type="button" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open} aria-controls="system-sidebar"><Icon name="menu" size={20} /></button>
       <main className="area-trabajo" id="contenido-principal" tabIndex={-1}><div className="content-limit">
         {sessionError && <p className="login-error" role="alert">{sessionError}</p>}
         {!moduleContent && <div className="pagina-cabecera"><div><p>{config.category}</p><h2>{active === 'resumen' ? config.dashboardTitle : selected.name}</h2><small>{selected.description}</small></div></div>}

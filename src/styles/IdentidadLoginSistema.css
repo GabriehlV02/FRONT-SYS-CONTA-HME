@@ -418,13 +418,13 @@
   inset: 0 auto 0 0 !important;
   height: auto !important;
   max-height: 100dvh !important;
-  padding: 76px 14px 0 !important;
+  padding: 0 14px !important;
   z-index: 40 !important;
 }
 #root .sistema-contable .sistema-cuerpo {
   box-sizing: border-box !important;
   min-height: 100dvh !important;
-  padding-top: 64px !important;
+  padding-top: 0 !important;
 }
 
 @media (min-width: 761px) {
@@ -545,8 +545,6 @@
 #root .sistema-contable #contenido-principal :is(.punto-catalogo-filtros, .punto-paginacion-inferior, .caja-dia-filtros, .caja-dia-fila.encabezado) { border-color: #d6e4e8 !important; background-color: #f4f8f9 !important; }
 
 @media (max-width: 900px) {
-  #root .sistema-contable #system-sidebar { padding-top: 68px !important; }
-  #root .sistema-contable .sistema-cuerpo { padding-top: 56px !important; }
   #root .sistema-contable .sistema-topbar { height: 56px !important; min-height: 56px !important; padding-block: 3px !important; }
   #root .sistema-contable .sistema-topbar :is(.topbar-icono, .notificaciones-boton, .salir-rapido, .perfil-avatar, .topbar-plegar) { min-height: 42px !important; height: 42px !important; }
 }
