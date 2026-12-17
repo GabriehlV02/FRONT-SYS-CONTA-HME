@@ -1815,6 +1815,7 @@
 .reporte-columnas label,.reporte-check { display:flex; align-items:center; gap:7px; min-height:28px; margin:0; cursor:pointer; }
 .reporte-columnas input,.reporte-check input { width:15px; height:15px; margin:0; accent-color:#0066AD; }
 .reporte-orientacion { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.reporte-formato-ayuda { display:block; margin-top:8px; color:#718993; font-size:11px; line-height:1.45; }
 .reporte-orientacion button { height:32px; border:1px solid #bfd1d5; border-radius:7px; color:#526d76; background:#f7fafa; font-size:10px; font-weight:700; }
 .reporte-orientacion button.activo { border-color:#0066AD; color:#fff; background:#0066AD; }
 .reporte-vista-previa { min-width:0; padding:0; overflow:hidden; }

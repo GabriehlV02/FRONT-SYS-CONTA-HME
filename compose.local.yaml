@@ -16,11 +16,14 @@ services:
     <<: *api
     build:
       context: ../../SISTEMA CLINICO/BACK-SYS-CLINICO-HME
-      dockerfile: ../../SISTEMA CONTABLE/FRONT-SYS-CONTA-HME/deploy/Api.Dockerfile
+      dockerfile: ../../SISTEMA CONTABLE/frontend/deploy/Api.Dockerfile
       args:
         CLINICAL_LARGE_STUDIES: "1"
     env_file:
       - path: ../../SISTEMA CLINICO/BACK-SYS-CLINICO-HME/.env
+        format: raw
+      - path: ./.docker-local/biometria/servicio.env
+        required: false
         format: raw
     environment:
       APP_ENV: local
@@ -41,10 +44,13 @@ services:
   api-contable:
     <<: *api
     build:
-      context: ../BACK-SYS-CONTA-HME
-      dockerfile: ../FRONT-SYS-CONTA-HME/deploy/Api.Dockerfile
+      context: ../backend
+      dockerfile: ../frontend/deploy/Api.Dockerfile
     env_file:
-      - path: ../BACK-SYS-CONTA-HME/.env
+      - path: ../backend/.env
+        format: raw
+      - path: ./.docker-local/biometria/servicio.env
+        required: false
         format: raw
     environment:
       APP_ENV: local
@@ -56,7 +62,7 @@ services:
       CLINICO_API_URL: http://api-clinica
     volumes:
       - type: bind
-        source: ../BACK-SYS-CONTA-HME/storage
+        source: ../backend/storage
         target: /var/www/html/storage
         bind:
           create_host_path: false

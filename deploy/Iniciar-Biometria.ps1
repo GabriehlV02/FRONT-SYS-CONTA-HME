@@ -5,12 +5,19 @@ $localBiometria = Join-Path $raizBiometria '.docker-local/biometria'
 New-Item -ItemType Directory -Path $localBiometria -Force | Out-Null
 if ($Configurar -or $PrepararLocal) {
 $seguridadBiometria = Get-Acl -LiteralPath $localBiometria
-$seguridadBiometria.SetAccessRuleProtection($true, $false)
-foreach ($sidBiometria in @([Security.Principal.WindowsIdentity]::GetCurrent().User, (New-Object Security.Principal.SecurityIdentifier('S-1-5-18')), (New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')))) {
-    $reglaBiometria = New-Object Security.AccessControl.FileSystemAccessRule($sidBiometria, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')
-    $seguridadBiometria.AddAccessRule($reglaBiometria)
+if (-not $seguridadBiometria.AreAccessRulesProtected) {
+    $seguridadBiometria.SetAccessRuleProtection($true, $false)
+    foreach ($sidBiometria in @([Security.Principal.WindowsIdentity]::GetCurrent().User, (New-Object Security.Principal.SecurityIdentifier('S-1-5-18')), (New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')))) {
+        $reglaBiometria = New-Object Security.AccessControl.FileSystemAccessRule($sidBiometria, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')
+        $seguridadBiometria.AddAccessRule($reglaBiometria)
+    }
+    try {
+        Set-Acl -LiteralPath $localBiometria -AclObject $seguridadBiometria
+    }
+    catch [System.Security.AccessControl.PrivilegeNotHeldException] {
+        Write-Warning 'Se conserva la ACL privada heredada de la carpeta local del usuario.'
+    }
 }
-Set-Acl -LiteralPath $localBiometria -AclObject $seguridadBiometria
 }
 $ejecutableBiometria = Join-Path $localBiometria 'HmeBiometriaServicio.exe'
 Get-Process -Name HmeBiometriaServicio -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $ejecutableBiometria } | Stop-Process -Force
@@ -25,8 +32,15 @@ if (-not (Test-Path -LiteralPath $configuracionBiometria)) {
     $claveBiometria = New-Object byte[] 32
     $generadorBiometria = [Security.Cryptography.RandomNumberGenerator]::Create()
     try { $generadorBiometria.GetBytes($claveBiometria) } finally { $generadorBiometria.Dispose() }
-    $protegidaBiometria = [Security.Cryptography.ProtectedData]::Protect($claveBiometria, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser)
-    $datosBiometria = @{ clave = [Convert]::ToBase64String($protegidaBiometria); estacion = 'hme-local'; database = $databaseBiometria }
+    $alcanceBiometria = [Security.Cryptography.DataProtectionScope]::CurrentUser
+    try {
+        $protegidaBiometria = [Security.Cryptography.ProtectedData]::Protect($claveBiometria, $null, $alcanceBiometria)
+    }
+    catch [Security.Cryptography.CryptographicException] {
+        $alcanceBiometria = [Security.Cryptography.DataProtectionScope]::LocalMachine
+        $protegidaBiometria = [Security.Cryptography.ProtectedData]::Protect($claveBiometria, $null, $alcanceBiometria)
+    }
+    $datosBiometria = @{ clave = [Convert]::ToBase64String($protegidaBiometria); proteccion = $alcanceBiometria.ToString(); estacion = 'hme-local'; database = $databaseBiometria }
     [IO.File]::WriteAllText($configuracionBiometria, ($datosBiometria | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
     $variablesBiometria = @()
     $variablesBiometria += 'HME_BIOMETRIA_CLAVE=' + [Convert]::ToBase64String($claveBiometria)
@@ -35,10 +49,29 @@ if (-not (Test-Path -LiteralPath $configuracionBiometria)) {
 }
 if ($PrepararLocal) { Write-Output 'Configuración local preparada. Falta habilitar el lector como administrador.'; exit }
 if ($Configurar) {
-    $lectorBiometria = Get-PnpDevice -PresentOnly -Class Biometric | Where-Object InstanceId -Like 'USB\VID_2541&PID_0236\*' | Select-Object -First 1
-    if (-not $lectorBiometria) { throw 'Conecta el lector ChipSailing antes de configurar.' }
-    $configuracionesBiometria = 'HKLM:\SYSTEM\CurrentControlSet\Enum\' + $lectorBiometria.InstanceId + '\Device Parameters\WinBio\Configurations'
-    $origenBiometria = Get-ItemProperty -LiteralPath ($configuracionesBiometria + '\0')
+    $pnputilBiometria = Join-Path $env:WINDIR 'System32/pnputil.exe'
+    $dispositivosBiometria = & $pnputilBiometria /enum-devices /class Biometric /connected
+    if ($LASTEXITCODE -ne 0) { throw 'Windows no pudo enumerar los dispositivos biométricos conectados.' }
+    $idsBiometria = @($dispositivosBiometria | ForEach-Object {
+        if ($_ -match '^\s*(?:Instance ID|Id\. de instancia)\s*:\s*(.+?)\s*$') { $matches[1] }
+    } | Where-Object { $_ })
+    $lectorBiometria = $null
+    foreach ($idBiometria in $idsBiometria) {
+        $configuracionesCandidatas = 'HKLM:\SYSTEM\CurrentControlSet\Enum\' + $idBiometria + '\Device Parameters\WinBio\Configurations'
+        if (-not (Test-Path -LiteralPath $configuracionesCandidatas)) { continue }
+        $configuracionPredeterminada = Get-ItemProperty -LiteralPath $configuracionesCandidatas
+        if (-not $configuracionPredeterminada.DefaultConfiguration) { continue }
+        $configuracionActiva = Join-Path $configuracionesCandidatas ([string]$configuracionPredeterminada.DefaultConfiguration)
+        if (-not (Test-Path -LiteralPath $configuracionActiva)) { continue }
+        $adaptadorBiometria = Get-ItemProperty -LiteralPath $configuracionActiva
+        if ($adaptadorBiometria.SensorMode -eq 1 -and $adaptadorBiometria.SensorAdapterBinary -and $adaptadorBiometria.EngineAdapterBinary -and $adaptadorBiometria.StorageAdapterBinary) {
+            $lectorBiometria = [pscustomobject]@{ InstanceId = $idBiometria; Configuraciones = $configuracionesCandidatas; Origen = $adaptadorBiometria }
+            break
+        }
+    }
+    if (-not $lectorBiometria) { throw 'No hay un lector conectado con adaptadores WinBio compatibles. Instala el controlador oficial del lector y habilita Windows Hello.' }
+    $configuracionesBiometria = $lectorBiometria.Configuraciones
+    $origenBiometria = $lectorBiometria.Origen
     if ($origenBiometria.SensorMode -ne 1) { throw 'El lector no está en modo de captura compatible.' }
     $databaseBiometria = 'a1b8d9c3-54ac-4e31-8d14-24b0acde6159'
     $bdOriginalBiometria = Get-ItemProperty -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Services\WbioSrvc\Databases\{' + $origenBiometria.DatabaseId.Trim('{}') + '}')
@@ -68,7 +101,7 @@ if ($Configurar) {
     }
     $cuentaBiometria = [Security.Principal.WindowsIdentity]::GetCurrent().Name
     & netsh.exe http add urlacl url=http://127.0.0.1:17864/ user=$cuentaBiometria | Out-Null
-    Restart-Service WbioSrvc
+    if ((Get-Service -Name WbioSrvc).Status -eq 'Running') { Restart-Service WbioSrvc -Force } else { Start-Service WbioSrvc }
 }
 if (-not (Test-Path -LiteralPath $configuracionBiometria)) { throw 'Ejecuta primero este script con -Configurar.' }
 Start-Process -FilePath $ejecutableBiometria -ArgumentList ('"' + $configuracionBiometria + '"') -WindowStyle Hidden

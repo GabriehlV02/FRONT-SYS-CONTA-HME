@@ -19,5 +19,6 @@ RUN npm run build
 
 FROM nginx:stable-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY static-cache.conf /etc/nginx/snippets/static-cache.conf
 COPY --from=build-clinico /app/dist /srv/clinico
 COPY --from=build-contable /app/dist /srv/contable

@@ -80,12 +80,18 @@ public class HmeBiometria
         Check(WinBioEnumBiometricUnits(8, out pointer, out count));
         try
         {
+            uint? selected = null;
             for (int i = 0; i < (int)count.ToUInt64(); i++)
             {
                 var unit = (Unit)Marshal.PtrToStructure(IntPtr.Add(pointer, i * Marshal.SizeOf(typeof(Unit))), typeof(Unit));
-                if (unit.Device.IndexOf("VID_2541&PID_0236", StringComparison.OrdinalIgnoreCase) >= 0) return unit.Id;
+                if (unit.Id != 0 && !String.IsNullOrWhiteSpace(unit.Device))
+                {
+                    selected = unit.Id;
+                    break;
+                }
             }
-            throw new Exception("No se detecta el lector ChipSailing conectado.");
+            if (!selected.HasValue) throw new Exception("Windows no enumera un lector de huellas compatible. Comprueba el controlador biométrico y Windows Hello.");
+            return selected.Value;
         }
         finally { WinBioFree(pointer); }
     }
@@ -308,7 +314,8 @@ public class HmeBiometria
     {
         if (args.Length != 1) throw new Exception("Falta la configuración local de biometría.");
         var settings = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(args[0]));
-        Key = ProtectedData.Unprotect(Convert.FromBase64String(Text(settings, "clave")), null, DataProtectionScope.CurrentUser);
+        var protection = Text(settings, "proteccion") == "LocalMachine" ? DataProtectionScope.LocalMachine : DataProtectionScope.CurrentUser;
+        Key = ProtectedData.Unprotect(Convert.FromBase64String(Text(settings, "clave")), null, protection);
         Database = new Guid(Text(settings, "database")); Station = Text(settings, "estacion");
         if (Key.Length < 32) throw new Exception("Clave biométrica inválida.");
         var listener = new HttpListener(); listener.Prefixes.Add("http://127.0.0.1:17864/hme/"); listener.Start();
