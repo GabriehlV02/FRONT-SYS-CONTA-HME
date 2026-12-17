@@ -1,3 +1,4 @@
+import { BuscadorCategoria } from './BuscadorCategoria';
 import { apiFetch } from '@ui/auth';
 import { AvisoTemporal } from '@ui/components/AvisoTemporal';
 import CapturaCodigo from './CapturaCodigo';
@@ -111,11 +112,12 @@ const crearPrefijoCodigo = (valor: string) =>
 
 const registrosIniciales: RegistroInventario[] = [];
 
-export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposMedicos = false, procedimientos = false }: { tipo: TipoCatalogo; onReportes?: () => void; puedeGestionar?: boolean; equiposMedicos?: boolean; procedimientos?: boolean }) {
+export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposMedicos = false, procedimientos = false, laboratorio = false }: { tipo: TipoCatalogo; onReportes?: () => void; puedeGestionar?: boolean; equiposMedicos?: boolean; procedimientos?: boolean; laboratorio?: boolean }) {
   const esTipoEquipo = (valor?: string) => normalizarBusqueda(valor || '').trim().replace(/\s+/g, ' ') === 'equipos medicos';
-  const tipoRestringido = equiposMedicos || procedimientos;
+  const tipoRestringido = equiposMedicos || procedimientos || laboratorio;
+  const esTipoLaboratorio = (valor?: string) => ['laboratorio', 'laboratorios'].includes(normalizarBusqueda(valor || '').trim());
   const esTipoProcedimiento = (valor?: string) => normalizarBusqueda(valor || '').trim() === 'procedimientos';
-  const perteneceAlApartado = (valor?: string) => (!equiposMedicos || esTipoEquipo(valor)) && (!procedimientos || normalizarBusqueda(valor || '').trim() === 'procedimientos');
+  const perteneceAlApartado = (valor?: string) => (!laboratorio || esTipoLaboratorio(valor)) && (!equiposMedicos || esTipoEquipo(valor)) && (!procedimientos || normalizarBusqueda(valor || '').trim() === 'procedimientos');
   const endpoint = tipo === 'servicios' ? '/api/v1/inventario/servicios' : '/api/inventario';
   const [guardando, setGuardando] = useState(false);
   const [cargando, setCargando] = useState(tipo === 'servicios');
@@ -125,7 +127,7 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
   const [opcionesCargadas, setOpcionesCargadas] = useState(false);
   useEffect(() => {
     let vigente = true;
-    apiFetch('/api/v1/inventario/opciones').then(r => { if (!r.ok) throw new Error(); return r.json(); })
+    apiFetch('/api/v1/inventario/opciones' + (laboratorio ? '?ambito=LABORATORIO' : '')).then(r => { if (!r.ok) throw new Error(); return r.json(); })
       .then(({ data }: { data: OpcionesInventario }) => {
         if (!vigente) return;
         if (tipo === 'servicios') data = { ...data, tipos: Object.fromEntries(Object.entries(data.tipos).filter(([clave, base]) => base === 'SERVICIO' && perteneceAlApartado(clave))) };
@@ -233,7 +235,7 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
 
   const titulo =
     subvista === 'servicios'
-      ? procedimientos ? 'Procedimientos' : equiposMedicos ? 'Equipos médicos' : 'Servicios'
+      ? laboratorio ? 'Laboratorio' : procedimientos ? 'Procedimientos' : equiposMedicos ? 'Equipos médicos' : 'Servicios'
       : subvista === 'todo'
         ? 'Vista general'
         : 'Productos e insumos';
@@ -269,13 +271,13 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
     }
 
     return [];
-  }, [esServicio, esVistaGeneral, registrosGuardados, equiposMedicos, procedimientos]);
-  const nombreElemento = procedimientos ? 'procedimiento' : equiposMedicos ? 'equipo médico' : esServicio
+  }, [esServicio, esVistaGeneral, registrosGuardados, equiposMedicos, procedimientos, laboratorio]);
+  const nombreElemento = laboratorio ? 'análisis de laboratorio' : procedimientos ? 'procedimiento' : equiposMedicos ? 'equipo médico' : esServicio
     ? 'servicio'
     : esVistaGeneral
       ? 'registro'
       : 'producto';
-  const nombreElementos = procedimientos ? 'procedimientos' : equiposMedicos ? 'equipos médicos' : esServicio
+  const nombreElementos = laboratorio ? 'análisis de laboratorio' : procedimientos ? 'procedimientos' : equiposMedicos ? 'equipos médicos' : esServicio
     ? 'servicios'
     : esVistaGeneral
       ? 'registros'
@@ -575,7 +577,7 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
       const respuesta = await apiFetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(esServicio ? { nombre: payload.nombre, descripcion: payload.descripcion, precioVenta: payload.precioVenta, tipoOpcion: payload.tipoOpcion, modalidadCobro: payload.modalidadCobro, precioServicio: payload.precioServicio, insumos: payload.insumos?.map(item => ({ itemId: item.itemId, cantidad: item.cantidad })) } : payload),
+        body: JSON.stringify(esServicio ? { nombre: payload.nombre, descripcion: payload.descripcion, categoria: payload.categoria, precioVenta: payload.precioVenta, tipoOpcion: payload.tipoOpcion, modalidadCobro: payload.modalidadCobro, precioServicio: payload.precioServicio, insumos: payload.insumos?.map(item => ({ itemId: item.itemId, cantidad: item.cantidad })) } : payload),
       });
 
       if (!respuesta.ok) {
@@ -594,7 +596,7 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
       return;
     } finally { setGuardando(false); }
 
-    setMensajeGuardado(procedimientos ? 'Procedimiento registrado correctamente.' : equiposMedicos ? 'Equipo médico registrado correctamente.' : tipo === 'servicios' ? 'Servicio registrado correctamente.' : 'Registro guardado correctamente.');
+    setMensajeGuardado(laboratorio ? 'Análisis registrado correctamente.' : procedimientos ? 'Procedimiento registrado correctamente.' : equiposMedicos ? 'Equipo médico registrado correctamente.' : tipo === 'servicios' ? 'Servicio registrado correctamente.' : 'Registro guardado correctamente.');
     setInsumosRegistro([]);
     setFormularioRegistro({
       modalidadCobro: 'USO_UNICO',
@@ -856,12 +858,12 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
               disabled={tipo === 'servicios' && cargando}
               onClick={() => setModalRegistroAbierto(true)}
             >
-                <Icon name="plus" size={17} /> {procedimientos ? 'Registrar procedimiento' : equiposMedicos ? 'Registrar equipo' : 'Registro'}
+                <Icon name="plus" size={17} /> {laboratorio ? 'Registrar análisis' : procedimientos ? 'Registrar procedimiento' : equiposMedicos ? 'Registrar equipo' : 'Registro'}
             </button>}
           </div>
         </div>
         {errorCarga && <p role="alert">{errorCarga} <button type="button" onClick={() => void cargarRegistros()}>Reintentar</button></p>}
-        {tipo === 'servicios' && !cargando && !errorCarga && elementosCatalogo.length === 0 && <p role="status">{procedimientos ? 'No hay procedimientos registrados. Usa Registrar procedimiento para crear el primero.' : equiposMedicos ? 'No hay equipos médicos registrados. Usa Registrar equipo para crear el primero.' : 'No hay servicios registrados. Usa Registro para crear el primero.'}</p>}
+        {tipo === 'servicios' && !cargando && !errorCarga && elementosCatalogo.length === 0 && <p role="status">{laboratorio ? 'No hay análisis registrados. Usa Registrar análisis para crear el primero.' : procedimientos ? 'No hay procedimientos registrados. Usa Registrar procedimiento para crear el primero.' : equiposMedicos ? 'No hay equipos médicos registrados. Usa Registrar equipo para crear el primero.' : 'No hay servicios registrados. Usa Registro para crear el primero.'}</p>}
         {tipo === 'servicios' && cargando && <p role="status">Cargando servicios…</p>}
         {controlesSuperiores}
           <div className="catalogo-tabla-contenedor" role="region" aria-label={`Tabla de ${titulo.toLocaleLowerCase('es')}`} tabIndex={0}>
@@ -1062,8 +1064,9 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
             <form onSubmit={guardarEdicionRegistro}>
               {mensajeGuardado && <p role="alert">{mensajeGuardado}</p>}
               {esServicio ? <div className="inventario-modal-cuerpo inventario-modal-registro-grid">
-                <label className="inventario-campo-completo"><span>{procedimientos ? 'Nombre del procedimiento' : equiposMedicos ? 'Nombre del equipo médico' : 'Nombre del servicio'}</span><input required maxLength={150} value={edicionRegistro.nombre} onChange={e => setEdicionRegistro(actual => actual ? {...actual, nombre:e.target.value} : actual)} /></label>
+                <label className="inventario-campo-completo"><span>{laboratorio ? 'Nombre del análisis' : procedimientos ? 'Nombre del procedimiento' : equiposMedicos ? 'Nombre del equipo médico' : 'Nombre del servicio'}</span><input required maxLength={150} value={edicionRegistro.nombre} onChange={e => setEdicionRegistro(actual => actual ? {...actual, nombre:e.target.value} : actual)} /></label>
                 <label className="inventario-campo-completo"><span>Tipo de servicio</span><select required disabled={tipoRestringido} value={edicionRegistro.tipoOpcion || ''} onChange={e => setEdicionRegistro(actual => actual ? {...actual, tipoOpcion:e.target.value} : actual)}><option value="">Selecciona un tipo de servicio</option>{edicionRegistro.tipoOpcion && !opcionesRegistro.tipos[edicionRegistro.tipoOpcion] && <option value={edicionRegistro.tipoOpcion} disabled>{edicionRegistro.tipoOpcion} (inactivo)</option>}{Object.keys(opcionesRegistro.tipos).map(opcion => <option key={opcion} value={opcion}>{opcion}</option>)}</select></label>
+                <BuscadorCategoria valor={edicionRegistro.categoria || ""} categorias={Object.keys(categoriasRegistro)} required={laboratorio} onSeleccionar={categoria => setEdicionRegistro(actual => actual ? { ...actual, categoria, grupo: "" } : actual)} />
                 {esTipoEquipo(edicionRegistro.tipoOpcion) && <label className="inventario-campo-completo"><span>Modalidad de cobro</span><select required value={edicionRegistro.modalidadCobro || ''} onChange={e => setEdicionRegistro(actual => actual ? {...actual, modalidadCobro: e.target.value as 'POR_HORA' | 'USO_UNICO'} : actual)}><option value="">Selecciona una modalidad</option><option value="POR_HORA">Por hora</option><option value="USO_UNICO">Uso único</option></select><small>El precio corresponde a una hora o a un uso, según la modalidad elegida.</small></label>}
                 <label className="inventario-campo-completo"><span>Descripción</span><textarea required rows={3} maxLength={1000} value={edicionRegistro.descripcion} onChange={e => setEdicionRegistro(actual => actual ? {...actual, descripcion:e.target.value} : actual)} /></label>
                 {esTipoProcedimiento(edicionRegistro.tipoOpcion) ? <PaqueteProcedimientoEditor precioServicio={edicionRegistro.precioServicio ?? edicionRegistro.precioVenta} insumos={edicionRegistro.insumos || []} onPrecio={valor => setEdicionRegistro(actual => actual ? { ...actual, precioServicio: valor } : actual)} onInsumos={insumos => setEdicionRegistro(actual => actual ? { ...actual, insumos } : actual)} /> : <label><span>Precio de venta (Bs)</span><input required type="number" min="0" step="0.01" value={String(edicionRegistro.precioVenta)} onChange={e => setEdicionRegistro(actual => actual ? {...actual, precioVenta:Number(e.target.value)} : actual)} /></label>}
@@ -1250,7 +1253,7 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
               <div>
                 <span>Nuevo registro</span>
                 <h3 id="inventario-modal-registro-titulo">
-                  {procedimientos ? 'Registrar procedimiento' : equiposMedicos ? 'Registrar equipo médico' : esServicio ? 'Registrar servicio' : 'Registrar inventario'}
+                  {laboratorio ? 'Registrar análisis' : procedimientos ? 'Registrar procedimiento' : equiposMedicos ? 'Registrar equipo médico' : esServicio ? 'Registrar servicio' : 'Registrar inventario'}
                 </h3>
               </div>
               <button
@@ -1265,8 +1268,9 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
               {errorOpciones && <p role="alert">{errorOpciones}</p>}
               {mensajeGuardado && <p role="alert">{mensajeGuardado}</p>}
               {esServicio ? <div className="inventario-modal-cuerpo inventario-modal-registro-grid">
-                <label className="inventario-campo-completo"><span>{procedimientos ? 'Nombre del procedimiento' : equiposMedicos ? 'Nombre del equipo médico' : 'Nombre del servicio'}</span><input required maxLength={150} value={formularioRegistro.nombre} onChange={e => actualizarCampoRegistro('nombre', e.target.value)} placeholder={procedimientos ? 'Ej. Curación de herida' : equiposMedicos ? 'Ej. Monitor cardíaco' : 'Ej. Consulta médica general'} /></label>
-                <label className="inventario-campo-completo"><span>Tipo de servicio</span><select required disabled={tipoRestringido || !opcionesCargadas || !!errorOpciones} value={formularioRegistro.tipo} onChange={e => actualizarCampoRegistro('tipo', e.target.value)}><option value="">Selecciona un tipo de servicio</option>{Object.keys(opcionesRegistro.tipos).map(opcion => <option key={opcion} value={opcion}>{opcion}</option>)}</select>{opcionesCargadas && !Object.keys(opcionesRegistro.tipos).length && <small>Registra primero un tipo de servicio activo {procedimientos ? 'PROCEDIMIENTOS ' : equiposMedicos ? 'EQUIPOS MEDICOS ' : ''}en Configuración admin.</small>}</label>
+                <label className="inventario-campo-completo"><span>{laboratorio ? 'Nombre del análisis' : procedimientos ? 'Nombre del procedimiento' : equiposMedicos ? 'Nombre del equipo médico' : 'Nombre del servicio'}</span><input required maxLength={150} value={formularioRegistro.nombre} onChange={e => actualizarCampoRegistro('nombre', e.target.value)} placeholder={laboratorio ? 'Ej. Hemograma completo' : procedimientos ? 'Ej. Curación de herida' : equiposMedicos ? 'Ej. Monitor cardíaco' : 'Ej. Consulta médica general'} /></label>
+                <label className="inventario-campo-completo"><span>Tipo de servicio</span><select required disabled={tipoRestringido || !opcionesCargadas || !!errorOpciones} value={formularioRegistro.tipo} onChange={e => actualizarCampoRegistro('tipo', e.target.value)}><option value="">Selecciona un tipo de servicio</option>{Object.keys(opcionesRegistro.tipos).map(opcion => <option key={opcion} value={opcion}>{opcion}</option>)}</select>{opcionesCargadas && !Object.keys(opcionesRegistro.tipos).length && <small>Registra primero un tipo de servicio activo {laboratorio ? 'LABORATORIOS ' : procedimientos ? 'PROCEDIMIENTOS ' : equiposMedicos ? 'EQUIPOS MEDICOS ' : ''}en Configuración admin.</small>}</label>
+                <BuscadorCategoria valor={formularioRegistro.categoria} categorias={Object.keys(categoriasRegistro)} required={laboratorio} onSeleccionar={categoria => actualizarCampoRegistro("categoria", categoria)} />
                 {esTipoEquipo(formularioRegistro.tipo) && <label className="inventario-campo-completo"><span>Modalidad de cobro</span><select required value={formularioRegistro.modalidadCobro} onChange={e => actualizarCampoRegistro('modalidadCobro', e.target.value as 'POR_HORA' | 'USO_UNICO')}><option value="POR_HORA">Por hora</option><option value="USO_UNICO">Uso único</option></select><small>El precio corresponde a una hora o a un uso, según la modalidad elegida.</small></label>}
                 <label className="inventario-campo-completo"><span>Descripción</span><textarea required rows={3} maxLength={1000} value={formularioRegistro.descripcion} onChange={e => actualizarCampoRegistro('descripcion', e.target.value)} placeholder="Describe el servicio" /></label>
                 {esTipoProcedimiento(formularioRegistro.tipo) ? <PaqueteProcedimientoEditor precioServicio={formularioRegistro.precioVenta} insumos={insumosRegistro} onPrecio={valor => actualizarCampoRegistro('precioVenta', valor)} onInsumos={setInsumosRegistro} /> : <label><span>Precio de venta (Bs)</span><input required min="0" step="0.01" type="number" value={formularioRegistro.precioVenta} onChange={e => actualizarCampoRegistro('precioVenta', e.target.value)} placeholder="0.00" /></label>}

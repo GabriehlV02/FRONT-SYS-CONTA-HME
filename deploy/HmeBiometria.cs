@@ -42,7 +42,7 @@ public class HmeBiometria
     static byte[] Key;
     static Guid Database;
     static string Station;
-    static readonly string[] Origins = { "http://localhost:5100", "http://localhost:5150", "http://127.0.0.1:5100", "http://127.0.0.1:5150" };
+    static readonly string[] Origins = { "http://localhost:5100", "http://localhost:5150", "http://127.0.0.1:5100", "http://127.0.0.1:5150", "https://localhost:5100", "https://localhost:5150", "https://127.0.0.1:5100", "https://127.0.0.1:5150", "https://192.168.2.42:5100", "https://192.168.2.42:5150" };
     static readonly object Gate = new object();
     static readonly object SessionGate = new object();
     static readonly Dictionary<string, long> Cancelled = new Dictionary<string, long>();

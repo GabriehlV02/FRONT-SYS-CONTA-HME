@@ -5,12 +5,12 @@ import Icon from '@ui/components/Icon';
 import './ConfiguracionAdminAcordeon.css';
 
 type Catalogo = 'tipos' | 'unidades' | 'categorias' | 'subcategorias' | 'clasificaciones';
-type Registro = { id: string; nombre: string; clave: string; activo: boolean; descripcion?: string | null; tipo_base?: string; prefijo?: string; cantidad?: number; categoria_id?: string; categoria?: { id: string; nombre: string; activo: boolean } };
+type Registro = { ambito?: string; id: string; nombre: string; clave: string; activo: boolean; descripcion?: string | null; tipo_base?: string; prefijo?: string; cantidad?: number; categoria_id?: string; categoria?: { id: string; nombre: string; activo: boolean } };
 type Catalogos = Record<Catalogo, Registro[]>;
 const iniciales: Catalogos = { tipos: [], unidades: [], categorias: [], subcategorias: [], clasificaciones: [] };
-const secciones: { catalogo: Catalogo; titulo: string; soloServicios?: boolean }[] = [
+const secciones: { catalogo: Catalogo; titulo: string; soloServicios?: boolean; ambito?: string }[] = [
   { catalogo: 'tipos', titulo: 'Tipos de productos e insumos' }, { catalogo: 'tipos', titulo: 'Tipos de servicio', soloServicios: true }, { catalogo: 'unidades', titulo: 'Unidad de medida' },
-  { catalogo: 'categorias', titulo: 'Categorías de productos e insumos' }, { catalogo: 'subcategorias', titulo: 'Subcategorías de productos e insumos' },
+  { catalogo: 'categorias', titulo: 'Categorías de productos y servicios', ambito: 'GENERAL' }, { catalogo: 'categorias', titulo: 'Categorías de laboratorio', ambito: 'LABORATORIO' }, { catalogo: 'subcategorias', titulo: 'Subcategorías de productos e insumos' },
   { catalogo: 'clasificaciones', titulo: 'Clasificación / familia' },
 ];
 
@@ -42,14 +42,14 @@ export function ConfiguracionAdminView({ puedeGestionar = true }: { puedeGestion
   return <section className="inventario-admin" aria-label="Configuración admin">
     {error && <div className="inventario-admin-error" role="alert">{error} <button type="button" onClick={() => setRecarga(valor => valor + 1)}>Reintentar</button></div>}
     <div className="inventario-admin-recuadros">
-      {secciones.map(seccion => <RecuadroConfiguracion key={seccion.titulo} {...seccion} abierto={seccionesAbiertas.includes(seccion.titulo)} onAlternar={() => setSeccionesAbiertas(actual => actual.includes(seccion.titulo) ? actual.filter(titulo => titulo !== seccion.titulo) : [...actual, seccion.titulo])} registros={seccion.catalogo === 'tipos' ? datos.tipos.filter(registro => seccion.soloServicios ? registro.tipo_base === 'SERVICIO' : registro.tipo_base !== 'SERVICIO') : datos[seccion.catalogo]} categorias={datos.categorias.filter(categoria => categoria.activo)} cargando={cargando} puedeGestionar={puedeGestionar && !error} onGuardado={() => setRecarga(valor => valor + 1)} />)}
+      {secciones.map(seccion => <RecuadroConfiguracion key={seccion.titulo} {...seccion} abierto={seccionesAbiertas.includes(seccion.titulo)} onAlternar={() => setSeccionesAbiertas(actual => actual.includes(seccion.titulo) ? actual.filter(titulo => titulo !== seccion.titulo) : [...actual, seccion.titulo])} registros={seccion.catalogo === 'tipos' ? datos.tipos.filter(registro => seccion.soloServicios ? registro.tipo_base === 'SERVICIO' : registro.tipo_base !== 'SERVICIO') : seccion.catalogo === 'categorias' ? datos.categorias.filter(registro => (registro.ambito ?? 'GENERAL') === seccion.ambito) : datos[seccion.catalogo]} categorias={datos.categorias.filter(categoria => categoria.activo)} cargando={cargando} puedeGestionar={puedeGestionar && !error} onGuardado={() => setRecarga(valor => valor + 1)} />)}
     </div>
   </section>;
 }
 
-function RecuadroConfiguracion({ titulo, catalogo, soloServicios = false, abierto, onAlternar, registros, categorias, cargando, puedeGestionar, onGuardado }: {
+function RecuadroConfiguracion({ titulo, catalogo, soloServicios = false, ambito = "GENERAL", abierto, onAlternar, registros, categorias, cargando, puedeGestionar, onGuardado }: {
   titulo: string; catalogo: Catalogo; registros: Registro[]; categorias: Registro[];
-  soloServicios?: boolean; abierto: boolean; onAlternar: () => void; cargando: boolean; puedeGestionar: boolean; onGuardado: () => void;
+  soloServicios?: boolean; ambito?: string; abierto: boolean; onAlternar: () => void; cargando: boolean; puedeGestionar: boolean; onGuardado: () => void;
 }) {
   const [busqueda, setBusqueda] = useState('');
   const [modal, setModal] = useState<'registro' | 'estado' | null>(null);
@@ -91,7 +91,7 @@ function RecuadroConfiguracion({ titulo, catalogo, soloServicios = false, abiert
       const payload = cambiandoEstado ? { activo: !pendiente.activo } : {
         nombre: formulario.nombre.trim(),
         ...(esTipo ? { descripcion: formulario.descripcion, tipo_base: formulario.tipo_base } : {}),
-        ...(catalogo === 'categorias' ? { prefijo: formulario.prefijo } : {}),
+        ...(catalogo === 'categorias' ? { prefijo: formulario.prefijo, ambito } : {}),
         ...(esSubcategoria ? { categoria_id: formulario.categoria_id } : {}),
       };
       await respuesta(await apiFetch(url, {

@@ -43,6 +43,13 @@ foreach ($archivo in 'Api.Dockerfile', 'Api.Dockerfile.dockerignore', 'php-perfo
 foreach ($archivo in 'WebStatic.Dockerfile', 'nginx.split.conf', 'static-cache.conf') {
     Copy-Item (Join-Path $PSScriptRoot $archivo) (Join-Path $frontend "deploy/$archivo")
 }
+foreach ($actualizador in @(
+    @{ Archivo = 'Actualizar-Backend.sh'; Carpeta = $backend },
+    @{ Archivo = 'Actualizar-Frontend.sh'; Carpeta = $frontend }
+)) {
+    $texto = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $actualizador.Archivo)).Replace("`r`n", "`n")
+    [IO.File]::WriteAllText((Join-Path $actualizador.Carpeta 'actualizar.sh'), $texto, (New-Object Text.UTF8Encoding($false)))
+}
 
 foreach ($proyecto in @(
     @{ Nombre = 'FRONT-SYS-CLINICO-HME'; Destino = 'clinico' },

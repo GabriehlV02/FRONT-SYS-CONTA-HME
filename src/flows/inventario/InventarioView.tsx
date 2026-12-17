@@ -13,7 +13,7 @@ import { EncabezadoVista } from '@ui/components/EncabezadoVista';
 
 export function InventarioView({ activeId, onNavigate, permisos = [], administraCatalogo = false }: { activeId?: string; onNavigate?: (id: string) => void; permisos?: string[]; administraCatalogo?: boolean }) {
   const resolveSubvista = (id?: string): SubvistaInventario =>
-    id === 'inventario-admin' ? 'admin' : id === 'inventario-servicios'
+    id === 'inventario-laboratorio' ? 'laboratorio' : id === 'inventario-admin' ? 'admin' : id === 'inventario-servicios'
       ? 'servicios'
       : id === 'inventario-productos'
         ? 'productos'
@@ -41,6 +41,7 @@ export function InventarioView({ activeId, onNavigate, permisos = [], administra
       {subvista === 'admin' && <EncabezadoVista titulo="Configuración de inventario" descripcion="Organiza los tipos, unidades de medida, categorías y familias del catálogo." icono="settings" />}
       {subvista === 'productos' && <ProductosInsumosView puedeGestionar={administraCatalogo && permisos.includes('INVENTARIO_GESTIONAR')} />}
       {subvista === 'servicios' && <ServiciosView puedeGestionar={administraCatalogo && permisos.includes('INVENTARIO_GESTIONAR')} />}
+      {subvista === 'laboratorio' && <ServiciosView laboratorio puedeGestionar={administraCatalogo && permisos.includes('INVENTARIO_GESTIONAR')} />}
       {subvista === 'equipos' && <ServiciosView equiposMedicos puedeGestionar={administraCatalogo && permisos.includes('INVENTARIO_GESTIONAR')} />}
       {subvista === 'procedimientos' && <ServiciosView procedimientos puedeGestionar={administraCatalogo && permisos.includes('INVENTARIO_GESTIONAR')} />}
       {subvista === 'todo' && <ItemsGeneralView puedeGestionar={administraCatalogo && permisos.includes('INVENTARIO_GESTIONAR')} />}
