@@ -18,9 +18,10 @@ type Lote = {
   ubicacion: string | null;
   precio1: string; precio2: string; precio3: string;
 };
-type Campo = 'nombre' | 'lote' | 'disponible' | 'almacen' | 'vence';
+type Campo = 'codigo' | 'nombre' | 'lote' | 'disponible' | 'almacen' | 'vence';
 const columnas: { texto: string; campo: Campo }[] = [
-  { texto: 'Ítem', campo: 'nombre' }, { texto: 'Almacén / Sucursal', campo: 'almacen' },
+  { texto: 'Código', campo: 'codigo' }, { texto: 'Ítem', campo: 'nombre' },
+  { texto: 'Almacén / Sucursal', campo: 'almacen' },
   { texto: 'Lote', campo: 'lote' }, { texto: 'Stock', campo: 'disponible' },
   { texto: 'Vencimiento', campo: 'vence' },
 ];
@@ -137,14 +138,15 @@ export function LotesStock({ puedeEditarUbicacion = false, onReportes }: { puede
         <tbody>{lotesPagina.map(lote => (
           <Fragment key={lote.id}>
             <tr className={claseVencimiento(lote.vence)}>
-              <td className="stock-lote-nombre">{lote.nombre}<small>{lote.codigo}</small></td>
+              <td className="stock-lote-codigo">{lote.codigo}</td>
+              <td className="stock-lote-nombre">{lote.nombre}</td>
               <td>{lote.almacen}<small>{lote.sucursalId !== null ? lote.sucursal : ''}</small></td>
               <td>{lote.lote}</td>
               <td className="stock-cantidad-celda"><strong>{cantidad(lote.disponible)}</strong><small>{lote.unidad}</small></td>
               <td><EstadoVencimiento fecha={lote.vence} />{lote.vence && <small>{fechaVencimientoVisible(lote.vence)}</small>}</td>
               <td><button className="stock-lote-detalle stock-detalle-toggle" type="button" aria-label={'Detalle de ' + lote.nombre + ', lote ' + lote.lote} aria-expanded={expandido === lote.id} onClick={() => setExpandido(actual => actual === lote.id ? null : lote.id)}>{expandido === lote.id ? '−' : '+'}</button></td>
             </tr>
-            {expandido === lote.id && <tr className="stock-detalle-fila"><td colSpan={6}>
+            {expandido === lote.id && <tr className="stock-detalle-fila"><td colSpan={columnas.length + 1}>
               <dl className="stock-general-datos">
                 <div><dt>Producto base</dt><dd>{lote.generico} · {lote.codigoGenerico}</dd></div>
                 <div><dt>Tipo</dt><dd>{lote.tipo}</dd></div>

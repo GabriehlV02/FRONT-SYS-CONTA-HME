@@ -2221,9 +2221,10 @@
 .stock-general-real .stock-lotes-tabla table { width: 100%; min-width: 660px; table-layout: auto; }
 .stock-general-real .stock-lotes-tabla th { white-space: nowrap; }
 .stock-general-real .stock-lotes-tabla td { white-space: normal; }
-.stock-general-real .stock-lotes-tabla td:first-child { min-width: 160px; }
-.stock-general-real .stock-lotes-tabla td:nth-child(4) { text-align: right; }
-.stock-general-real .stock-lotes-tabla td:nth-child(5) { white-space: nowrap; }
+.stock-general-real .stock-lotes-tabla .stock-lote-codigo { white-space: nowrap; }
+.stock-general-real .stock-lotes-tabla .stock-lote-nombre { min-width: 150px; }
+.stock-general-real .stock-lotes-tabla .stock-cantidad-celda { text-align: right; }
+.stock-general-real .stock-lotes-tabla td:nth-child(6) { white-space: nowrap; }
 .stock-general-real .stock-lotes-filtros > label { align-self: end; display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
 .stock-general-real .stock-lotes-acciones { align-self: end; }
 .stock-general-real .stock-detalle-fila > td { background: var(--hme-soft, #eaf0f8); }
