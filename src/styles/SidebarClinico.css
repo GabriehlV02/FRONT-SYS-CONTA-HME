@@ -11,6 +11,7 @@
     background: #f7fafc !important;
     border-right: 1px solid #dce6ee !important;
     box-shadow: none !important;
+    overflow: visible !important;
   }
   #root .sistema-contable #system-sidebar::after { display: none !important; }
   #root .sistema-contable #system-sidebar .marca-container {
@@ -237,8 +238,15 @@
 }
 
 .sistema-contable .contable-menu-movil { display: none; }
-.sistema-contable .contable-menu-plegar { display: grid; margin: 0 10px 8px auto; }
-.sistema-contable.sidebar-replegado .contable-menu-plegar { margin-inline: auto; }
+.sistema-contable .contable-menu-plegar {
+  display: grid;
+  position: absolute;
+  top: 116px;
+  right: -1px;
+  transform: translateX(50%);
+  z-index: 2;
+  margin: 0;
+}
 
 @media (max-width: 900px) {
   .sistema-contable .contable-menu-plegar { display: none; }

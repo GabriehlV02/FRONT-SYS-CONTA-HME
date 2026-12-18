@@ -47,7 +47,6 @@ export function Sidebar({
             <Icon name="close" />
           </button>
         </div>
-        <div className="sidebar-scroll">
           <button
             className="contable-menu-plegar"
             type="button"
@@ -59,6 +58,7 @@ export function Sidebar({
           >
             <Icon name={collapsed ? 'chevronRight' : 'chevronLeft'} size={18} />
           </button>
+        <div className="sidebar-scroll">
           <nav className="sistema-nav" aria-label="Módulos del sistema">
             {groups.filter(group => modules.some(item => item.group === group)).map((group) => (
               <section key={group}>
