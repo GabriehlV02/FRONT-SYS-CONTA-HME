@@ -1,5 +1,5 @@
 import { EstadoVencimiento } from "../../ui/components/EstadoVencimiento";
-import { claseVencimiento } from "../../ui/components/semaforoMedicamentos";
+import { evaluarVencimiento } from "../../ui/components/semaforoMedicamentos";
 ﻿import { apiFetch } from '@ui/auth';
 import { useEffect, useMemo, useState } from 'react';
 import Icon from '@ui/components/Icon';
@@ -7,13 +7,18 @@ import { leerRespuesta } from '../usuarios/accesos';
 import { fechaConsultaVencimientos, revisarVencimientos, type LoteVencimiento } from './vencimientos';
 import './ControlesVencimientoView.css';
 
-type Filtro = 'todos' | 'vencidos' | 'proximos';
+const grupos = [
+  { color: 'verde', titulo: 'Más de 2 años', detalle: 'Vigencia prolongada' },
+  { color: 'amarillo', titulo: 'Hasta 2 años', detalle: 'Más de 6 meses y hasta 2 años' },
+  { color: 'rojo', titulo: 'Hasta 6 meses', detalle: 'Incluye los que vencen hoy' },
+  { color: 'azul', titulo: 'Vencidos', detalle: 'Vencieron antes de hoy' },
+] as const;
+type Filtro = 'todos' | typeof grupos[number]['color'];
 const fechaVisible = (fecha: string) => new Date(`${fecha}T12:00:00Z`).toLocaleDateString('es-BO', { timeZone: 'UTC' });
 
 export function ControlesVencimientoView() {
   const [lotes, setLotes] = useState<LoteVencimiento[]>([]);
-  const [filtro, setFiltro] = useState<Filtro>('proximos');
-  const [plazo, setPlazo] = useState(30);
+  const [filtro, setFiltro] = useState<Filtro>('todos');
   const [almacen, setAlmacen] = useState('todos');
   const [busqueda, setBusqueda] = useState('');
   const [cargando, setCargando] = useState(true);
@@ -40,13 +45,12 @@ export function ControlesVencimientoView() {
   }, [recarga, consulta]);
 
   const hoy = fechaConsultaVencimientos();
-  const alertas = useMemo(() => revisarVencimientos(lotes, hoy, plazo, almacen, busqueda), [lotes, hoy, plazo, almacen, busqueda]);
+  const alertas = useMemo(() => revisarVencimientos(lotes, hoy, Infinity, almacen, busqueda)
+    .map(lote => ({ ...lote, color: evaluarVencimiento(lote.vence, hoy).color })), [lotes, hoy, almacen, busqueda]);
   const almacenes = useMemo(() => [...new Map(lotes.filter(lote => lote.almacenId != null).map(lote => [lote.almacenId!, {
     id: lote.almacenId!, nombre: `${lote.almacen || 'Almacén'}${lote.sucursal ? ` · ${lote.sucursal}` : ''}`,
   }])).values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')), [lotes]);
-  const vencidos = alertas.filter(lote => lote.dias < 0);
-  const proximos = alertas.filter(lote => lote.dias >= 0);
-  const visibles = filtro === 'vencidos' ? vencidos : filtro === 'proximos' ? proximos : alertas;
+  const visibles = filtro === 'todos' ? alertas : alertas.filter(lote => lote.color === filtro);
   const sinDatos = cargando || Boolean(error);
   const contador = (cantidad: number) => sinDatos ? '—' : cantidad;
   const fechaHoyVisible = new Date(`${hoy}T12:00:00Z`).toLocaleDateString('es-BO', {
@@ -71,21 +75,22 @@ export function ControlesVencimientoView() {
       </div>
     </header>
     <div className="control-resumen" aria-label="Filtrar por estado de vencimiento">
-      <button type="button" aria-pressed={filtro === 'proximos'} className={`proximo ${filtro === 'proximos' ? 'activo' : ''}`} onClick={() => setFiltro('proximos')}>
-        <span className="control-resumen-icono"><Icon name="calendar" size={19} /></span>
-        <span className="control-resumen-copy"><small>Por vencer en {plazo} días</small><strong>{contador(proximos.length)}</strong><span>Incluye los lotes que vencen hoy</span></span>
-      </button>
-      <button type="button" aria-pressed={filtro === 'vencidos'} className={`vencido ${filtro === 'vencidos' ? 'activo' : ''}`} onClick={() => setFiltro('vencidos')}>
-        <span className="control-resumen-icono"><Icon name="package" size={19} /></span>
-        <span className="control-resumen-copy"><small>Ya vencidos</small><strong>{contador(vencidos.length)}</strong><span>Lotes con existencia para retirar</span></span>
-      </button>
-      <button type="button" aria-pressed={filtro === 'todos'} className={filtro === 'todos' ? 'activo' : ''} onClick={() => setFiltro('todos')}>
-        <span className="control-resumen-icono"><Icon name="search" size={19} /></span>
-        <span className="control-resumen-copy"><small>Todos los lotes por revisar</small><strong>{contador(alertas.length)}</strong><span>Vencidos y próximos según filtros</span></span>
-      </button>
+      {grupos.map(({ color, titulo, detalle }) => (
+        <button key={color} type="button" data-color={color} aria-pressed={filtro === color}
+          onClick={() => setFiltro(filtro === color ? 'todos' : color)}>
+          <span className="control-resumen-icono"><Icon name={color === 'azul' ? 'package' : 'calendar'} size={19} /></span>
+          <span className="control-resumen-copy"><small>{titulo}</small>
+            <strong>{contador(alertas.filter(lote => lote.color === color).length)}</strong>
+            <span>{detalle}</span>
+          </span>
+        </button>
+      ))}
     </div>
     <div className="control-filtros">
-      <label>Anticipación<select value={plazo} onChange={evento => setPlazo(Number(evento.target.value))}><option value={30}>Próximos 30 días</option><option value={60}>Próximos 60 días</option><option value={90}>Próximos 90 días</option></select></label>
+      <label>Vencimiento<select value={filtro} onChange={evento => setFiltro(evento.target.value as Filtro)}>
+        <option value="todos">Todos los plazos</option>
+        {grupos.map(grupo => <option key={grupo.color} value={grupo.color}>{grupo.titulo}</option>)}
+      </select></label>
       <label>Almacén<select value={almacen} onChange={evento => setAlmacen(evento.target.value)}><option value="todos">Todos mis almacenes</option>{almacenes.map(item => <option key={item.id} value={String(item.id)}>{item.nombre}</option>)}</select></label>
       <label className="control-busqueda">Buscar producto o lote<input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} placeholder="Nombre, código, marca o lote" /></label>
     </div>
@@ -95,13 +100,13 @@ export function ControlesVencimientoView() {
         <strong>Detalle de lotes</strong>
         <p role="status">{cargando ? 'Consultando lotes y existencias…' : error ? 'No se pudieron consultar los lotes.' : `${visibles.length} ${visibles.length === 1 ? 'lote' : 'lotes'} encontrados`}</p>
       </div>
-      <span>{filtro === 'vencidos' ? 'Vencidos' : filtro === 'proximos' ? `Próximos ${plazo} días` : `Vencidos y próximos ${plazo} días`}</span>
+      <span>{grupos.find(grupo => grupo.color === filtro)?.titulo ?? 'Todos los plazos'}</span>
     </div>
     <div className="control-tabla-scroll" aria-busy={cargando}>
       <table className="control-tabla" data-interactiva="true">
         <caption className="control-solo-lectores">Productos por lote y almacén, ordenados por fecha de vencimiento</caption>
         <thead><tr><th scope="col">Producto</th><th scope="col">Marca</th><th scope="col">Lote</th><th scope="col">Almacén</th><th scope="col">Disponibles</th><th scope="col" aria-sort="ascending">Vencimiento</th><th scope="col">Estado</th></tr></thead>
-        <tbody>{!sinDatos && visibles.map(lote => <tr key={lote.id} className={claseVencimiento(lote.vence)}>
+        <tbody>{!sinDatos && visibles.map(lote => <tr key={lote.id} className={`medicamento-vigencia medicamento-vigencia--${lote.color}`}>
           <td><strong>{lote.nombre || lote.codigo}</strong><small>{lote.codigo}</small></td><td>{lote.marca || 'Sin marca'}</td><td>{lote.lote || 'Sin lote'}</td>
           <td>{lote.almacen || 'Sin almacén'}{lote.sucursal && <small>{lote.sucursal}</small>}</td>
           <td className="control-cantidad">{lote.disponible.toLocaleString('es-BO', { maximumFractionDigits: 3 })}{lote.unidad && <small>{lote.unidad}</small>}</td>

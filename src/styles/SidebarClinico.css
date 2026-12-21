@@ -238,15 +238,22 @@
 }
 
 .sistema-contable .contable-menu-movil { display: none; }
-.sistema-contable .contable-menu-plegar {
-  display: grid;
+#root .sistema-contable #system-sidebar .contable-menu-plegar {
   position: absolute;
   top: 116px;
-  right: -1px;
-  transform: translateX(50%);
+  /* Centrar los 38px sobre el borde sin depender del transform de hover. */
+  box-sizing: border-box;
+  right: -20px;
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  transition: none !important;
+  animation: none !important;
   z-index: 2;
   margin: 0;
 }
+
+.sistema-contable .contable-menu-plegar { display: grid; }
 
 @media (max-width: 900px) {
   .sistema-contable .contable-menu-plegar { display: none; }

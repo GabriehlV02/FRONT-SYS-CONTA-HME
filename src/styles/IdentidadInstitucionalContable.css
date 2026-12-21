@@ -171,6 +171,12 @@
   #root .sistema-contable.sistema-app #system-sidebar .sistema-nav .nav-modulo:hover:not(.activo) { color:#fff !important; background:#385486 !important; }
   #root .sistema-contable.sistema-app #system-sidebar .sistema-nav .nav-modulo.activo { color:var(--hme-navy) !important; background:#edf3ff !important; border-color:#c8daf4 !important; box-shadow:none !important; }
   #root .sistema-contable.sistema-app #system-sidebar .nav-modulo.activo .nav-texto { font-weight:750 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .sistema-nav .nav-modulo.activo .nav-icono,
+  #root .sistema-contable.sistema-app #system-sidebar .sistema-nav .nav-modulo.activo .nav-icono svg {
+    color:var(--hme-navy) !important;
+    stroke:currentColor !important;
+    filter:none !important;
+  }
   @media (min-width: 901px) {
     #root .sistema-contable.sistema-app.sidebar-replegado #system-sidebar .sistema-nav .nav-modulo.activo {
       color:#153867 !important;
@@ -180,8 +186,10 @@
     }
     #root .sistema-contable.sistema-app.sidebar-replegado #system-sidebar .sistema-nav .nav-modulo.activo :is(.nav-icono,svg) { color:#153867 !important; }
   }
-  #root .sistema-contable.sistema-app #system-sidebar :is(.boton-salir,.contable-menu-plegar,.cerrar-menu) { color:#fff !important; border-color:#a4bce0 !important; background:#294b88 !important; }
-  #root .sistema-contable.sistema-app #system-sidebar :is(.boton-salir,.contable-menu-plegar,.cerrar-menu):hover { color:#fff !important; background:#385486 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar :is(.boton-salir,.cerrar-menu) { color:#fff !important; border-color:#a4bce0 !important; background:#294b88 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar :is(.boton-salir,.cerrar-menu):hover { color:#fff !important; background:#385486 !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .contable-menu-plegar { color:#fff !important; border-color:#b5c0cd !important; background:#64748b !important; }
+  #root .sistema-contable.sistema-app #system-sidebar .contable-menu-plegar:hover { background:#475569 !important; }
   #root .sistema-contable.sistema-app #system-sidebar :is(.boton-salir,.contable-menu-plegar,.cerrar-menu) svg { color:inherit !important; }
   #root .sistema-contable.sistema-app #system-sidebar button:focus-visible { outline:3px solid #b6d5ff !important; outline-offset:-3px !important; }
   #root .sistema-contable.sistema-app #system-sidebar .nav-modulo.activo::before { background:var(--hme-steel) !important; width:3px !important; }
