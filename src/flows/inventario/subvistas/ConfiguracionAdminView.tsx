@@ -29,7 +29,9 @@ export function ConfiguracionAdminView({ puedeGestionar = true }: { puedeGestion
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [recarga, setRecarga] = useState(0);
-  const [seccionesAbiertas, setSeccionesAbiertas] = useState<string[]>(() => secciones.map(seccion => seccion.titulo));
+  const [seccionActiva, setSeccionActiva] = useState<string | null>(null);
+  const seleccionada = secciones.find(seccion => seccion.titulo === seccionActiva);
+  const registrosDe = (seccion: typeof secciones[number]) => seccion.catalogo === 'tipos' ? datos.tipos.filter(registro => seccion.soloServicios ? registro.tipo_base === 'SERVICIO' : registro.tipo_base !== 'SERVICIO') : seccion.catalogo === 'categorias' ? datos.categorias.filter(registro => (registro.ambito ?? 'GENERAL') === seccion.ambito) : datos[seccion.catalogo];
   useEffect(() => {
     const controller = new AbortController();
     setCargando(true); setError('');
@@ -41,15 +43,25 @@ export function ConfiguracionAdminView({ puedeGestionar = true }: { puedeGestion
   }, [recarga]);
   return <section className="inventario-admin" aria-label="Configuración admin">
     {error && <div className="inventario-admin-error" role="alert">{error} <button type="button" onClick={() => setRecarga(valor => valor + 1)}>Reintentar</button></div>}
-    <div className="inventario-admin-recuadros">
-      {secciones.map(seccion => <RecuadroConfiguracion key={seccion.titulo} {...seccion} abierto={seccionesAbiertas.includes(seccion.titulo)} onAlternar={() => setSeccionesAbiertas(actual => actual.includes(seccion.titulo) ? actual.filter(titulo => titulo !== seccion.titulo) : [...actual, seccion.titulo])} registros={seccion.catalogo === 'tipos' ? datos.tipos.filter(registro => seccion.soloServicios ? registro.tipo_base === 'SERVICIO' : registro.tipo_base !== 'SERVICIO') : seccion.catalogo === 'categorias' ? datos.categorias.filter(registro => (registro.ambito ?? 'GENERAL') === seccion.ambito) : datos[seccion.catalogo]} categorias={datos.categorias.filter(categoria => categoria.activo)} cargando={cargando} puedeGestionar={puedeGestionar && !error} onGuardado={() => setRecarga(valor => valor + 1)} />)}
+    <div className="inventario-admin-distribucion">
+      <nav className="inventario-admin-menu" aria-label="Catálogos de configuración">
+        <h2>Catálogos</h2>
+        {secciones.map(seccion => <button key={seccion.titulo} type="button" className={seccionActiva === seccion.titulo ? 'seleccionada' : ''} aria-pressed={seccionActiva === seccion.titulo} aria-controls="inventario-admin-panel" onClick={() => setSeccionActiva(seccion.titulo)}>
+          <span className="inventario-admin-menu-icono" aria-hidden="true"><Icon name={seccion.soloServicios ? 'asset' : seccion.catalogo === 'unidades' ? 'settings' : seccion.catalogo === 'tipos' ? 'package' : 'fileText'} size={19} /></span>
+          <span><strong>{seccion.titulo}</strong><small>{cargando ? 'Cargando…' : registrosDe(seccion).length + (registrosDe(seccion).length === 1 ? ' registro' : ' registros')}</small></span>
+        </button>)}
+      </nav>
+      <div id="inventario-admin-panel" className="inventario-admin-panel" role="region" aria-label={seleccionada?.titulo || 'Detalle del catálogo'}>
+        {seleccionada ? <RecuadroConfiguracion key={seleccionada.titulo} {...seleccionada} registros={registrosDe(seleccionada)} categorias={datos.categorias.filter(categoria => categoria.activo && (categoria.ambito ?? 'GENERAL') === 'GENERAL')} cargando={cargando} puedeGestionar={puedeGestionar && !error} onGuardado={() => setRecarga(valor => valor + 1)} /> :
+          <div className="inventario-admin-seleccionar"><Icon name="settings" size={34} /><h2>Selecciona un catálogo</h2><p>Elige una sección del menú para consultar sus registros y gestionar su configuración.</p></div>}
+      </div>
     </div>
   </section>;
 }
 
-function RecuadroConfiguracion({ titulo, catalogo, soloServicios = false, ambito = "GENERAL", abierto, onAlternar, registros, categorias, cargando, puedeGestionar, onGuardado }: {
+function RecuadroConfiguracion({ titulo, catalogo, soloServicios = false, ambito = "GENERAL", registros, categorias, cargando, puedeGestionar, onGuardado }: {
   titulo: string; catalogo: Catalogo; registros: Registro[]; categorias: Registro[];
-  soloServicios?: boolean; ambito?: string; abierto: boolean; onAlternar: () => void; cargando: boolean; puedeGestionar: boolean; onGuardado: () => void;
+  soloServicios?: boolean; ambito?: string; cargando: boolean; puedeGestionar: boolean; onGuardado: () => void;
 }) {
   const [busqueda, setBusqueda] = useState('');
   const [modal, setModal] = useState<'registro' | 'estado' | null>(null);
@@ -104,18 +116,16 @@ function RecuadroConfiguracion({ titulo, catalogo, soloServicios = false, ambito
     } catch (error) { setError(error instanceof Error ? error.message : 'No se pudo guardar el registro.'); }
     finally { setGuardando(false); }
   }
-  const panelId = 'configuracion-panel-' + (soloServicios ? 'tipos-servicio' : catalogo);
-  const botonId = 'configuracion-boton-' + (soloServicios ? 'tipos-servicio' : catalogo);
-  return <section className={'inventario-admin-recuadro' + (abierto ? ' esta-abierto' : '')}>
-    <h2 className="inventario-admin-acordeon-titulo"><button id={botonId} type="button" className="inventario-admin-acordeon-boton" aria-expanded={abierto} aria-controls={panelId} onClick={onAlternar}><span className="inventario-admin-acordeon-grupo"><span className="inventario-admin-acordeon-icono" aria-hidden="true"><Icon name={soloServicios ? 'asset' : catalogo === 'unidades' ? 'settings' : catalogo === 'tipos' ? 'package' : 'fileText'} size={19} /></span><span className="inventario-admin-acordeon-nombre">{titulo}<small>{cargando ? 'Cargando…' : registros.length + (registros.length === 1 ? ' registro' : ' registros')}</small></span></span><span className="inventario-admin-acordeon-flecha" aria-hidden="true">{abierto ? '−' : '+'}</span></button></h2>
-    <div id={panelId} role="region" aria-labelledby={botonId} className="inventario-admin-acordeon-contenido" hidden={!abierto}>
+  return <section className="inventario-admin-recuadro esta-abierto">
+    <header className="inventario-admin-panel-cabecera"><div><h2>{titulo}</h2><p>{cargando ? 'Cargando registros…' : registros.length + (registros.length === 1 ? ' registro' : ' registros')}</p></div></header>
+    <div className="inventario-admin-acordeon-contenido">
     <div className="inventario-admin-controles">
       <div className="inventario-admin-busqueda"><Icon name="search" size={17} /><input type="search" aria-label={'Buscar ' + titulo.toLocaleLowerCase()} value={busqueda} onChange={event => setBusqueda(event.target.value)} placeholder={'Buscar ' + titulo.toLocaleLowerCase()} /></div>
       {puedeGestionar && <button type="button" className="inventario-admin-registrar" disabled={cargando || sinCategoria} title={sinCategoria ? 'Registra primero una categoría de productos e insumos activa.' : undefined} onClick={event => abrir('registro', event.currentTarget)}>+ Registrar nuevo</button>}
     </div>
     {sinCategoria && !cargando && <p className="inventario-admin-ayuda">Registra una categoría de productos e insumos activa para añadir sus subcategorías.</p>}
     {mensaje && <AvisoTemporal mensaje={mensaje} />}
-    <div className="inventario-admin-tabla-contenedor">
+    <div className="inventario-admin-tabla-contenedor" role="region" aria-label={'Registros de ' + titulo.toLocaleLowerCase()} tabIndex={0}>
       <table className="inventario-admin-tabla-configuracion" aria-label={titulo} aria-busy={cargando}>
         <thead><tr><th>{esTipo ? 'Nombre del tipo' : 'Nombre'}</th>{esTipo && <th>Descripción</th>}{esSubcategoria && <th>Categoría</th>}<th>Estado</th>{esTipo && <th>Cantidad</th>}<th>Acciones</th></tr></thead>
         <tbody>
