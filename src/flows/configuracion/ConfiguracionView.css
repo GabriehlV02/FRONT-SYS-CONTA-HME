@@ -129,3 +129,122 @@
   outline: 2px solid #0066ad;
   outline-offset: 2px;
 }
+
+@layer contable-diseno-clinico {
+  #root #contenido-principal #configuracion-sedes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px !important;
+    padding: clamp(12px, 1.5vw, 22px) !important;
+
+    & > section {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    & > section + section {
+      border-top: 1px solid #dae5ef;
+      padding-top: 18px !important;
+    }
+    & > section > header {
+      justify-content: flex-start !important;
+      margin: 0 0 12px !important;
+    }
+    & h2 {
+      font-size: 19px !important;
+      line-height: 1.25;
+      color: #14355b !important;
+    }
+    & header small, & .consultorios-configuracion > p:not([role]) {
+      font-size: 13px !important;
+      color: #506782 !important;
+    }
+    & header > b, & .configuracion-barra > span {
+      background: #e5effc !important;
+      color: #164f86 !important;
+      border: none !important;
+      border-radius: 20px !important;
+      font-size: 12px !important;
+      height: 28px !important;
+      align-content: center;
+    }
+    & :is(.configuracion-barra, .consultorios-configuracion-barra) {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap;
+      gap: 10px !important;
+      background: #f4f8fd !important;
+      padding: 10px !important;
+      border: 1px solid #d6e3f0 !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+
+      & > label {
+        display: flex !important;
+        flex: 1 1 270px !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        gap: 9px !important;
+        padding: 0 12px !important;
+        background: white !important;
+        border: 1px solid #c2d5e7 !important;
+        border-radius: 7px !important;
+      }
+      & label:focus-within { outline: 2px solid #2977bb; }
+      & input {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        outline: none !important;
+        padding: 0 !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        min-width: 0 !important;
+        font-size: 13px !important;
+      }
+      & > :is(label, button) {
+        height: 40px !important;
+        min-height: 40px !important;
+        align-items: center !important;
+      }
+      & > button {
+        background: #1066ad !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 7px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+      }
+      & > button:enabled:hover { background: #124d87 !important; }
+      & > button:disabled {
+        opacity: 1 !important;
+        background: #e1eaf3 !important;
+        color: #546982 !important;
+        cursor: not-allowed;
+      }
+    }
+    & :is(.configuracion-tabla-head, .configuracion-tabla-head > *, th) {
+      background: #eaf1fa !important;
+      color: #173962 !important;
+      font-size: 13px !important;
+      font-weight: 650 !important;
+      text-transform: none !important;
+      min-height: 40px !important;
+    }
+    & :is(.configuracion-tabla-head > *, .configuracion-tabla article > *, th, td:not([colspan])) {
+      text-align: left !important;
+      justify-content: flex-start !important;
+      padding: 10px 14px !important;
+      border-color: #d7e3ef !important;
+    }
+    & :is(th, td):first-child { width: 58px; }
+    & :is(.sedes-vacio, .consultorios-vacio) {
+      margin: 0 !important;
+      background: #fafcfe !important;
+      color: #516983 !important;
+      padding: 14px !important;
+      text-align: center !important;
+      font-size: 13px !important;
+    }
+  }
+}
