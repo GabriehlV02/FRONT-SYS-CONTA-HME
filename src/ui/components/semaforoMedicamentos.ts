@@ -29,7 +29,12 @@ export function evaluarVencimiento(valor?: string | null, hoy = hoyEnBolivia()):
 
   const dias = Math.round((vencimientoMs - hoyMs) / diaEnMilisegundos);
   const vencido = dias < 0;
-  const color: ColorVencimiento = dias > 400 ? "verde" : dias > 150 ? "amarillo" : dias > 10 ? "rojo" : "azul";
+  const limite = (meses: number) => {
+    const [anio, mes, dia] = hoy.split("-").map(Number);
+    const ultimo = new Date(Date.UTC(anio, mes + meses, 0)).getUTCDate();
+    return Date.UTC(anio, mes - 1 + meses, Math.min(dia, ultimo));
+  };
+  const color: ColorVencimiento = vencido ? "azul" : vencimientoMs <= limite(6) ? "rojo" : vencimientoMs <= limite(24) ? "amarillo" : "verde";
   const etiqueta = color[0].toUpperCase() + color.slice(1);
   const detalle = vencido
     ? `vencido hace ${Math.abs(dias)} día${dias === -1 ? "" : "s"}`

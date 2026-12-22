@@ -6,13 +6,12 @@ const hoy = "2026-01-01";
 const fechaEnDias = (dias) => new Date(Date.parse(`${hoy}T00:00:00Z`) + dias * 86_400_000).toISOString().slice(0, 10);
 
 test("clasifica los límites de vencimiento en el tramo de mayor urgencia", () => {
-  assert.equal(evaluarVencimiento(fechaEnDias(401), hoy).color, "verde");
-  assert.equal(evaluarVencimiento(fechaEnDias(400), hoy).color, "amarillo");
-  assert.equal(evaluarVencimiento(fechaEnDias(151), hoy).color, "amarillo");
-  assert.equal(evaluarVencimiento(fechaEnDias(150), hoy).color, "rojo");
-  assert.equal(evaluarVencimiento(fechaEnDias(11), hoy).color, "rojo");
-  assert.equal(evaluarVencimiento(fechaEnDias(10), hoy).color, "azul");
-  assert.equal(evaluarVencimiento(fechaEnDias(0), hoy).color, "azul");
+  for (const [fecha, color] of [["2028-01-02", "verde"], ["2028-01-01", "amarillo"], ["2026-07-02", "amarillo"], ["2026-07-01", "rojo"], [hoy, "rojo"]]) {
+    assert.equal(evaluarVencimiento(fecha, hoy).color, color);
+  }
+  assert.equal(evaluarVencimiento("2027-02-28", "2026-08-31").color, "rojo");
+  assert.equal(evaluarVencimiento("2027-03-01", "2026-08-31").color, "amarillo");
+  assert.equal(evaluarVencimiento("2026-02-28", "2024-02-29").color, "amarillo");
 });
 
 test("marca como azul los lotes vencidos y conserva el indicador de vencido", () => {
