@@ -101,3 +101,51 @@
 .stock-bajo-barras i { width:20px; border-radius:3px 3px 0 0; }
 @media(max-width:850px) { .stock-bajo-filtros { grid-template-columns:repeat(2,minmax(0,1fr)); } .stock-bajo-resumen { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:480px) { .stock-bajo-filtros { grid-template-columns:minmax(0,1fr); } .stock-bajo-cabecera { flex-wrap:wrap; } .stock-bajo-dialogo { padding:14px; } .stock-bajo-paginacion { justify-content:center; } }
+
+@layer balance-visual {
+  @media screen {
+    #contenido-principal .stock-acciones, .stock-intervalo, .stock-valores {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    #contenido-principal .stock-acciones button, #contenido-principal .stock-intervalo button {
+      display: inline-flex !important; align-items: center; justify-content: center; gap: 6px;
+      min-height: 33px !important; height: auto !important; padding: 6px 10px !important;
+      border: 1px solid #c7daec !important; border-radius: 9px !important; cursor: pointer;
+      font-size: 13px !important; color: #174974 !important; background: white !important;
+      white-space: nowrap; font-weight: 600 !important;
+    }
+    #contenido-principal .stock-acciones .stock-grafica { background: #e5f1fc !important; }
+    #contenido-principal .stock-acciones button:hover,
+    #contenido-principal .stock-intervalo button[aria-pressed=true] { background: #184c7b !important; color: white !important; }
+    #contenido-principal .stock-bajo-dialogo {
+      container-type: inline-size;
+      margin: auto !important; width: min(960px,95vw) !important; max-height: 90dvh !important;
+      padding: clamp(14px,2vw,24px) !important; background: white !important;
+      color: #153453; overflow: auto; scrollbar-width: thin;
+    }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-filtros {
+      display: flex !important; flex-wrap: wrap; margin-block: 12px !important;
+    }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-filtros label { flex: 1 1 210px !important; }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-filtros button { width: auto !important; }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-cabecera h2 { font-size: 19px !important; }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-resumen dd { font-size: 22px !important; overflow-wrap: anywhere; }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-grafico {
+      background: #f7faff; border: 1px solid #dce7f1; padding: 16px 12px;
+      border-radius: 12px; gap: 10px; overflow-x: auto; scrollbar-color: #9cb8d2 #edf4fa;
+    }
+    #contenido-principal .stock-bajo-barras {
+      height: 135px; background: repeating-linear-gradient(to top,transparent 0 32px,#dde9f4 32px 33px);
+    }
+    #contenido-principal .stock-bajo-columna { flex: 1 0 124px; }
+    #contenido-principal .stock-bajo-columna small { font-size: 12px !important; }
+    #contenido-principal .stock-bajo-barras i { width: 24px; border-radius: 5px 5px 0 0; }
+    .stock-valores { justify-content: center; margin-top: 5px; font-weight: 650; font-size: 13px; }
+    .stock-valores span:first-child { color: #155b8c; }
+    .stock-valores span:last-child { color: #9c4b16; }
+    .stock-bajo-periodos summary { cursor: pointer; color: #174974; padding: 12px 0; font-weight: 600; }
+    @container (max-width: 620px) {
+      #contenido-principal .stock-bajo-dialogo .stock-bajo-resumen { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+    }
+  }
+}

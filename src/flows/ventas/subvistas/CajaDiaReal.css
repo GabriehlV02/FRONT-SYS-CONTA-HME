@@ -5,3 +5,94 @@
 .caja-dia-detalle > p { margin: 0; line-height: 1.5; color: #456575; }
 .caja-dia-detalle-items article { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #dce8ea; }
 .caja-dia-detalle-items small { display: block; margin-top: 3px; color: #68818d; }
+
+#balance-caja {
+  --tinta: #153455;
+  --linea: #dce7ef;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 12px;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+#balance-caja :is(.balance-barra,.balance-acciones,.balance-periodo,.balance-cierres,.caja-dia-resumen h3) {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+}
+#balance-caja .balance-acciones { margin-left: auto; }
+#balance-caja .balance-periodo { background: #edf3f8; padding: 4px; border-radius: 12px; gap: 2px; }
+#balance-caja :is(.balance-barra,.caja-dia-vacio) button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 14px !important; border-radius: 9px !important; min-height: 38px;
+  font-family: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+  color: #245681 !important; background: transparent !important; border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+#balance-caja .balance-acciones button { border-color: #cbdcea !important; }
+#balance-caja .balance-barra button[aria-pressed=true] {
+  background: white !important; color: #0b467c !important; box-shadow: 0 2px 6px #17396220 !important;
+}
+#balance-caja .balance-acciones .primario { background: #183d69 !important; color: white !important; }
+#balance-caja :is(.balance-barra,.caja-dia-vacio) button:enabled:hover { background: #12669a !important; color: white !important; }
+#balance-caja button:disabled { opacity: .5; cursor: default; }
+#balance-caja :focus-visible { outline: 3px solid #459ccf; outline-offset: 2px; }
+#balance-caja .caja-dia-filtros {
+  display: grid !important; grid-template-columns: repeat(4,minmax(0,1fr));
+  background: #f5f8fb !important; border: 1px solid var(--linea); padding: 14px 16px;
+}
+#balance-caja .caja-dia-filtros label { min-width: 0; text-transform: none !important; font-size: 13px !important; }
+#balance-caja .caja-dia-filtros :is(input,select) {
+  width: 100%; min-width: 0; height: 42px !important; min-height: 42px !important;
+  background: white !important; font-size: 14px !important; border-radius: 9px !important;
+}
+#balance-caja select { appearance: auto !important; }
+#balance-caja :is(.caja-dia-kpis article,.caja-dia-resumen section,.caja-dia-listado) {
+  border: 1px solid var(--linea) !important; border-radius: 15px !important;
+  box-shadow: 0 4px 14px #20395208 !important; padding: 18px !important; overflow-wrap: anywhere;
+}
+#balance-caja .caja-dia-kpis article { --tono: #1467ac; gap: 13px; min-width: 0; }
+#balance-caja .caja-dia-kpis article:nth-child(3) { --tono: #7153b5; }
+#balance-caja .caja-dia-kpis article:nth-child(4) { --tono: #316b99; }
+#balance-caja .caja-dia-kpis span {
+  flex: none; width: 42px; height: 42px; border-radius: 13px;
+  background: color-mix(in srgb,var(--tono) 10%,white) !important; color: var(--tono) !important;
+}
+#balance-caja .caja-dia-kpis small { color: #516980 !important; font-size: 13px !important; text-transform: none !important; }
+#balance-caja .caja-dia-kpis strong { font-size: clamp(19px,2cqi,26px) !important; font-weight: 700 !important; letter-spacing: -.03em; }
+#balance-caja .caja-dia-kpis article:nth-child(2) { background: linear-gradient(115deg,#143259,#145986) !important; }
+#balance-caja .caja-dia-kpis article:nth-child(2) :is(strong,small,span,svg) { color: white !important; }
+#balance-caja .caja-dia-kpis article:nth-child(2) span { background: #ffffff24 !important; }
+#balance-caja .caja-dia-columnas { display: grid; grid-template-columns: minmax(0,1fr) minmax(270px,25%); gap: 16px; }
+#balance-caja .caja-dia-resumen h3 { font-size: 16px !important; }
+#balance-caja .caja-dia-resumen svg { color: #316b99; }
+#balance-caja .caja-dia-resumen article { flex-wrap: wrap; }
+#balance-caja progress { width: 100%; height: 7px; accent-color: #316b99; }
+#balance-caja .caja-dia-tabla { max-height: 55vh; border-radius: 9px; }
+#balance-caja .caja-dia-fila {
+  grid-template-columns: 1.1fr 1fr 1.2fr 1.4fr .9fr 1fr 44px !important;
+  min-width: 770px; font-size: 13px !important;
+}
+#balance-caja .caja-dia-fila.encabezado {
+  position: sticky; top: 0; z-index: 1; background: #edf4fa !important; text-transform: none !important;
+}
+#balance-caja .encabezado span { color: #365671 !important; border: none !important; }
+#balance-caja .caja-dia-fila > :nth-child(6) { text-align: right; }
+#balance-caja .caja-dia-fila:not(.encabezado):hover { background: #f3faff !important; }
+#balance-caja .caja-dia-vacio { display: grid; justify-items: center; gap: 8px; padding: 30px 8px; text-align: center; font-size: 14px; }
+#balance-caja .caja-dia-vacio svg { color: #2272a5; background: #edf6fd; padding: 12px; box-sizing: content-box; border-radius: 50%; }
+#balance-caja .caja-dia-vacio strong { color: var(--tinta); font-size: 16px; }
+#balance-caja .balance-cierres { padding: 16px; background: #f5f8fb; border-radius: 12px; font-size: 14px; }
+#balance-caja .balance-cierres span { color: #506780; }
+@container (max-width: 1080px) {
+  #balance-caja .caja-dia-columnas { grid-template-columns: minmax(0,1fr); }
+  #balance-caja .caja-dia-resumen { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container (max-width: 820px) {
+  #balance-caja :is(.caja-dia-kpis,.caja-dia-filtros) { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  #balance-caja .balance-acciones { margin-left: 0; }
+}
+@container (max-width: 540px) {
+  #balance-caja :is(.caja-dia-resumen,.caja-dia-filtros) { grid-template-columns: minmax(0,1fr) !important; }
+  #balance-caja .caja-dia-kpis article { padding: 12px !important; flex-direction: column; align-items: start; }
+  #balance-caja .balance-barra button { padding: 8px !important; font-size: 12px !important; }
+}

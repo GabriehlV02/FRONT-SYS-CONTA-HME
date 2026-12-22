@@ -1,4 +1,4 @@
-﻿import { HorizontalSubvistaNav } from '@ui/components/HorizontalSubvistaNav';
+import { HorizontalSubvistaNav } from '@ui/components/HorizontalSubvistaNav';
 import { BotonSubvista } from '@ui/components/BotonSubvista';
 
 export type SubvistaAdquisiciones = 'cargado' | 'comprobante';
@@ -48,14 +48,14 @@ export function TraspasosNavegacion({
       ariaLabel="Subvistas de Traspasos"
     >
       <BotonSubvista
-        nombre="Notas de envio"
+        nombre="Notas de envío"
         icono="fileText"
         activa={activa === 'notas-envio'}
         onSeleccionar={() => onSeleccionar('notas-envio')}
         claseIcono="movimientos-subvista-icono"
       />
       <BotonSubvista
-        nombre="Recepcion"
+        nombre="Recepción"
         icono="check"
         activa={activa === 'recepcion'}
         onSeleccionar={() => onSeleccionar('recepcion')}

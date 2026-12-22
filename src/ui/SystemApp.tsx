@@ -3,6 +3,7 @@ import Icon from './components/Icon';
 import { useMemo } from 'react';
 import { Login } from './components/Login';
 import { Sidebar } from './components/Sidebar';
+import { BarraContable } from './components/BarraContable';
 import type { AuthSession, SystemConfig } from './types';
 import { cerrarSesion, recuperarSesion } from './auth';
 
@@ -314,7 +315,11 @@ export function SystemApp({ config }: { config: SystemConfig }) {
     <a className="saltar-contenido" href="#contenido-principal">Ir al contenido principal</a>
     <Sidebar config={visibleConfig} active={active} open={open} collapsed={collapsed} onSelect={select} onClose={closeMenu} onLogout={logout} loggingOut={loggingOut} onToggleCollapse={() => setCollapsed(value => !value)}/>
     <div className="sistema-cuerpo" inert={open}>
-      <button ref={menuButton} className="contable-menu-movil" type="button" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open} aria-controls="system-sidebar"><Icon name="menu" size={20} /></button>
+      <BarraContable modules={modules} selected={selected} session={session} onSelect={select} onLogout={logout} loggingOut={loggingOut}>
+        <button className="balance-plegar" type="button" onClick={() => setCollapsed(value => !value)}
+          aria-label={collapsed ? 'Expandir menú' : 'Plegar menú'} aria-expanded={!collapsed} aria-controls="system-sidebar"><Icon name="menu" size={20}/></button>
+        <button ref={menuButton} className="balance-abrir" type="button" onClick={() => setOpen(true)} aria-label="Abrir menú" aria-expanded={open} aria-controls="system-sidebar"><Icon name="menu" size={20}/></button>
+      </BarraContable>
       <main className="area-trabajo" id="contenido-principal" tabIndex={-1}><div className="content-limit">
         {sessionError && <p className="login-error" role="alert">{sessionError}</p>}
         {!moduleContent && <div className="pagina-cabecera"><div><p>{config.category}</p><h2>{active === 'resumen' ? config.dashboardTitle : selected.name}</h2><small>{selected.description}</small></div></div>}

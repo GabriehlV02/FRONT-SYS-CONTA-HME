@@ -1,4 +1,4 @@
-﻿import { AvisoTemporal } from '@ui/components/AvisoTemporal';
+import { AvisoTemporal } from '@ui/components/AvisoTemporal';
 import Icon from '@ui/components/Icon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -128,27 +128,67 @@ export function ItemsGeneralView({ puedeGestionar = false }: { puedeGestionar?: 
   const esFormularioItem = modal === 'crear' || modal === 'editar' || detalle;
   const titulo = modal === 'crear' ? 'Registrar ítem comercial' : modal === 'editar' ? 'Editar ítem comercial' : detalle ? 'Detalle del ítem' : modal === 'lote' ? (loteSeleccionado ? 'Editar lote' : 'Registrar lote') : 'Lotes del ítem';
   const botones = (item: Item) => <div className="productos-base-acciones"><button onClick={event => abrir('detalle', event.currentTarget, item)} aria-label={'Ver ' + item.nombre_comercial}>Ver</button>{item.id > 0 && <><button onClick={event => abrir('lotes', event.currentTarget, item)} aria-label={'Lotes de ' + item.nombre_comercial}>Lotes ({item.lotes.length})</button>{puedeGestionar && <button disabled={!opcionesListas} onClick={event => abrir('editar', event.currentTarget, item)} aria-label={'Editar ' + item.nombre_comercial}>Editar</button>}</>}</div>;
+  const filtrado = Boolean(buscar || grupo || estado);
+  const limpiar = () => {
+    setBuscar('');
+    setGrupo('');
+    setEstado('');
+    setNumero(1);
+  };
+  const faltantes = [
+    !opciones.productos.some(p => p.estado === 'ACTIVO') && 'un agrupador activo en Productos e insumos',
+    !opciones.unidades.some(u => u.activo) && 'una unidad activa en Configuración admin',
+  ].filter(Boolean);
+  const ayuda = puedeGestionar && opcionesListas && faltantes.length
+    ? 'Para registrar un ítem, crea ' + faltantes.join(' y ') + '.'
+    : '';
   const paginacion = <nav className="productos-base-paginacion" aria-label="Paginación de ítems"><button disabled={cargando || numero <= 1} onClick={() => setNumero(1)}>Primera</button><button disabled={cargando || numero <= 1} onClick={() => setNumero(valor => valor - 1)}>Anterior</button><span>Página {pagina.current_page} de {pagina.last_page}</span><button disabled={cargando || numero >= pagina.last_page} onClick={() => setNumero(valor => valor + 1)}>Siguiente</button><button disabled={cargando || numero >= pagina.last_page} onClick={() => setNumero(pagina.last_page)}>Última</button></nav>;
 
   return <div className="inventario-contenido productos-base items-general">
-    <div className="inventario-filtros"><label className="items-general-busqueda"><Icon name="search" size={17} /><input type="search" aria-label="Buscar ítem, genérico, marca o lote" placeholder="Buscar ítem, código, genérico, marca o lote" value={buscar} onChange={event => { setBuscar(event.target.value); setNumero(1); }} /></label>
+    <header className="catalogo-titulo"><h2>Ítems comerciales</h2>
+      {!cargando && !error && <span className="inventario-contador">{pagina.total}</span>}
+      {puedeGestionar && <button type="button" className="inventario-nuevo items-general-registrar" disabled={!opcionesListas} onClick={event => abrir('crear', event.currentTarget)}><Icon name="plus" size={16}/> Nuevo ítem</button>}
+    </header>
+    <div className="catalogo-consulta"><label className="items-general-busqueda"><Icon name="search" size={17} /><input type="search" aria-label="Buscar ítem, código, genérico, marca o lote" placeholder="Buscar ítem, código o lote" value={buscar} onChange={event => { setBuscar(event.target.value); setNumero(1); }} /></label>
       <select aria-label="Filtrar por agrupador" value={grupo} onChange={event => { setGrupo(event.target.value); setNumero(1); }}><option value="">Todos los agrupadores</option>{grupos.map(grupo => <option key={grupo.id} value={grupo.id}>{grupo.codigo} · {grupo.nombre}</option>)}</select>
       <select aria-label="Filtrar estado" value={estado} onChange={event => { setEstado(event.target.value); setNumero(1); }}><option value="">Todos los estados</option><option value="ACTIVO">Activo</option><option value="INACTIVO">Inactivo</option></select>
-      <select aria-label="Ordenar ítems" value={orden} onChange={event => { setOrden(event.target.value); setNumero(1); }}><option value="nombre_comercial">Nombre comercial</option><option value="id">Código</option><option value="marca">Marca</option><option value="precio_1">Precio 1</option><option value="precio_2">Precio 2</option><option value="precio_3">Precio 3</option></select>
-      <select aria-label="Dirección del orden" value={direccion} onChange={event => { setDireccion(event.target.value); setNumero(1); }}><option value="asc">Ascendente</option><option value="desc">Descendente</option></select>
-      {puedeGestionar && <button type="button" className="inventario-nuevo items-general-registrar" disabled={!opcionesListas} onClick={event => abrir('crear', event.currentTarget)}>+ Registro de ítem</button>}
+      {filtrado && <button type="button" onClick={limpiar}><Icon name="close" size={14}/> Limpiar</button>}
     </div>
     {(error || errorOpciones) && <p role="alert" className="productos-base-error">{error || errorOpciones} <button onClick={() => setRecarga(valor => valor + 1)}>Reintentar</button></p>}
-    {opcionesListas && puedeGestionar && (!opciones.productos.length || !opciones.unidades.length) && <p className="items-general-ayuda">Primero registra un agrupador activo en Productos e insumos y una unidad de medida en Configuración admin.</p>}
     <AvisoTemporal mensaje={mensaje} />
-    <div className="productos-base-resumen"><span className="inventario-contador">{pagina.total} ítems comerciales</span><span>{cargando ? 'Cargando…' : `${pagina.from || 0}–${pagina.to || 0} de ${pagina.total}`}</span><div className="items-general-vistas" role="group" aria-label="Vista de ítems"><button type="button" aria-pressed={vista === 'lista'} onClick={() => setVista('lista')}>Lista</button><button type="button" aria-pressed={vista === 'galeria'} onClick={() => setVista('galeria')}>Galería</button></div><label>Por página <select value={filas} onChange={event => { setFilas(Number(event.target.value)); setNumero(1); }}><option>20</option><option>50</option><option>100</option></select></label></div>
-    {!cargando && !error && pagina.data.length === 0 && <p className="items-general-vacio">{buscar || grupo || estado ? 'No hay ítems que coincidan con los filtros.' : 'Todavía no hay ítems comerciales. Registra el primero y vincúlalo a su agrupador.'}</p>}
-    {vista === 'galeria' ? <div className="items-general-galeria" aria-busy={cargando}>{pagina.data.map(item => <article key={item.id} className="item-comercial-card">
+    {cargando && <p role="status">Cargando ítems…</p>}
+    {!cargando && !error && !pagina.data.length && <div className="catalogo-vacio" role="status">
+      <span><Icon name={filtrado ? 'search' : 'package'} size={24}/></span>
+      <div>
+        <strong>{filtrado ? 'Sin coincidencias' : 'Aún no hay ítems comerciales'}</strong>
+        <p>{filtrado ? 'Prueba con otro término o limpia los filtros.' :
+          ayuda || (puedeGestionar ? 'Usa «Nuevo ítem» para registrar el primero.' : 'Los ítems aparecerán aquí cuando se registren.')}</p>
+      </div>
+    </div>}
+    {pagina.data.length > 0 && <>
+      {ayuda && <p className="items-general-ayuda">{ayuda}</p>}
+      <div className="catalogo-opciones">
+        <div className="items-general-vistas" role="group" aria-label="Vista de ítems">
+          <button type="button" aria-pressed={vista === 'lista'} onClick={() => setVista('lista')}><Icon name="menu" size={15}/> Lista</button>
+          <button type="button" aria-pressed={vista === 'galeria'} onClick={() => setVista('galeria')}><Icon name="image" size={15}/> Galería</button>
+        </div>
+        <label>Ordenar por
+      <select aria-label="Ordenar ítems" value={orden} onChange={event => { setOrden(event.target.value); setNumero(1); }}><option value="nombre_comercial">Nombre comercial</option><option value="id">Código</option><option value="marca">Marca</option><option value="precio_1">Precio 1</option><option value="precio_2">Precio 2</option><option value="precio_3">Precio 3</option></select>
+        </label>
+      <select aria-label="Dirección del orden" value={direccion} onChange={event => { setDireccion(event.target.value); setNumero(1); }}><option value="asc">Ascendente</option><option value="desc">Descendente</option></select>
+        <label>Por página
+          <select value={filas} onChange={event => { setFilas(Number(event.target.value)); setNumero(1); }}>
+            <option>20</option><option>50</option><option>100</option>
+          </select>
+        </label>
+      </div>
+    </>}
+    {vista === 'galeria' && pagina.data.length > 0 ? <div className="items-general-galeria" aria-busy={cargando}>{pagina.data.map(item => <article key={item.id} className="item-comercial-card">
       <header className="item-card-cabecera"><span className="item-card-codigo">{item.codigo}</span><span className={'item-card-estado ' + (item.estado === 'ACTIVO' ? 'activo' : 'inactivo')}>{item.estado === 'ACTIVO' ? 'Activo' : 'Inactivo'}</span></header>
       <div className="item-card-identidad"><h3>{item.nombre_comercial}</h3></div>
       <footer className="item-card-acciones">{botones(item)}</footer>
     </article>)}</div> : pagina.data.length > 0 && <div className="productos-base-tabla items-general-lista" aria-busy={cargando} tabIndex={0} aria-label="Lista de ítems comerciales; desplázate horizontalmente para ver todas las columnas"><table><thead><tr><th scope="col">Código</th><th scope="col">Ítem comercial</th><th scope="col">Agrupador</th><th scope="col">Marca / laboratorio</th><th scope="col">Presentación</th><th scope="col">Unidad</th><th scope="col">Precio 1</th><th scope="col">Precio 2</th><th scope="col">Precio 3</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead><tbody>{pagina.data.map(item => <tr key={item.id}><td>{item.codigo}</td><td><strong>{item.nombre_comercial}</strong>{item.codigo_barras && <small>Código de barras: {item.codigo_barras}</small>}</td><td>{item.producto_base.nombre}<small>{item.producto_base.codigo}</small></td><td>{item.marca || 'Sin registrar'}</td><td>{item.presentacion || 'Sin registrar'}</td><td>{item.unidad.nombre}</td><td>{dinero(item.precio_1)}</td><td>{dinero(item.precio_2)}</td><td>{dinero(item.precio_3)}</td><td><span className={'item-card-estado ' + (item.estado === 'ACTIVO' ? 'activo' : 'inactivo')}>{item.estado === 'ACTIVO' ? 'Activo' : 'Inactivo'}</span></td><td>{botones(item)}</td></tr>)}</tbody></table></div>}
-    {paginacion}
+    {(pagina.last_page > 1 || numero > 1) && paginacion}
     {modal && createPortal(<div className="inventario-modal-fondo items-general-modal-fondo"><div ref={dialogo} className="inventario-modal productos-base-modal items-general-modal" role="dialog" aria-modal="true" aria-labelledby="item-titulo" onKeyDown={event => {
       if (event.key === 'Escape') { event.preventDefault(); cerrar(); }
       if (event.key === 'Tab') {
