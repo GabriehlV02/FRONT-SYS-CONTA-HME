@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@ui/components/Icon";
 import PaginacionTabla from "@ui/components/PaginacionTabla";
 import {
@@ -189,7 +189,12 @@ export function TraspasosView({ activeId, onNavigate }: { activeId?: string; onN
   const paginaTablaActual = Math.min(paginaTabla, totalPaginasTabla);
   const listaPagina = lista.slice((paginaTablaActual - 1) * filasTabla, paginaTablaActual * filasTabla);
   const esDevolucion = subvista === "devoluciones";
-  const mostrarCabecera = Boolean(subvista === "notas-envio" || subvista === "devoluciones");
+  const permiteRegistro = subvista === "notas-envio" || esDevolucion;
+  const [detalle, setDetalle] = useState<Movimiento | null>(null);
+  const dialogo = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (detalle) dialogo.current?.showModal();
+  }, [detalle]);
   const titulo =
     subvista === "notas-envio"
       ? "Notas de envío"
@@ -318,18 +323,18 @@ export function TraspasosView({ activeId, onNavigate }: { activeId?: string; onN
     <>
       <TraspasosNavegacion activa={subvista} onSeleccionar={seleccionarSubvista} />
       <div className="movimientos-contenido traspasos-contenido">
-        {mostrarCabecera && <header className="traspasos-cabecera">
+        <header className="traspasos-cabecera">
           <div>
             <h2>{titulo}</h2>
             <p>
               {subvista === "recepcion"
                 ? "Confirma únicamente los traspasos que ya llegaron al almacén destino."
-                : esDevolucion
+                : subvista === "documentos" ? "Consulta los envíos y devoluciones entre almacenes." : esDevolucion
                   ? "Registra medicamentos o insumos devueltos entre almacenes."
                   : "Registra y consulta los productos enviados entre almacenes."}
             </p>
           </div>
-          {subvista !== "recepcion" && (
+          {permiteRegistro && (
             <button
               className="traspasos-nuevo"
               type="button"
@@ -339,7 +344,7 @@ export function TraspasosView({ activeId, onNavigate }: { activeId?: string; onN
               {esDevolucion ? "Registrar devolución" : "Nuevo traspaso"}
             </button>
           )}
-        </header>}
+        </header>
         <PaginacionTabla total={lista.length} filas={filasTabla} pagina={paginaTablaActual} totalPaginas={totalPaginasTabla} onFilas={(cantidad) => { setFilasTabla(cantidad); setPaginaTabla(1); }} onPagina={setPaginaTabla} />
         <div className="traspasos-tabla" role="table" aria-label={titulo}>
           <div className="traspasos-fila traspasos-head" role="row">
@@ -352,7 +357,7 @@ export function TraspasosView({ activeId, onNavigate }: { activeId?: string; onN
             <span>Acciones</span>
           </div>
           {lista.length === 0 ? (
-            <p className="traspasos-vacio">No hay registros para mostrar.</p>
+            <p className="traspasos-vacio"><Icon name="fileText" size={22}/>{subvista === "recepcion" ? "No hay envíos pendientes de recepción." : "No hay registros para mostrar."}</p>
           ) : (
             listaPagina.map((movimiento) => (
               <article
@@ -374,8 +379,8 @@ export function TraspasosView({ activeId, onNavigate }: { activeId?: string; onN
                       .join(" · ")}
                   </small>
                 </span>
-                <span>{movimiento.origen}</span>
-                <span>{movimiento.destino}</span>
+                <span>{dividirUbicacion(movimiento.origen).almacen}<small>{dividirUbicacion(movimiento.origen).sucursal}</small></span>
+                <span>{dividirUbicacion(movimiento.destino).almacen}<small>{dividirUbicacion(movimiento.destino).sucursal}</small></span>
                 <div className="traspasos-estado-celda"><span
                   className={`traspasos-estado ${movimiento.estado === "Recibido" ? "recibido" : ""}`}
                 >
@@ -391,7 +396,7 @@ export function TraspasosView({ activeId, onNavigate }: { activeId?: string; onN
                       <Icon name="check" size={15} /> Confirmar llegada
                     </button>
                   ) : (
-                    <button className="traspasos-ver" type="button">
+                    <button className="traspasos-ver" type="button" onClick={() => setDetalle(movimiento)} aria-label={'Ver detalle de ' + movimiento.id}><Icon name="eye" size={15}/>
                       Ver detalle
                     </button>
                   )}
@@ -401,6 +406,20 @@ export function TraspasosView({ activeId, onNavigate }: { activeId?: string; onN
           )}
         </div>
       </div>
+      <dialog className="envio-detalle" ref={dialogo} aria-labelledby="envio-titulo" onClose={() => setDetalle(null)}>
+        {detalle && <>
+          <header>
+            <h2 id="envio-titulo">{detalle.tipo} · {detalle.id}</h2>
+            <button type="button" aria-label="Cerrar detalle" onClick={() => dialogo.current?.close()}><Icon name="close" size={18}/></button>
+          </header>
+          <p>{detalle.fecha} · {detalle.estado}</p>
+          <div className="envio-ruta"><span>{detalle.origen}</span><Icon name="arrowRight" size={18}/><span>{detalle.destino}</span></div>
+          {detalle.lineas.map(linea => <article key={linea.id}>
+            <div><strong>{linea.producto}</strong><small>{linea.codigo} · Lote {linea.lote}</small></div>
+            <b>{linea.cantidad} {linea.unidad}</b>
+          </article>)}
+        </>}
+      </dialog>
       {recepcionActiva && <div className="traspasos-modal-fondo" role="presentation" onMouseDown={() => setRecepcionActiva(null)}>
         <section className="traspasos-modal traspasos-recepcion-modal" role="dialog" aria-modal="true" aria-labelledby="recepcion-titulo" onMouseDown={(event) => event.stopPropagation()}>
           <header><div><span>RECEPCIÓN DE STOCK</span><h2 id="recepcion-titulo">Verificar envío {recepcionActiva.id}</h2></div><button type="button" aria-label="Cerrar recepción" onClick={() => setRecepcionActiva(null)}><Icon name="close" size={18} /></button></header>

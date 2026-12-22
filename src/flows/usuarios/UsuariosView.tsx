@@ -39,10 +39,10 @@ export function UsuariosView({
   return (
     <section className="usuarios-vista">
       <UsuariosNavegacion activa={subvista} onSeleccionar={seleccionarSubvista} />
-      {subvista !== 'usuarios' && <EncabezadoVista
-        titulo={subvista === 'pacientes-usuarios' ? 'Registro de pacientes' : subvista === 'especialidades' ? 'Especialidades' : 'Roles y permisos'}
-        descripcion={subvista === 'pacientes-usuarios' ? 'Registra y consulta los pacientes compartidos con el sistema clínico.' : subvista === 'especialidades' ? 'Consulta y administra las especialidades del personal de salud.' : 'Define qué puede consultar y gestionar cada usuario del sistema.'}
-        icono={subvista === 'roles-permisos' ? 'userCheck' : 'users'}
+      {(subvista === 'pacientes-usuarios' || subvista === 'especialidades') && <EncabezadoVista
+        titulo={subvista === 'pacientes-usuarios' ? 'Registro de pacientes' : 'Especialidades'}
+        descripcion={subvista === 'pacientes-usuarios' ? 'Registra y consulta los pacientes compartidos con el sistema clínico.' : 'Consulta y administra las especialidades del personal de salud.'}
+        icono="users"
       />}
       {subvista === 'usuarios' && (permisos.includes('USUARIOS_VER') ? <ListadoUsuariosView puedeCrear={permisos.includes('USUARIOS_CREAR')} /> : <p role="status">No tienes permiso para consultar usuarios.</p>)}
       {subvista === 'pacientes-usuarios' && (permisos.includes('USUARIOS_VER') ? <PacientesUsuariosView puedeCrear={permisos.includes('USUARIOS_CREAR')} /> : <p role="status">No tienes permiso para consultar pacientes.</p>)}

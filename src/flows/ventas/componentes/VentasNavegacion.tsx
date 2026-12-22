@@ -30,7 +30,7 @@ export function VentasNavegacion({ activa, onSeleccionar }: Props) {
         claseIcono=""
       />
       <BotonSubvista
-        nombre="Caja del dia"
+        nombre="Caja del día"
         icono="cash"
         activa={activa === 'caja-dia'}
         onSeleccionar={() => onSeleccionar('caja-dia')}

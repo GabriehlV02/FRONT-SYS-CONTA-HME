@@ -679,7 +679,7 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
     setEdicionRegistro(null);
   }
 
-  const controlesSuperiores = (
+  const controlesSuperiores = productosFiltrados.length > 0 && (
     <div className="inventario-paginacion inventario-paginacion-superior">
       <span className="inventario-contador">
         {productosFiltrados.length} {nombreElementos}
