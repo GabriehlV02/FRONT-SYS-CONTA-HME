@@ -1,3 +1,22 @@
+.sistema-contable .inventario-admin-distribucion { display: grid; grid-template-columns: 285px minmax(0, 1fr); gap: 20px; align-items: start; }
+.sistema-contable .inventario-admin-menu { display: grid; gap: 5px; padding: 12px; border: 1px solid #d2e2e9; border-radius: 12px; background: #fff; }
+.sistema-contable .inventario-admin-menu > h2 { padding: 6px 10px 12px; font-size: 15px; color: #123c58; }
+.sistema-contable .inventario-admin .inventario-admin-menu > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; text-align: left; color: #123c58; }
+.sistema-contable .inventario-admin-menu button > span:last-child { display: grid; gap: 5px; }
+.sistema-contable .inventario-admin-menu strong { font-size: 13px; line-height: 1.4; }
+.sistema-contable .inventario-admin-menu small { font-size: 12px; color: #648296; }
+.sistema-contable .inventario-admin .inventario-admin-menu > button:hover { background: #f3f9fc; }
+.sistema-contable .inventario-admin .inventario-admin-menu > button.seleccionada { background: #eaf6fc; border-color: #8bc9e2; }
+.sistema-contable .inventario-admin-menu-icono { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border: 1px solid #c9e5f2; border-radius: 9px; background: #f0f9fe; color: #0066ad; }
+.sistema-contable .inventario-admin-menu > button:focus-visible { outline: 3px solid #69b9df; outline-offset: 1px; }
+.sistema-contable .inventario-admin-panel { min-width: 0; }
+.sistema-contable .inventario-admin-seleccionar { display: grid; justify-items: center; align-content: center; min-height: 380px; box-sizing: border-box; padding: 32px; border: 1px dashed #bfd7e4; border-radius: 12px; text-align: center; background: #f8fcfe; color: #648296; }
+.sistema-contable .inventario-admin-seleccionar h2 { margin-top: 18px; color: #123c58; }
+.sistema-contable .inventario-admin-seleccionar p { max-width: 380px; font-size: 13px; line-height: 1.6; }
+.sistema-contable .inventario-admin-panel-cabecera { padding: 20px 16px 4px; }
+.sistema-contable .inventario-admin-panel-cabecera p { margin: 6px 0; color: #648296; font-size: 12px; }
+@media (max-width: 900px) { .sistema-contable .inventario-admin-distribucion { grid-template-columns: minmax(0, 1fr); } .sistema-contable .inventario-admin-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sistema-contable .inventario-admin-menu > h2 { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .sistema-contable .inventario-admin-menu { grid-template-columns: minmax(0, 1fr); } }
 .sistema-contable .inventario-admin-recuadros {
   gap: 8px !important;
 }
@@ -134,6 +153,17 @@
 
 .sistema-contable .inventario-admin .inventario-admin-tabla-contenedor {
   padding: 0;
+  max-height: min(520px, 55dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.sistema-contable .inventario-admin .inventario-admin-tabla-configuracion thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #eaf1f8;
 }
 
 .sistema-contable .inventario-admin .inventario-admin-tabla-configuracion :is(th, td) {

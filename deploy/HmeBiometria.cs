@@ -7,10 +7,17 @@ using System.Threading;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Security.Principal;
+using System.Diagnostics;
 using System.Web.Script.Serialization;
 
 public class HmeBiometria
 {
+    const uint WinBioTypeFingerprint = 8;
+    const uint WinBioPoolPrivate = 2;
+    const uint WinBioFlagBasic = 0x00010000;
+    const uint WinBioFlagRaw = 0x00000001;
+    const byte WinBioDataFlagRaw = 0x20;
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct Unit
     {
@@ -38,11 +45,157 @@ public class HmeBiometria
     [DllImport("winbio.dll")] static extern int WinBioEnrollCommit(uint session, out Identity identity, out byte isNew);
     [DllImport("winbio.dll")] static extern int WinBioEnrollDiscard(uint session);
     [DllImport("winbio.dll")] static extern int WinBioIdentify(uint session, out uint unit, out Identity identity, out byte finger, out uint reject);
+    [DllImport("winbio.dll")] static extern int WinBioCaptureSample(uint session, byte purpose, byte flags, out uint unit, out IntPtr sample, out UIntPtr size, out uint reject);
+
+    public sealed class BloqueBir
+    {
+        public string nombre;
+        public uint bytes, desplazamiento;
+    }
+
+    public static BloqueBir[] AnalizarBir(byte[] muestra)
+    {
+        if (muestra == null || muestra.Length < 32 || muestra.Length > 4194304) throw new InvalidDataException("Tamano BIR no valido.");
+        string[] nombres = { "cabecera", "estandar", "fabricante", "firma" };
+        var bloques = new BloqueBir[4];
+        for (int i = 0; i < bloques.Length; i++)
+        {
+            uint size = BitConverter.ToUInt32(muestra, i * 8), offset = BitConverter.ToUInt32(muestra, i * 8 + 4);
+            if ((size == 0 && offset != 0) || (size > 0 && (offset < 32 || (ulong)offset + size > (ulong)muestra.Length)))
+                throw new InvalidDataException("Bloque BIR fuera de limites: " + nombres[i]);
+            bloques[i] = new BloqueBir { nombre = nombres[i], bytes = size, desplazamiento = offset };
+            for (int j = 0; j < i; j++)
+            {
+                if (size > 0 && bloques[j].bytes > 0 && (ulong)offset < (ulong)bloques[j].desplazamiento + bloques[j].bytes
+                    && (ulong)bloques[j].desplazamiento < (ulong)offset + size)
+                    throw new InvalidDataException("Bloques BIR superpuestos.");
+            }
+        }
+        if (bloques[0].bytes == 0 || bloques[0].desplazamiento != 32) throw new InvalidDataException("Falta la cabecera BIR estandar.");
+        return bloques;
+    }
+
+    public static void GuardarMuestraProtegida(byte[] muestra, string destino)
+    {
+        var bloques = AnalizarBir(muestra);
+        byte[] protegida = ProtectedData.Protect(muestra, null, DataProtectionScope.CurrentUser);
+        try
+        {
+            using (var archivo = new FileStream(destino, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                archivo.Write(protegida, 0, protegida.Length);
+            Console.WriteLine("Muestra cifrada guardada: " + destino);
+            Console.WriteLine(Json.Serialize(new { formato = "WINBIO_BIR", bytes = muestra.Length, bloques = bloques, comparacionImplementada = false }));
+        }
+        finally { Array.Clear(protegida, 0, protegida.Length); }
+    }
+
+    public static int CompararMuestras(string carpeta)
+    {
+        var inicio = new ProcessStartInfo("docker", "run --pull never --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 64 --memory 512m --cpus 2 -i hme-biometria-evaluacion:local");
+        inicio.UseShellExecute = false;
+        inicio.CreateNoWindow = true;
+        inicio.RedirectStandardInput = true;
+        inicio.RedirectStandardOutput = true;
+        inicio.RedirectStandardError = true;
+        using (var proceso = Process.Start(inicio))
+        {
+            var salida = proceso.StandardOutput.ReadToEndAsync();
+            var errores = proceso.StandardError.ReadToEndAsync();
+            try
+            {
+                foreach (string nombre in new[] { "A1", "A2", "A3", "B1", "B2", "B3" })
+                {
+                    byte[] muestra = ProtectedData.Unprotect(File.ReadAllBytes(Path.Combine(carpeta, nombre + ".bir.dpapi")), null, DataProtectionScope.CurrentUser);
+                    try
+                    {
+                        AnalizarBir(muestra);
+                        var longitud = BitConverter.GetBytes((uint)muestra.Length);
+                        proceso.StandardInput.BaseStream.Write(longitud, 0, longitud.Length);
+                        proceso.StandardInput.BaseStream.Write(muestra, 0, muestra.Length);
+                    }
+                    finally { Array.Clear(muestra, 0, muestra.Length); }
+                }
+            }
+            finally { proceso.StandardInput.Close(); }
+            proceso.WaitForExit();
+            if (proceso.ExitCode != 0) throw new Exception("El motor rechazo la evaluacion: " + errores.Result);
+            var informe = Json.Deserialize<Dictionary<string, object>>(salida.Result);
+            if (informe == null || !informe.ContainsKey("autoriza_login") || !object.Equals(informe["autoriza_login"], false)) throw new Exception("Informe de evaluacion invalido.");
+            string destino = Path.Combine(carpeta, "evaluacion-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N") + ".json");
+            using (var archivo = new StreamWriter(new FileStream(destino, FileMode.CreateNew, FileAccess.Write, FileShare.None))) archivo.Write(salida.Result);
+            Console.WriteLine(salida.Result);
+            Console.WriteLine("Informe sin imagenes: " + destino);
+            return 0;
+        }
+    }
+
+    public static int ProbarCaptura(string configuration, string destino = null)
+    {
+        if (!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator))
+        {
+            Console.WriteLine("Ejecuta la prueba desde PowerShell como administrador. Windows exige elevacion para capturar muestras.");
+            return 2;
+        }
+        uint session = 0;
+        IntPtr sample = IntPtr.Zero;
+        try
+        {
+            var settings = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(configuration));
+            Guid database = new Guid(Text(settings, "database"));
+            uint unit = UnitId();
+            int result = WinBioOpenSession(WinBioTypeFingerprint, WinBioPoolPrivate, WinBioFlagBasic | WinBioFlagRaw, new uint[] { unit }, new UIntPtr(1), ref database, out session);
+            if (result < 0)
+            {
+                Console.WriteLine("No se pudo abrir la captura RAW del WA28: 0x" + result.ToString("X8"));
+                return 3;
+            }
+            Console.WriteLine("Coloca un dedo en el WA28. Limite: 30 segundos. " + (destino == null ? "No se guarda la muestra." : "Se guardara cifrada para analizar su formato."));
+            UIntPtr size;
+            uint reject;
+            using (var timer = new Timer(_ => WinBioCancel(session), null, 30000, Timeout.Infinite))
+            {
+                result = WinBioCaptureSample(session, 0, WinBioDataFlagRaw, out unit, out sample, out size, out reject);
+            }
+            if (result != 0)
+            {
+                Console.WriteLine("El controlador no entrego una muestra: 0x" + result.ToString("X8") + "; rechazo: " + reject);
+                return 4;
+            }
+            if (sample == IntPtr.Zero || size.ToUInt64() == 0 || size.ToUInt64() > 4194304)
+            {
+                Console.WriteLine("El controlador devolvio una muestra vacia o de tamano inesperado.");
+                return 5;
+            }
+            if (destino != null)
+            {
+                byte[] muestra = new byte[(int)size.ToUInt64()];
+                try
+                {
+                    Marshal.Copy(sample, muestra, 0, muestra.Length);
+                    GuardarMuestraProtegida(muestra, destino);
+                }
+                finally { Array.Clear(muestra, 0, muestra.Length); }
+            }
+            else Console.WriteLine("CAPTURA RAW DISPONIBLE: " + size.ToUInt64() + " bytes BIR. Muestra descartada.");
+            Console.WriteLine("Esto confirma captura, no compatibilidad de plantillas ni identificacion entre PCs.");
+            return 0;
+        }
+        catch (Exception error)
+        {
+            Console.WriteLine("No se pudo probar el lector: " + error.Message);
+            return 6;
+        }
+        finally
+        {
+            if (sample != IntPtr.Zero) WinBioFree(sample);
+            if (session != 0) WinBioCloseSession(session);
+        }
+    }
 
     static byte[] Key;
     static Guid Database;
     static string Station;
-    static readonly string[] Origins = { "http://localhost:5100", "http://localhost:5150", "http://127.0.0.1:5100", "http://127.0.0.1:5150", "https://localhost:5100", "https://localhost:5150", "https://127.0.0.1:5100", "https://127.0.0.1:5150", "https://192.168.2.42:5100", "https://192.168.2.42:5150" };
+    static readonly string[] Origins = { "http://localhost:5100", "http://localhost:5150", "http://127.0.0.1:5100", "http://127.0.0.1:5150", "https://localhost:5100", "https://localhost:5150", "https://127.0.0.1:5100", "https://127.0.0.1:5150", "https://192.168.2.42:5100", "https://192.168.2.42:5150", "https://192.168.2.118:5000", "https://192.168.2.118:5050" };
     static readonly object Gate = new object();
     static readonly object SessionGate = new object();
     static readonly Dictionary<string, long> Cancelled = new Dictionary<string, long>();
@@ -312,6 +465,22 @@ public class HmeBiometria
     }
     public static void Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--comparar-muestras")
+        {
+            try { Environment.ExitCode = CompararMuestras(args[1]); }
+            catch (Exception error) { Console.Error.WriteLine("No se pudo evaluar: " + error.Message); Environment.ExitCode = 1; }
+            return;
+        }
+        if (args.Length == 3 && args[0] == "--guardar-muestra")
+        {
+            Environment.ExitCode = ProbarCaptura(args[1], args[2]);
+            return;
+        }
+        if (args.Length == 2 && args[0] == "--probar-captura")
+        {
+            Environment.ExitCode = ProbarCaptura(args[1]);
+            return;
+        }
         if (args.Length != 1) throw new Exception("Falta la configuración local de biometría.");
         var settings = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(args[0]));
         var protection = Text(settings, "proteccion") == "LocalMachine" ? DataProtectionScope.LocalMachine : DataProtectionScope.CurrentUser;
