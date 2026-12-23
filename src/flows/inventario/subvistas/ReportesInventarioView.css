@@ -1,0 +1,54 @@
+﻿@layer balance-visual {
+  @media screen {
+    body:has(.informe-modal[open]) { overflow: hidden; }
+    #contenido-principal .reporte-inventario:has(.informe-ancho),
+    .informe-ancho { display: block !important; min-width: 0; width: 100%; box-sizing: border-box; }
+    .informe-barra,.informe-modal > header,.informe-modal > footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 13px; color: #496582;
+    }
+    .informe-barra { margin-bottom: 10px; }
+    .informe-barra button,.informe-modal > footer button,.informe-modal > header button {
+      display: inline-flex; gap: 7px; align-items: center;
+      border-radius: 9px !important; background: #194d80 !important; color: white !important;
+      border: 0; padding: 9px 15px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .informe-barra button:hover,.informe-modal > footer button:hover { background: #126799 !important; }
+    .informe-tabla {
+      width: 100%; max-height: calc(100dvh - 210px); min-height: 140px;
+      overflow: auto; border: 1px solid #d3e2ef; border-radius: 12px;
+      background: white; box-sizing: border-box; scrollbar-color: #9cb8d2 #f1f5fa;
+    }
+    .informe-tabla table { width: 100% !important; border-collapse: separate; border-spacing: 0; }
+    .informe-tabla th { position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+    .informe-tabla td { font-size: 13px; }
+    #contenido-principal .informe-modal {
+      width: min(790px,95vw); max-height: 92dvh; overflow: auto; margin: auto;
+      border: 0; border-radius: 16px; padding: 0; background: #f3f7fc;
+      box-shadow: 0 20px 60px #0b244650; color: #153453; scrollbar-width: thin;
+    }
+    .informe-modal::backdrop { background: #10294488; }
+    .informe-modal > header,.informe-modal > footer { padding: 12px 18px; position: sticky; z-index: 2; }
+    .informe-modal > header { top: 0; background: linear-gradient(115deg,#16355b,#236193); }
+    .informe-modal > header h2 { color: white !important; font-size: 18px !important; margin: 0; }
+    .informe-modal > header button { padding: 8px; background: #ffffff24 !important; }
+    .informe-modal > footer { bottom: 0; background: white; border-top: 1px solid #dce6f0; }
+    .informe-campos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 14px; gap: 12px; }
+    .informe-campos > section { min-width: 0; padding: 14px; background: white; border: 1px solid #dbe6f2; border-radius: 12px; }
+    .informe-campos h3 { margin: 0 0 10px; font-size: 15px !important; }
+    .informe-campos label { display: grid; gap: 4px; font-size: 13px; min-width: 0; }
+    .informe-campos > section:first-child { display: grid; gap: 8px; }
+    .informe-campos .reporte-filtros { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0 !important; border: 0 !important; background: transparent !important; gap: 8px; }
+    .informe-campos :is(input:not([type=checkbox]),select) { width: 100% !important; min-width: 0; min-height: 35px !important; height: 35px !important; padding: 4px 9px !important; box-sizing: border-box; }
+    .informe-campos .reporte-columnas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .informe-campos .reporte-columnas label,.informe-campos .reporte-check { display: flex !important; align-items: center; gap: 7px; min-height: 36px; cursor: pointer; }
+    .informe-campos input[type=checkbox] { flex: none; width: 16px !important; height: 16px !important; margin: 0; accent-color: #1868aa; }
+    .informe-campos .reporte-seccion-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .informe-campos .reporte-seccion-titulo button { background: transparent; border: 0; color: #15588d; font-size: 12px; cursor: pointer; }
+    .informe-campos .reporte-exportaciones { display: grid !important; gap: 6px !important; grid-template-columns: 1fr !important; }
+    .informe-campos .reporte-exportaciones button { min-height: 34px !important; padding: 4px 10px !important; }
+    @media (max-width: 720px) {
+      .informe-campos { grid-template-columns: minmax(0,1fr); padding: 9px; }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import Icon from '@ui/components/Icon';
 import { apiFetch } from '@ui/auth';
 import { leerRespuesta } from '../usuarios/accesos';
 import { cantidadStock, fechaStock, type DetalleMovimientos, type ItemStockBajo } from './stockBajo';
@@ -69,10 +70,10 @@ export function DetalleMovimientoItem({ item, almacenId, onCerrar, grafica = fal
     {cargando && <p role="status">Consultando movimientos registrados…</p>}
     {!cargando && !error && datos && <>
       <dl className="stock-bajo-resumen">
-        <div><dt>Stock actual</dt><dd>{cantidadStock(datos.item.stock)}</dd><small>{almacenId ? 'En el almacén seleccionado' : 'En todos mis almacenes'}</small></div>
-        <div><dt>Entradas del período</dt><dd>{cantidadStock(datos.totales.entradas)}</dd><small>{item.unidad}</small></div>
-        <div><dt>Salidas del período</dt><dd>{cantidadStock(datos.totales.salidas)}</dd><small>{item.unidad}</small></div>
-        <div><dt>Balance del período</dt><dd>{cantidadStock(datos.totales.neto)}</dd><small>Entradas menos salidas</small></div>
+        <div><dt><Icon name="package" size={16}/>Stock actual</dt><dd>{cantidadStock(datos.item.stock)}</dd><small>{almacenId ? 'En el almacén seleccionado' : 'En todos mis almacenes'}</small></div>
+        <div><dt><Icon name="chevronDown" size={16}/>Entradas del período</dt><dd>{cantidadStock(datos.totales.entradas)}</dd><small>{item.unidad}</small></div>
+        <div><dt><Icon name="arrowRight" size={16}/>Salidas del período</dt><dd>{cantidadStock(datos.totales.salidas)}</dd><small>{item.unidad}</small></div>
+        <div><dt><Icon name="chart" size={16}/>Balance del período</dt><dd>{cantidadStock(datos.totales.neto)}</dd><small>Entradas menos salidas</small></div>
       </dl>
       <section className="stock-bajo-periodos" aria-label="Resumen por período"><h3>Movimientos {datos.agrupacion === 'mes' ? 'por mes' : 'por semana'}</h3><p className="stock-bajo-ayuda">{fechaStock(datos.desde)} al {fechaStock(datos.hasta)}. Cantidades en {item.unidad.toLocaleLowerCase('es')}.</p>
         {grafica && datos.paginacion.total === 0 && <p role="status" className="stock-bajo-vacio">Sin movimientos en este período.</p>}
