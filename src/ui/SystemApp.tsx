@@ -107,6 +107,7 @@ export function SystemApp({ config }: { config: SystemConfig }) {
   const modules = useMemo(() => {
     if (config.id !== 'contable') return config.modules;
     const permisosPorModulo: Record<string, string[]> = {
+      'almacenes-reportes': ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR', 'CONSULTAR_INVENTARIO'],
       medicos: ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'], 'horarios-medicos': ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'],
       resumen: [], notificaciones: [], vencimientos: ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'], 'stock-bajo': ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR'], ventas: ['VENTAS_VER'],
       inventario: ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR', 'CONSULTAR_INVENTARIO'], almacenes: ['INVENTARIO_VER', 'INVENTARIO_GESTIONAR', 'CONSULTAR_INVENTARIO'], adquisiciones: ['MOVIMIENTOS_GESTIONAR'], traspasos: ['MOVIMIENTOS_GESTIONAR'],
@@ -127,7 +128,7 @@ export function SystemApp({ config }: { config: SystemConfig }) {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const selected = useMemo(() => modules.find(item => item.id === active || active.startsWith(`${item.id}-`)) ?? modules[0], [active, modules]);
+  const selected = useMemo(() => modules.find(item => item.id === active) ?? modules.find(item => active.startsWith(`${item.id}-`)) ?? modules[0], [active, modules]);
   const quickModules = useMemo(() => modules.filter(item => config.quickIds.includes(item.id)), [config.quickIds, modules]);
 
   useEffect(() => {

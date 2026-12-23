@@ -10,6 +10,7 @@ const MovimientosView = lazy(() => import('./flows/movimientos/MovimientosView')
 const UsuariosView = lazy(() => import('./flows/usuarios/UsuariosView').then((module) => ({ default: module.UsuariosView })));
 const VentasView = lazy(() => import('./flows/ventas/VentasView').then((module) => ({ default: module.VentasView })));
 const AlmacenesView = lazy(() => import('./flows/almacenes/AlmacenesView').then((module) => ({ default: module.AlmacenesView })));
+const ReportesMovimientosView = lazy(() => import('./flows/almacenes/ReportesMovimientosView').then(module => ({ default: module.ReportesMovimientosView })));
 const DashboardContable = lazy(() => import('./flows/resumen/DashboardContable').then((module) => ({ default: module.DashboardContable })));
 const StockBajoView = lazy(() => import('./flows/almacenes/StockBajoView').then(module => ({ default: module.StockBajoView })));
 const ControlesVencimientoView = lazy(() => import('./flows/almacenes/ControlesVencimientoView').then((module) => ({ default: module.ControlesVencimientoView })));
@@ -51,6 +52,7 @@ export const modules: {
     group: 'ALMACENES',
     description: 'Organiza los almacenes y sus ubicaciones.',
   },
+  { id: 'almacenes-reportes', name: 'Estudios de movimiento', icon: 'audit', group: 'ALMACENES', description: 'Consulta los movimientos mensuales de tus almacenes.' },
   { id: 'inventario', name: 'Ítems/Productos', icon: 'package', group: 'ALMACENES', description: 'Productos, servicios y configuración del catálogo compartido.' },
   { id: 'stock-bajo', name: 'Stock bajo', icon: 'package', group: 'ALMACENES', description: 'Revisa existencias bajas y los movimientos de cada producto.' },
   { id: 'vencimientos', name: 'Productos por vencer', icon: 'calendar', group: 'ALMACENES', description: 'Consulta los lotes próximos a vencer y vencidos con existencias.' },
@@ -143,6 +145,8 @@ const config: SystemConfig = {
       <VistaDiferida><DoctoresView key={id} horarios={id === 'horarios-medicos'} puedeGestionar={session?.permissions.includes('INVENTARIO_GESTIONAR') === true && session?.administraCatalogo === true} /></VistaDiferida>
     ) : id === 'inventario' ? (
       <VistaDiferida><InventarioView activeId={activeId} onNavigate={select} permisos={session?.permissions ?? []} administraCatalogo={session?.administraCatalogo} /></VistaDiferida>
+    ) : id === 'almacenes-reportes' ? (
+      <VistaDiferida><ReportesMovimientosView /></VistaDiferida>
     ) : id === 'almacenes' ? (
       <VistaDiferida><AlmacenesView activeId={activeId} onNavigate={select} puedeGestionarUbicaciones={session?.permissions.includes('INVENTARIO_GESTIONAR') === true && session?.administraCatalogo === true} /></VistaDiferida>
     ) : id === 'adquisiciones' ? (

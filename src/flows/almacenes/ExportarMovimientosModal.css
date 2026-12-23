@@ -1,0 +1,66 @@
+@layer balance-visual {
+  #root .sistema-contable #contenido-principal .arm-exportar-boton {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; flex:0 0 auto;
+    min-height:44px; padding:10px 16px; margin:0; border:1px solid #b9cee0 !important; border-radius:8px !important;
+    color:#244f79 !important; background:#f3f8fd !important; font-size:13px !important; font-weight:650; cursor:pointer;
+  }
+  #root .sistema-contable #contenido-principal .arm-exportar-boton:hover:not(:disabled) { background:#e7f0fa !important; }
+  #root .sistema-contable #contenido-principal .arm-exportar-modal {
+    width:560px !important; max-width:calc(100vw - 32px) !important; max-height:calc(100dvh - 32px) !important;
+    margin:auto; padding:0 !important; overflow:auto; border:1px solid #d5e2ef !important; border-radius:18px !important;
+    background:#fff !important; color:#26445f !important; box-shadow:0 24px 80px #102c4940 !important;
+    font-family:'Segoe UI',Arial,sans-serif; font-size:13px;
+    &::backdrop { background:#112d4d70; backdrop-filter:blur(3px); }
+    & * { box-sizing:border-box; }
+    & > header { display:flex; align-items:center; gap:13px; padding:23px 24px; border-bottom:1px solid #e1eaf2; background:linear-gradient(110deg,#f4f8fd,#fff); }
+    & h2 { margin:0 0 4px; color:#203f5d !important; font-size:20px !important; font-weight:700; }
+    & header p { margin:0; color:#75899c; font-size:12px; }
+    & .arm-exportar-emblema { display:grid; place-items:center; width:46px; height:46px; border:1px solid #dce7f4; border-radius:13px; background:#edf3fa; color:#315f8a !important; }
+    & .arm-exportar-cerrar { display:grid; place-items:center; width:32px; height:32px; margin-left:auto; padding:0; border:0 !important; border-radius:8px !important; background:transparent !important; color:#70879b !important; cursor:pointer; }
+    & form { display:grid; gap:21px; padding:22px 24px 0; }
+    & .arm-exportar-almacen { display:flex; align-items:center; gap:8px; padding:10px 12px; border:1px solid #e2eaf2; border-radius:8px; background:#f8fafd; color:#5a748b !important; }
+    & fieldset { display:block; min-width:0; margin:0; padding:0; border:0; }
+    & legend { width:100%; margin-bottom:10px; padding:0; font-size:12px !important; font-weight:700; color:#35536d !important; }
+    & fieldset:disabled { opacity:.65; }
+    & .arm-exportar-alcance { display:flex; gap:20px; margin-bottom:14px; }
+    & .arm-exportar-alcance label, & .arm-exportar-contenido label { display:flex; align-items:center; gap:8px; font-size:12px !important; cursor:pointer; }
+    & input:is([type=radio],[type=checkbox]) { position:static !important; width:16px !important; height:16px !important; min-width:16px !important; min-height:16px !important; margin:0 !important; padding:0 !important; accent-color:#244f79; box-shadow:none !important; }
+    & .arm-exportar-fechas { display:flex; flex-wrap:wrap; gap:12px; }
+    & .arm-exportar-fechas label { display:grid; flex:1 1 170px; min-width:0; gap:7px; color:#617a90 !important; font-size:11px !important; }
+    & input[type=month] { width:100%; min-width:0; min-height:42px; padding:9px 11px; border:1px solid #cdddec !important; border-radius:8px !important; background:#fbfdff !important; color:#284c6b !important; font:inherit; }
+    & .arm-exportar-periodo > small { display:block; margin-top:9px; color:#7a8ea0; font-size:11px; line-height:1.5; }
+    & .arm-exportar-formatos > div { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    & .arm-exportar-formatos label { display:flex; align-items:center; gap:10px; padding:14px 12px; border:1px solid #dce5ef; border-radius:10px; cursor:pointer; }
+    & .arm-exportar-formatos label.seleccionado { border-color:#7eadd1; background:#f2f8fe; box-shadow:0 0 0 1px #7eadd120; }
+    & .arm-exportar-formatos input { position:absolute !important; width:1px !important; min-width:1px !important; height:1px !important; min-height:1px !important; opacity:0; }
+    & .arm-exportar-formatos label:has(input:focus-visible) { outline:3px solid #339ac0; outline-offset:3px; }
+    & .arm-formato-icono { display:grid; place-items:center; width:34px; height:38px; flex-shrink:0; border-radius:7px; }
+    & .arm-formato-icono.pdf { color:#a15954 !important; background:#fff0ee; }
+    & .arm-formato-icono.excel { color:#34836c !important; background:#eaf6f0; }
+    & .arm-exportar-formatos strong { display:block; margin-bottom:4px; color:#294e6e !important; font-size:13px !important; font-weight:700; }
+    & .arm-exportar-formatos small { display:block; color:#7a8ea1; font-size:10px; line-height:1.4; }
+    & .arm-formato-elegido { margin-left:auto; flex-shrink:0; color:#316a96; opacity:0; }
+    & .seleccionado .arm-formato-elegido { opacity:1; }
+    & .arm-exportar-contenido p { margin:0 0 12px; color:#7a8ea0; font-size:11px; }
+    & .arm-exportar-progreso { margin:0; padding:12px; border-radius:8px; background:#f1f7fd; color:#4c7394; font-size:12px; }
+    & .arm-exportar-error { margin:0; padding:12px; border:1px solid #eed9d5; border-radius:8px; background:#fff5f3; color:#9d514c; font-size:12px; }
+    & .arm-exportar-listo { display:flex; align-items:center; gap:8px; margin:0; padding:12px; border:1px solid #d5eade; border-radius:8px; color:#387659; background:#f0f9f4; font-size:12px; }
+    & .arm-exportar-listo a { color:#246a4b !important; font-weight:650; text-decoration:underline; }
+    & footer { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin:0 -24px; padding:18px 24px; border-top:1px solid #e3ebf3; background:#fbfcfe; }
+    & footer button { display:inline-flex; justify-content:center; align-items:center; gap:8px; min-height:42px; padding:10px 16px; border:1px solid #d6e2ed !important; border-radius:8px !important; color:#536f87 !important; background:#fff !important; font-size:12px !important; cursor:pointer; }
+    & footer .arm-exportar-descargar { color:#fff !important; background:#244f79 !important; border-color:#244f79 !important; font-weight:650; }
+    & button:disabled { opacity:.5; cursor:default; }
+    & button:focus-visible, & input:focus-visible, & a:focus-visible { outline:3px solid #339ac0; outline-offset:3px; }
+  }
+  @media(max-width:540px) {
+    #root .sistema-contable #contenido-principal .arm-exportar-modal {
+      & > header { padding:18px; gap:10px; }
+      & h2 { font-size:18px !important; }
+      & form { padding:18px 18px 0; }
+      & .arm-exportar-formatos > div { grid-template-columns:1fr; }
+      & footer { margin-inline:-18px; padding:16px 18px; }
+      & footer button { flex:1; }
+    }
+    #root .sistema-contable #contenido-principal .arm-exportar-boton { flex:1 1 auto; }
+  }
+}

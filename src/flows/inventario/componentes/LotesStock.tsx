@@ -119,7 +119,7 @@ export function LotesStock({ puedeEditarUbicacion = false, onReportes }: { puede
       <label><span>Almacén</span><select aria-label="Filtrar por almacén" value={almacen} onChange={evento => { setAlmacen(evento.target.value); setPagina(1); }}><option value="todos">Todos los almacenes</option>{almacenes.map(([id, datos]) => <option key={id} value={id}>{datos.nombre}{id !== 'sin-asignar' && sucursal === 'todas' ? ' · ' + datos.sucursal : ''}</option>)}</select></label>
       <div className="stock-lotes-acciones">
         <button className="stock-actualizar" type="button" disabled={cargando} onClick={() => setRecarga(valor => valor + 1)}>{cargando ? 'Actualizando…' : 'Actualizar'}</button>
-        {onReportes && <button className="stock-reporte-items" type="button" onClick={onReportes}><Icon name="fileText" size={16} /> Reporte de ítems</button>}
+        {onReportes && <button className="stock-reporte-items" type="button" aria-haspopup="dialog" onClick={onReportes}><Icon name="fileText" size={16} /> Reporte de ítems</button>}
       </div>
     </div>
     {error && <p className="stock-lotes-error" role="alert">{error} <button type="button" onClick={() => setRecarga(valor => valor + 1)}>Reintentar</button></p>}

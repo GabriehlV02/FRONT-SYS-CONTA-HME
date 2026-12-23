@@ -22,8 +22,19 @@ const columnas: Columna[] = [
 ];
 const columnasIniciales = columnas.map((columna) => columna.id);
 
-export function ReportesInventarioView({ onVolver }: { onVolver?: () => void }) {
+export function ReportesInventarioView({ onVolver, soloModal = false, onCerrar }: { onVolver?: () => void; soloModal?: boolean; onCerrar?: () => void }) {
   const dialogo = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!soloModal) return;
+    const modal = dialogo.current;
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    modal?.showModal();
+    return () => {
+      modal?.close();
+      document.body.style.overflow = overflowAnterior;
+    };
+  }, [soloModal]);
   const [registros, setRegistros] = useState<Registro[]>([]);
   const [cargando, setCargando] = useState(true);
   const [recarga, setRecarga] = useState(0);
@@ -115,31 +126,37 @@ export function ReportesInventarioView({ onVolver }: { onVolver?: () => void }) 
 
   const alternar = (id: string) => setSeleccionadas((actual) => actual.includes(id) ? (actual.length > 1 ? actual.filter((item) => item !== id) : actual) : [...actual, id]);
   return <section className="reporte-inventario">
-    {error && <p role="alert">{error} <button type="button" onClick={() => setRecarga((actual) => actual + 1)}>Reintentar</button></p>}
+    {!soloModal && error && <p role="alert">{error} <button type="button" onClick={() => setRecarga((actual) => actual + 1)}>Reintentar</button></p>}
     <div className="informe-ancho">
-      <div className="informe-barra">
+      {!soloModal && <div className="informe-barra">
         <span role="status">{cargando ? 'Cargando inventario…' : error ? '' : visibles.length === 1 ? '1 registro' : visibles.length + ' registros'}</span>
         <button type="button" aria-haspopup="dialog" onClick={() => dialogo.current?.showModal()}>
           <Icon name="fileText" size={17}/> Reportes
         </button>
-      </div>
-      <dialog ref={dialogo} className="informe-modal" aria-labelledby="informe-titulo">
+      </div>}
+      <dialog ref={dialogo} className="informe-modal" aria-labelledby="informe-titulo" onClose={soloModal ? onCerrar : undefined}>
         <header>
-          <h2 id="informe-titulo">Reportes de inventario</h2>
+          <div><h2 id="informe-titulo">Reportes de inventario</h2><p>Personaliza el contenido y descarga tu reporte.</p></div>
           <button type="button" aria-label="Cerrar reportes" onClick={() => dialogo.current?.close()}><Icon name="close" size={18}/></button>
         </header>
+        <div className="informe-resumen"><span role="status">{cargando ? "Cargando inventario…" : `${visibles.length} registros disponibles`}</span><span>{columnasVisibles.length} columnas seleccionadas</span></div>
         <div className="informe-campos">
-        <section><h3>Contenido del reporte</h3><label>Título<input value={titulo} onChange={(event) => setTitulo(event.target.value)} /></label><div className="reporte-filtros"><label>Tipo<select value={tipo} onChange={(event) => setTipo(event.target.value)}><option>Todos</option><option>Producto</option><option>Insumo</option><option>Servicio</option></select></label><label>Estado<select value={estado} onChange={(event) => setEstado(event.target.value)}><option>Todos</option><option>ACTIVO</option><option>INACTIVO</option></select></label></div><label>Sucursal<select value={sucursal} onChange={event => { setSucursal(event.target.value); setAlmacen(''); }}><option value="">Todas</option>{sucursales.map(valor => <option key={valor} value={valor}>{valor}</option>)}</select></label><label>Almacenes<select value={almacen} onChange={event => setAlmacen(event.target.value)}><option value="">Todos</option>{almacenes.map(valor => <option key={valor} value={valor}>{valor}</option>)}</select></label></section>
-        <section><div className="reporte-seccion-titulo"><h3>Columnas visibles</h3><button type="button" onClick={() => setSeleccionadas(columnasIniciales)}>Seleccionar todas</button></div><div className="reporte-columnas">{columnas.map((columna) => <label key={columna.id}><input type="checkbox" checked={seleccionadas.includes(columna.id)} onChange={() => alternar(columna.id)} /><span>{columna.etiqueta}</span></label>)}</div></section>
-        <section><h3>Opciones</h3><label className="reporte-check"><input type="checkbox" checked={incluirFecha} onChange={(event) => setIncluirFecha(event.target.checked)} /> Incluir fecha de generación</label><small className="reporte-formato-ayuda">PDF optimizado para página A4 horizontal.</small></section>
+
+        {soloModal && error && <p role="alert">{error} <button type="button" onClick={() => setRecarga(actual => actual + 1)}>Reintentar</button></p>}
+        <section className="informe-contenido"><h3><span>1</span> Contenido del reporte</h3><label>Título<input value={titulo} onChange={(event) => setTitulo(event.target.value)} /></label><div className="reporte-filtros"><label>Tipo<select value={tipo} onChange={(event) => setTipo(event.target.value)}><option>Todos</option><option>Producto</option><option>Insumo</option><option>Servicio</option></select></label><label>Estado<select value={estado} onChange={(event) => setEstado(event.target.value)}><option>Todos</option><option>ACTIVO</option><option>INACTIVO</option></select></label></div><label>Sucursal<select value={sucursal} onChange={event => { setSucursal(event.target.value); setAlmacen(''); }}><option value="">Todas</option>{sucursales.map(valor => <option key={valor} value={valor}>{valor}</option>)}</select></label><label>Almacenes<select value={almacen} onChange={event => setAlmacen(event.target.value)}><option value="">Todos</option>{almacenes.map(valor => <option key={valor} value={valor}>{valor}</option>)}</select></label></section>
+        <section className="informe-columnas"><div className="reporte-seccion-titulo"><h3><span>2</span> Columnas visibles</h3><button type="button" onClick={() => setSeleccionadas(columnasIniciales)}>Seleccionar todas</button></div><div className="reporte-columnas">{columnas.map((columna) => <label key={columna.id}><input type="checkbox" checked={seleccionadas.includes(columna.id)} onChange={() => alternar(columna.id)} /><span>{columna.etiqueta}</span></label>)}</div></section>
+        <section className="informe-opciones"><h3>Opciones del documento</h3><label className="reporte-check"><input type="checkbox" checked={incluirFecha} onChange={(event) => setIncluirFecha(event.target.checked)} /> Incluir fecha de generación</label><small className="reporte-formato-ayuda">PDF optimizado para página A4 horizontal.</small></section>
         <section className="reporte-descargas">
-          <h3>Descargar reporte</h3>
+          <h3><span>3</span> Descargar reporte</h3><p className="informe-descarga-ayuda">Elige el formato que necesitas. Se aplicarán los filtros y las columnas seleccionadas.</p>
           <div className="reporte-exportaciones">
             {(['PDF', 'Word', 'Excel'] as const).map(formato =>
               <button key={formato} className={'exportar-' + formato.toLowerCase()} type="button"
                 aria-label={'Descargar ' + formato} disabled={cargando || !!error || !!generando}
+                aria-busy={generando === formato}
                 onClick={() => void descargar(formato)}>
-                <b>{formato}</b><span>{generando === formato ? 'Generando…' : 'Descargar ' + formato}</span>
+                <span className="reporte-exportar-icono" aria-hidden="true"><Icon name="fileText" size={25}/></span>
+                <span className="reporte-exportar-texto"><strong>{generando === formato ? 'Generando…' : 'Descargar ' + formato}</strong><small>{formato === 'PDF' ? 'Listo para imprimir' : formato === 'Word' ? 'Documento editable' : 'Hoja de cálculo'}</small></span>
+                <svg className="reporte-exportar-flecha" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg>
               </button>
             )}
           </div>
@@ -149,10 +166,10 @@ export function ReportesInventarioView({ onVolver }: { onVolver?: () => void }) 
         </div>
         <footer>
           <span>{columnasVisibles.length} de {columnas.length} columnas</span>
-          <button type="button" onClick={() => dialogo.current?.close()}>Ver tabla</button>
+          <button type="button" onClick={() => dialogo.current?.close()}>{soloModal ? 'Cerrar' : 'Ver tabla'}</button>
         </footer>
       </dialog>
-      <div className="informe-tabla" tabIndex={0} role="region" aria-label="Tabla de inventario" aria-busy={cargando}><table><thead><tr>{columnasVisibles.map((columna) => <th key={columna.id}>{columna.etiqueta}</th>)}</tr></thead><tbody>{visibles.map((registro, indice) => <tr key={`${registro.codigo}-${indice}`}>{columnasVisibles.map((columna) => <td key={columna.id}>{String(registro[columna.id] ?? '—')}</td>)}</tr>)}</tbody></table>{!cargando && !error && !visibles.length && <p className="reporte-vacio">No hay registros con los filtros seleccionados.</p>}</div>
+      {!soloModal && <div className="informe-tabla" tabIndex={0} role="region" aria-label="Tabla de inventario" aria-busy={cargando}><table><thead><tr>{columnasVisibles.map((columna) => <th key={columna.id}>{columna.etiqueta}</th>)}</tr></thead><tbody>{visibles.map((registro, indice) => <tr key={`${registro.codigo}-${indice}`}>{columnasVisibles.map((columna) => <td key={columna.id}>{String(registro[columna.id] ?? '—')}</td>)}</tr>)}</tbody></table>{!cargando && !error && !visibles.length && <p className="reporte-vacio">No hay registros con los filtros seleccionados.</p>}</div>}
     </div>
   </section>;
 }
