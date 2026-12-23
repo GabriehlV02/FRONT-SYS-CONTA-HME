@@ -36,7 +36,7 @@ export function AlmacenesNavegacion({ activa, onSeleccionar }: Props) {
         claseIcono="inventario-subvista-icono"
       />
       <BotonSubvista
-        nombre="Reportes"
+        nombre="Estudios de movimiento"
         icono="audit"
         activa={activa === 'reportes'}
         onSeleccionar={() => onSeleccionar('reportes')}

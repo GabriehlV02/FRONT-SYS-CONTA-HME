@@ -1,0 +1,62 @@
+.ventas-recientes-panel {
+  position: fixed; inset: 0; margin: 0 0 0 auto; padding: 0; border: 0;
+  width: min(550px,100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
+  box-sizing: border-box; overflow: hidden; color: #204966; background: #f4f9fd;
+  box-shadow: -16px 0 60px #102d4930; font-family: inherit;
+}
+.ventas-recientes-panel[open] { display: grid; grid-template-rows: auto auto minmax(0,1fr) auto; }
+.ventas-recientes-panel::backdrop { background: #102e4a70; backdrop-filter: blur(2px); }
+.ventas-recientes-panel > header { display: flex; justify-content: space-between; align-items: start; gap: 18px; padding: 30px 26px 24px; border-bottom: 1px solid #d2e3f0; background: #f5fbff; }
+.ventas-recientes-panel .vr-etiqueta { font-size: 11px; letter-spacing: 1.3px; font-weight: 800; color: #0d8db3; }
+.ventas-recientes-panel h2 { margin: 10px 0; color: #154a6b; font-size: 28px; letter-spacing: -.7px; }
+.ventas-recientes-panel header p { margin: 0; color: #6d8599; font-size: 13px; line-height: 1.5; }
+.ventas-recientes-panel button { font: inherit; cursor: pointer; }
+.ventas-recientes-panel button:disabled { opacity: .5; cursor: default; }
+.ventas-recientes-panel :is(button,summary):focus-visible { outline: 3px solid #279fc4; outline-offset: 3px; }
+.ventas-recientes-panel .vr-cerrar { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 0; border-radius: 12px; background: #e3f0f8; color: #326581; }
+.ventas-recientes-panel .vr-cerrar:hover { background: #cee5f4; }
+.ventas-recientes-panel .vr-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 26px; font-size: 12px; color: #638298; background: #fff; border-bottom: 1px solid #e0ebf3; }
+.ventas-recientes-panel .vr-barra button,.ventas-recientes-panel .vr-error button,.ventas-recientes-panel .vr-paginacion button { padding: 8px 12px; border: 1px solid #c9dfed; border-radius: 8px; background: #edf6fc; color: #20648e; font-size: 12px; font-weight: 600; }
+.ventas-recientes-panel .vr-contenido { min-height: 0; overflow-y: auto; padding: 0 24px 24px; scrollbar-width: thin; scrollbar-color: #accbdb transparent; overscroll-behavior: contain; }
+.ventas-recientes-panel .vr-listado { margin: 0; padding: 0; list-style: none; }
+.ventas-recientes-panel .vr-listado > li { margin: 16px 0 0; }
+.ventas-recientes-panel .vr-dia { color: #1a83a9; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .9px; margin: 26px 0 16px; }
+.ventas-recientes-panel .vr-tarjeta { background: #fff; padding: 20px; border: 1px solid #cfe2f0; border-radius: 18px; box-shadow: 0 5px 15px #193c5910; }
+.ventas-recientes-panel .vr-tarjeta-superior { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ventas-recientes-panel .vr-estado { display: inline-flex; align-items: center; gap: 5px; color: #227956; background: #e8f7ef; padding: 7px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.ventas-recientes-panel time { color: #0b87b8; font-weight: 800; font-size: 23px; font-variant-numeric: tabular-nums; }
+.ventas-recientes-panel .vr-cliente { display: flex; align-items: center; gap: 12px; margin: 20px 0 14px; min-width: 0; }
+.ventas-recientes-panel .vr-avatar { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 50%; background: #e9f4fb; color: #3b87a6; }
+.ventas-recientes-panel .vr-cliente h4 { margin: 0 0 6px; font-size: 15px; color: #204d6e; overflow-wrap: anywhere; }
+.ventas-recientes-panel .vr-cliente div > span { font-size: 11px; color: #7b92a6; }
+.ventas-recientes-panel .vr-ubicacion { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ventas-recientes-panel .vr-ubicacion > span { display: inline-flex; align-items: center; gap: 5px; background: #f0f7fc; color: #377496; border: 1px solid #daebf5; border-radius: 7px; padding: 5px 8px; font-size: 11px; }
+.ventas-recientes-panel .vr-total { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 12px; background: #f3f9fd; border-radius: 10px; padding: 14px; }
+.ventas-recientes-panel .vr-total > span { font-size: 12px; color: #6f899c; }
+.ventas-recientes-panel .vr-total strong { font-size: 22px; color: #19618c; font-variant-numeric: tabular-nums; }
+.ventas-recientes-panel .vr-detalle { margin-top: 16px; }
+.ventas-recientes-panel .vr-detalle summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; color: #fff; border-radius: 9px; background: #1584b2; font-size: 13px; font-weight: 700; cursor: pointer; list-style: none; }
+.ventas-recientes-panel .vr-detalle summary::-webkit-details-marker { display: none; }
+.ventas-recientes-panel .vr-detalle summary:hover { background: #0d749e; }
+.ventas-recientes-panel .vr-detalle[open] summary svg { transform: rotate(180deg); }
+.ventas-recientes-panel .vr-detalle ul { list-style: none; padding: 0; margin: 12px 0 0; }
+.ventas-recientes-panel .vr-detalle li { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e5eef5; font-size: 12px; }
+.ventas-recientes-panel .vr-detalle li strong { display: block; font-weight: 600; }
+.ventas-recientes-panel .vr-detalle li small { display: block; margin-top: 5px; color: #7891a4; }
+.ventas-recientes-panel .vr-detalle li b { flex: none; color: #286684; font-weight: 600; }
+.ventas-recientes-panel .vr-detalle > p { font-size: 12px; color: #7891a4; }
+.ventas-recientes-panel .vr-vacio { padding: 45px 18px; margin: 0; text-align: center; color: #7692a5; font-size: 14px; }
+.ventas-recientes-panel .vr-vacio > svg { color: #6fa6c2; margin-bottom: 12px; }
+.ventas-recientes-panel .vr-vacio h3 { color: #35627f; font-size: 18px; }
+.ventas-recientes-panel .vr-vacio p { line-height: 1.7; }
+.ventas-recientes-panel .vr-error { margin-top: 24px; padding: 18px; background: #fff0ef; border: 1px solid #efd0cd; border-radius: 12px; color: #9d4c45; font-size: 13px; }
+.ventas-recientes-panel .vr-paginacion { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; font-size: 12px; color: #69849b; }
+.ventas-recientes-panel > footer { padding: 18px 24px; background: #fff; border-top: 1px solid #d8e7f0; }
+.ventas-recientes-panel .vr-historial { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 48px; width: 100%; padding: 12px 18px; border: 0; border-radius: 12px; background: #1d557d; color: #fff; font-size: 13px; font-weight: 700; }
+.ventas-recientes-panel .vr-historial:hover { background: #164568; }
+@media(max-width: 480px) {
+  .ventas-recientes-panel > header { padding: 24px 18px; }
+  .ventas-recientes-panel .vr-contenido { padding-inline: 14px; }
+  .ventas-recientes-panel .vr-tarjeta { padding: 16px; }
+  .ventas-recientes-panel .vr-barra { padding-inline: 18px; }
+}

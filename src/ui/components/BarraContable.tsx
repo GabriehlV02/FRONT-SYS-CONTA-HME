@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import type { AuthSession, SystemConfig } from '../types';
 import Icon from './Icon';
+import { VentasRecientesPanel } from '../../flows/ventas/componentes/VentasRecientesPanel';
 
 type Props = {
   modules: SystemConfig['modules'];
@@ -19,13 +20,14 @@ export function BarraContable({ modules, selected, session, onSelect, onLogout, 
   const [texto, setTexto] = useState('');
   const [abierto, setAbierto] = useState(false);
   const [indice, setIndice] = useState(0);
+  const [ventasAbiertas, setVentasAbiertas] = useState(false);
   const ventas = modules.some(item => item.id === 'ventas');
   const opciones = ventas ? [...modules, { id: 'ventas-caja', name: 'Caja del día', icon: 'cash' as const }] : modules;
   const resultados = opciones.filter(item => normalizar(item.name).includes(normalizar(texto)));
   const cerrar = () => { setAbierto(false); setTexto(''); setIndice(0); };
   const ir = (id: string) => { cerrar(); onSelect(id); };
 
-  return <header className="balance-superior">
+  return <><header className="balance-superior">
     {children}
     <div className="balance-modulo">
       <span><Icon name={selected?.icon ?? 'home'} size={21}/></span>
@@ -63,13 +65,15 @@ export function BarraContable({ modules, selected, session, onSelect, onLogout, 
     </div>
     {modules.some(item => item.id === 'notificaciones') &&
       <button type="button" title="Notificaciones" aria-label="Notificaciones" onClick={() => ir('notificaciones')}><Icon name="bell" size={21}/></button>}
-    {ventas && <button type="button" className="balance-caja-rapida" title="Caja del día" aria-label="Caja del día" onClick={() => ir('ventas-caja')}>
-      <Icon name="cash" size={20}/><span>Caja del día</span>
+    {ventas && <button type="button" className="balance-caja-rapida" title="Ventas recientes" aria-label="Ventas recientes" aria-haspopup="dialog" aria-expanded={ventasAbiertas} onClick={() => { cerrar(); setVentasAbiertas(true); }}>
+      <Icon name="cart" size={20}/><span>Ventas</span>
     </button>}
     <div className="balance-identidad" title={[session.user, session.role].filter(Boolean).join(' · ')}>
       <span><Icon name="users" size={20}/></span>
       <div><strong>{session.user}</strong>{session.role && <small>{session.role}</small>}</div>
     </div>
     <button type="button" title="Cerrar sesión" aria-label="Cerrar sesión" disabled={loggingOut} onClick={onLogout}><Icon name="logout" size={21}/></button>
-  </header>;
+  </header>
+    {ventas && ventasAbiertas && <VentasRecientesPanel onCerrar={() => setVentasAbiertas(false)} onVerHistorial={() => { setVentasAbiertas(false); ir('ventas-caja'); }} />}
+  </>;
 }

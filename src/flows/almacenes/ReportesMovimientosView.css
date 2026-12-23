@@ -1,0 +1,52 @@
+@layer balance-visual {
+  #contenido-principal .almacen-reportes { padding: 26px; display: grid; gap: 20px; color: #193e5d; background: #f4f8fc; border: 1px solid #d7e4ef; border-radius: 18px; }
+  .almacen-reportes .arm-encabezado { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .almacen-reportes .arm-etiqueta { color: #187ca4; font-size: 11px; font-weight: 750; letter-spacing: 1.4px; }
+  .almacen-reportes .arm-encabezado h2 { margin: 6px 0; font-size: 26px; color: #153f61; }
+  .almacen-reportes .arm-encabezado p,.almacen-reportes .arm-detalle header p { margin: 0; color: #657f96; font-size: 14px; }
+  .almacen-reportes .arm-mes { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 12px; background: #e4eff8; color: #23597e; text-transform: capitalize; white-space: nowrap; font-weight: 600; }
+  .almacen-reportes .arm-filtros { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; padding: 18px; background: #fff; border: 1px solid #dce7f0; border-radius: 14px; }
+  .almacen-reportes .arm-filtros label { display: grid; gap: 8px; font-size: 13px; font-weight: 600; flex: 1 1 220px; }
+  .almacen-reportes .arm-filtros :is(input,select) { box-sizing: border-box; width: 100%; min-width: 0; height: 46px; border: 1px solid #c8dbe9; background: #fbfdff; border-radius: 9px; padding: 10px 12px; color: #244b6b; font: inherit; }
+  .almacen-reportes button { cursor: pointer; font: inherit; }
+  .almacen-reportes .arm-filtros button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 10px 22px; border: 0; border-radius: 10px; background: #1e547e; color: #fff; font-weight: 600; }
+  .almacen-reportes button:disabled { cursor: default; opacity: .5; }
+  .almacen-reportes :is(button,input,select):focus-visible { outline: 3px solid #35a8d3; outline-offset: 3px; }
+  .almacen-reportes .arm-indicadores { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
+  .almacen-reportes .arm-indicadores article { display: grid; align-content: start; gap: 12px; padding: 22px; border: 1px solid #d5e4ef; background: #fff; border-radius: 14px; }
+  .almacen-reportes .arm-indicadores article.arm-ventas { background: #e9f5fc; border-color: #b4d9ed; }
+  .almacen-reportes .arm-indicadores span { font-size: 14px; font-weight: 600; }
+  .almacen-reportes .arm-indicadores strong { font-size: 32px; color: #16567e; overflow-wrap: anywhere; }
+  .almacen-reportes .arm-indicadores small { font-size: 12px; line-height: 1.6; color: #647e94; }
+  .almacen-reportes .arm-aclaracion { margin: 0; font-size: 12px; line-height: 1.7; color: #677f91; }
+  .almacen-reportes .arm-detalle { min-width: 0; overflow: hidden; background: #fff; border: 1px solid #d5e4ef; border-radius: 15px; }
+  .almacen-reportes .arm-detalle > header { padding: 22px; }
+  .almacen-reportes .arm-detalle h3 { margin: 0 0 7px; font-size: 18px; color: #1d4769; }
+  .almacen-reportes .arm-tabs { display: flex; padding: 0 22px; gap: 18px; border-bottom: 1px solid #dce6f0; overflow-x: auto; }
+  .almacen-reportes .arm-tabs button { flex: none; padding: 14px 8px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #637b91; font-weight: 600; }
+  .almacen-reportes .arm-tabs button[aria-pressed=true] { border-bottom-color: #1696c0; color: #08799f; }
+  .almacen-reportes .arm-tabla { overflow-x: auto; }
+  .almacen-reportes .arm-tabla table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: left; }
+  .almacen-reportes .arm-tabla thead th { background: #edf4fa; color: #315d7e; padding: 16px; white-space: nowrap; border-bottom: 1px solid #cddfeb; }
+  .almacen-reportes .arm-tabla tbody :is(td,th) { padding: 16px; border-bottom: 1px solid #e8eef4; font-weight: 400; vertical-align: middle; }
+  .almacen-reportes .arm-tabla tbody tr:hover { background: #f7fbfe; }
+  .almacen-reportes .arm-tabla small { display: block; margin-top: 5px; color: #6e8599; font-size: 11px; }
+  .almacen-reportes .arm-tabla td.arm-destacado { color: #08779f; font-weight: 750; font-size: 15px; }
+  .almacen-reportes .arm-enlace { text-align: left; border: 0; padding: 0; background: transparent; color: #22618e; font-weight: 600; }
+  .almacen-reportes .arm-enlace:hover { text-decoration: underline; }
+  .almacen-reportes .arm-tipo { display: inline-block; padding: 5px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .almacen-reportes .arm-tipo.entrada { background: #e7f6ee; color: #2b7952; }
+  .almacen-reportes .arm-tipo.salida { background: #fff0e9; color: #ad6132; }
+  .almacen-reportes .arm-paginacion { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 22px; font-size: 13px; color: #637e93; }
+  .almacen-reportes .arm-paginacion button { border: 1px solid #cadce9; border-radius: 8px; padding: 9px 14px; background: #f4f8fc; color: #24577b; }
+  .almacen-reportes .arm-mensaje { padding: 30px; margin: 0; text-align: center; color: #6b8399; }
+  .almacen-reportes .arm-error { padding: 18px; background: #fff1f0; border: 1px solid #edc6c5; border-radius: 10px; color: #9a3b38; }
+  @media(max-width: 1100px) { .almacen-reportes .arm-indicadores { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media(max-width: 640px) {
+    #contenido-principal .almacen-reportes { padding: 14px; gap: 14px; }
+    .almacen-reportes .arm-encabezado { align-items: start; flex-direction: column; }
+    .almacen-reportes .arm-indicadores { grid-template-columns: 1fr; }
+    .almacen-reportes .arm-indicadores article { padding: 18px; }
+    .almacen-reportes .arm-tabs { padding: 0 12px; gap: 10px; }
+  }
+}
