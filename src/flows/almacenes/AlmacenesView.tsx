@@ -7,15 +7,12 @@ import { AlmacenesView as AlmacenesListadoView } from '../inventario/subvistas/A
 import { ReportesInventarioView } from '../inventario/subvistas/ReportesInventarioView';
 import { StockView } from '../inventario/subvistas/StockView';
 import { ControlesVencimientoView } from './ControlesVencimientoView';
-import { ReportesMovimientosView } from './ReportesMovimientosView';
 
 export function AlmacenesView({ activeId, onNavigate, puedeGestionarUbicaciones = false }: { activeId?: string; onNavigate?: (id: string) => void; puedeGestionarUbicaciones?: boolean }) {
   const resolveSubvista = (id?: string): SubvistaAlmacenes =>
     id === 'almacenes-almacenes'
       ? 'almacenes'
-      : id === 'almacenes-reportes'
-        ? 'reportes'
-        : id === 'almacenes-controles'
+      : id === 'almacenes-controles'
           ? 'controles'
         : 'stock';
   const [subvista, setSubvista] = useState<SubvistaAlmacenes>(() =>
@@ -35,7 +32,6 @@ export function AlmacenesView({ activeId, onNavigate, puedeGestionarUbicaciones 
       {reporteAbierto && <ReportesInventarioView soloModal onCerrar={() => setReporteAbierto(false)} />}
       {subvista === 'almacenes' && <AlmacenesListadoView />}
       {subvista === 'controles' && <ControlesVencimientoView />}
-      {subvista === 'reportes' && <ReportesMovimientosView />}
     </section>
   );
 }

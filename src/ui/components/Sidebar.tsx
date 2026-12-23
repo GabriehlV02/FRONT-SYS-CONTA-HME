@@ -30,7 +30,7 @@ export function Sidebar({
       ...modules.map((item) => item.group),
     ]),
   ];
-  const isActive = (id: string) => active === id || active.startsWith(`${id}-`);
+  const isActive = (id: string) => active === id || (!modules.some(item => item.id === active) && active.startsWith(`${id}-`));
   return (
     <>
       <aside
