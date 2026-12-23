@@ -72,21 +72,8 @@ export function DashboardContable({ onSelect }: { onSelect: (id: string) => void
     { label: 'Productos agotados', value: inventario ? String(datos.agotados.length) : '—', note: errorInventario || (inventario ? 'En tus almacenes' : 'Cargando existencias…'), icon: 'audit' as const },
   ];
   const totalSemana = datos.dias.reduce((suma, dia) => suma + dia.total, 0);
-  const fechaResumen = new Intl.DateTimeFormat('es-BO', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/La_Paz',
-  }).format(new Date(datos.hoy + 'T12:00:00Z'));
-  const cargando = (!ventas && !errorVentas) || (!inventario && !errorInventario);
   return <section className="dashboard-contable">
-    <header className="balance-hoy">
-      <div><h2>Resumen general</h2><time dateTime={datos.hoy}>{fechaResumen}</time></div>
-      <button type="button" disabled={cargando} onClick={() => setRevision(valor => valor + 1)}>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>
-        </svg>
-        {cargando ? 'Cargando…' : 'Actualizar'}
-      </button>
-    </header>
-    {(errorVentas || errorInventario) && <p role="alert">Algunos datos no están disponibles. Usa Actualizar para volver a intentarlo.</p>}
+    {(errorVentas || errorInventario) && <p role="alert">Algunos datos no están disponibles. <button type="button" onClick={() => setRevision(valor => valor + 1)}>Reintentar</button></p>}
     <section className="dashboard-metricas">{metricas.map(item => <article key={item.label}><div><span>{item.label}</span><Icon name={item.icon} size={25}/></div><strong>{item.value}</strong><small>{item.note}</small></article>)}</section>
     <nav className="dashboard-accesos" aria-label="Accesos rápidos">{accesos.map(([id, icon, label]) => <button key={label} type="button" onClick={() => onSelect(id)}><Icon name={icon} size={19}/><strong>{label}</strong></button>)}</nav>
     <div className="dashboard-detalle">

@@ -149,3 +149,77 @@
     }
   }
 }
+
+@layer balance-visual {
+  @media screen {
+    #contenido-principal .stock-bajo-vista {
+      --entrada: #1261bc;
+      --salida: #b34b14;
+      --balance: #6446ad;
+    }
+    #contenido-principal .stock-bajo-vista > .stock-bajo-filtros {
+      background: linear-gradient(105deg,#e1f1ff,#edf4fd 65%,#eceaff) !important;
+      border-color: #c5ddf3 !important;
+    }
+    #contenido-principal .stock-bajo-vista > .stock-bajo-tabla thead th {
+      background: #dcecfb !important;
+      color: #183e69 !important;
+    }
+    #contenido-principal .stock-bajo-vista .stock-bajo-insignia {
+      display: inline-flex !important; align-items: center; gap: 6px;
+      padding: 5px 10px !important; font-weight: 650 !important;
+      color: #864509 !important; background: #fff0ce !important;
+      border: 1px solid #ffda92 !important; border-radius: 99px !important;
+    }
+    #contenido-principal .stock-bajo-vista .stock-bajo-insignia.agotado {
+      color: #9d2943 !important; background: #ffe6eb !important; border-color: #fac2ce !important;
+    }
+    #contenido-principal .stock-bajo-insignia::before {
+      content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%;
+    }
+    #contenido-principal .stock-acciones button.stock-grafica:not(:hover) {
+      background: #eeeaff !important; border-color: #d7ccfc !important; color: #53379b !important;
+    }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-cabecera {
+      background: linear-gradient(110deg,#142f5c,#195b9c 70%,#3977b4) !important;
+      color: white !important; border-radius: 13px; padding: 15px 17px !important;
+      align-items: center;
+    }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-cabecera h2 { color: white !important; }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-cabecera p { color: #dceeff !important; }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-cerrar {
+      background: #ffffff1a !important; color: white !important; border: 1px solid #ffffff70 !important;
+      padding: 7px 12px !important; border-radius: 9px !important;
+    }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-cerrar:hover { background: #ffffff36 !important; }
+    #contenido-principal .stock-bajo-resumen > div {
+      --tono: #20507e;
+      --fondo: #e4f1fa;
+      background: var(--fondo) !important;
+      border: 1px solid color-mix(in srgb,var(--tono) 17%,white) !important;
+      border-radius: 12px !important; padding: 12px 14px !important;
+    }
+    #contenido-principal .stock-bajo-resumen > div:nth-child(2) { --tono: var(--entrada); --fondo: #e4efff; }
+    #contenido-principal .stock-bajo-resumen > div:nth-child(3) { --tono: var(--salida); --fondo: #ffefdf; }
+    #contenido-principal .stock-bajo-resumen > div:nth-child(4) { --tono: var(--balance); --fondo: #f0ebff; }
+    #contenido-principal .stock-bajo-resumen :is(dt,dd) { color: var(--tono) !important; font-weight: 700 !important; }
+    #contenido-principal .stock-bajo-resumen dt { display: flex; align-items: center; gap: 7px; }
+    #contenido-principal .stock-bajo-resumen dt svg { flex: none; color: inherit !important; }
+    #contenido-principal .stock-bajo-resumen small { color: #475a73 !important; }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-grafico {
+      background: linear-gradient(#f6faff,#fff) !important;
+      padding: 14px !important; gap: 10px !important;
+    }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-barras { height: 128px !important; }
+    #contenido-principal .stock-bajo-dialogo .stock-bajo-barras i { width: 25px !important; border-radius: 6px 6px 0 0 !important; }
+    #contenido-principal :is(.stock-bajo-barras,.stock-bajo-leyenda) .entrada {
+      background: linear-gradient(#54adff,#1863c8) !important;
+    }
+    #contenido-principal :is(.stock-bajo-barras,.stock-bajo-leyenda) .salida {
+      background: linear-gradient(#ffb55f,#ea6a29) !important;
+    }
+    #contenido-principal .stock-valores span { padding: 3px 7px; border-radius: 6px; font-size: 12px; }
+    #contenido-principal .stock-valores span:first-child { color: var(--entrada); background: #e4efff; }
+    #contenido-principal .stock-valores span:last-child { color: var(--salida); background: #ffefdf; }
+  }
+}
