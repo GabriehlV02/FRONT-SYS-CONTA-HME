@@ -180,7 +180,7 @@ export function Login({
           </div>
           <div className="acceso-contable-presentacion">
             <span className="acceso-contable-etiqueta"><Icon name="chart" size={16} /> SISTEMA CONTABLE</span>
-            <h2>Una gestión clara para avanzar con confianza.</h2>
+            <h2>Una gestión clara.<br /><span>Más confianza<br />para avanzar.</span></h2>
             <p>Tu espacio para organizar la operación administrativa y financiera del hospital.</p>
             <div className="acceso-contable-areas" aria-label="Áreas del sistema">
               <span><Icon name="cart" size={19} /> Ventas y caja</span>
@@ -188,12 +188,17 @@ export function Login({
               <span><Icon name="chart" size={19} /> Reportes</span>
             </div>
           </div>
-          <p className="acceso-contable-pie">Hospital María Esperanza <span aria-hidden="true">·</span> Administración</p>
+          <p className="acceso-contable-pie"><span className="acceso-contable-pie-punto" aria-hidden="true" />Hospital María Esperanza <span aria-hidden="true">/</span> Administración</p>
         </section>
         <section className="acceso-contable-entrada" aria-label="Acceso al sistema">
           <div className="acceso-contable-tarjeta">
             <span className="acceso-contable-simbolo" aria-hidden="true"><Icon name="asset" size={25} /></span>
             {loginForm}
+            <div className="acceso-contable-biometria">
+              <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M5 10a7 7 0 0 1 14 0v3m-17-3a10 10 0 0 1 20 0M8 11a4 4 0 0 1 8 0v3c0 3-1 5-2 7M11 21c2-3 2-6 2-10a1 1 0 0 0-2 0v3c0 3-1 5-2 6M5 13c0 3-1 5-2 6m5-5c0 2-.4 3.5-1 5m12-3c-.2 2-1 4-2 6" /></svg>
+              <div><strong>También puedes ingresar con tu huella</strong><p>Coloca tu dedo en el lector conectado a este equipo.</p></div>
+            </div>
+            <p className="acceso-contable-entrada-pie">Gestión administrativa y financiera</p>
           </div>
         </section>
       </div>

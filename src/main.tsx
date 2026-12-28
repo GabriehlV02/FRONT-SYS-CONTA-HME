@@ -32,6 +32,7 @@ import './styles/IdentidadLoginSistema.css';
 import './styles/SidebarClinico.css';
 import './styles/BarraSuperiorContable.css';
 import './styles/IdentidadInstitucionalContable.css';
+import './styles/AccesoContableRefinado.css';
 createRoot(document.getElementById('root')!).render(
   <App />,
 );
