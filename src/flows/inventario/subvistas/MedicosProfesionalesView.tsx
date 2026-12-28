@@ -84,23 +84,23 @@ export function MedicosProfesionalesView({puedeGestionar=false}:{puedeGestionar?
     finally{setGuardando(false);}
   }
 
-  return <section className="profesionales-vista">
+  return <section className="profesionales-vista profesionales-directorio">
     <div className="profesionales-barra">
-      <label className="profesionales-buscador"><Icon name="search" size={17}/><input value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Buscar por nombre, CI o especialidad"/></label>
+      <label className="profesionales-buscador"><Icon name="search" size={17}/><input aria-label="Buscar profesional por nombre, CI o especialidad" value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Buscar por nombre, CI o especialidad"/></label>
       <label className="profesionales-filtro"><span>Tipo</span><select value={tipoFiltro} onChange={e=>{setTipoFiltro(e.target.value);setPagina(1);}}><option>Todos</option><option>Médico/a</option><option>Enfermero/a</option><option>Otro profesional</option></select></label>
-      <span className="profesionales-contador">{visibles.length} registros</span>
+      <span className="profesionales-contador" role="status">{visibles.length} {visibles.length === 1 ? 'registro' : 'registros'}</span>
       {puedeGestionar && <button className="profesionales-nuevo" type="button" disabled={cargando} onClick={()=>abrir()}><Icon name="plus" size={17}/>Asignar profesional</button>}
     </div>
     {error && !abierto && <p role="alert">{error}</p>}{cargando && <p role="status">Cargando profesionales…</p>}
     <PaginacionTabla total={visibles.length} filas={filas} pagina={actual} totalPaginas={paginas} onFilas={n=>{setFilas(n);setPagina(1);}} onPagina={setPagina}/>
-    <div className="profesionales-tabla" data-gestionar={puedeGestionar}>
+    <div className="profesionales-tabla" data-gestionar={puedeGestionar} data-vacio={!visibles.length} role="region" aria-label="Directorio de profesionales" tabIndex={0}>
       <div className="profesionales-head">{['N°','Nombre completo','Tipo','Especialidad','Función','CI','Matrícula','Contacto',...(puedeGestionar?['Acciones']:[])].map(c=><span key={c} className={c==='Acciones'?'profesionales-acciones-cabecera':undefined}>{c}</span>)}</div>
       {visibles.slice((actual-1)*filas,actual*filas).map((p,i)=><article key={p.id}>
         <span>{(actual-1)*filas+i+1}</span><strong>{p.nombres} {p.apellidos}{!p.activo && <small> · Inactivo</small>}</strong>
         <span><i>{p.tipo}</i></span><span className="profesionales-especialidades">{p.especialidades.length?p.especialidades.map(e=><b key={e}>{e}</b>):'Sin especialidad'}</span><span>{p.rol}</span><span>{p.ci || '—'}</span><span>{p.matricula || '—'}</span><span>{p.telefono || '—'}</span>
         {puedeGestionar && <div className="profesionales-acciones"><button type="button" className="profesionales-editar" aria-label={`Editar perfil de ${p.nombres} ${p.apellidos}`} title="Editar perfil profesional" disabled={cargando || guardando} onClick={()=>abrir(p)}><Icon name="edit" size={15}/><span>Editar perfil</span></button></div>}
       </article>)}
-      {!cargando && !visibles.length && <div className="profesionales-vacio">No se encontraron profesionales. Selecciona un usuario registrado para asignarle su perfil.</div>}
+      {!cargando && !error && !visibles.length && <div className="profesionales-vacio"><span className="profesionales-vacio-icono"><Icon name="search" size={24}/></span><strong>{busqueda || tipoFiltro !== 'Todos' ? 'Sin coincidencias' : 'No hay profesionales asignados'}</strong><p>{busqueda || tipoFiltro !== 'Todos' ? 'Prueba otro nombre, CI, especialidad o tipo de profesional.' : puedeGestionar ? 'Selecciona Asignar profesional para vincular un usuario registrado con su perfil.' : 'Aquí aparecerán los profesionales cuando se registren sus perfiles.'}</p></div>}
     </div>
     {abierto && <div className="profesionales-fondo" onMouseDown={cerrar}>
       <form className="profesionales-modal" role="dialog" aria-modal="true" aria-labelledby="profesional-titulo" onSubmit={guardar} onMouseDown={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key==='Escape')cerrar();}}>

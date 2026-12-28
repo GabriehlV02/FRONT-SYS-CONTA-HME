@@ -1199,3 +1199,34 @@
 .estudio-stock-analisis .estudio-stock-head, .estudio-stock-analisis .estudio-stock-fila { grid-template-columns: 110px minmax(220px, 1fr) 145px; min-width: 475px; }
 .estudio-stock-analisis .estudio-stock-head:has(> :nth-child(4)), .estudio-stock-analisis .estudio-stock-fila:has(> :nth-child(4)) { grid-template-columns: 110px minmax(220px, 1fr) 145px 160px; min-width: 635px; }
 .estudio-stock-vacio { margin: 0; padding: 16px; color: #4e6c74; font-size: 12px; text-align: center; border-top: 1px solid #c8dcdf; }
+.variable-precio-seccion { display: grid; gap: 20px; min-width: 0; }
+.variable-precio-seccion > header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.variable-precio-seccion h3 { margin: 0 0 6px; color: #193b5c; font-size: 20px; }
+.variable-precio-seccion header p { margin: 0; color: #587188; font-size: 14px; }
+.variable-precio-seccion > header > button { min-height: 42px; padding: 0 18px; border: 1px solid #b8d1e7; border-radius: 8px; background: #fff; color: #0066ad; font: inherit; cursor: pointer; }
+.variable-precio-busqueda { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 46px; border: 1px solid #c6d9e9; border-radius: 9px; color: #0066ad; background: #f7faff; }
+.variable-precio-busqueda input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 10px 0; font: inherit; }
+.variable-precio-tabla { overflow-x: auto; border: 1px solid #d5e2ed; border-radius: 10px; }
+.variable-precio-tabla table { width: 100%; min-width: 650px; border-collapse: collapse; font-size: 14px; }
+.variable-precio-tabla th, .variable-precio-tabla td { padding: 15px 18px; border-bottom: 1px solid #e1eaf2; text-align: left; }
+.variable-precio-tabla th { background: #eaf2fa; color: #193b5c; font-weight: 650; }
+.variable-precio-tabla :is(th, td):nth-child(n+4) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.variable-precio-tabla tbody tr:last-child td { border-bottom: 0; }
+.variable-precio-tabla tbody tr:nth-child(even) { background: #f8fbfe; }
+.variable-precio-tabla td[colspan] { text-align: center; padding: 32px 18px; color: #587188; }
+.variable-precio-filtros { display: grid; grid-template-columns: minmax(240px, 1fr) 210px 210px; gap: 14px; align-items: end; }
+.variable-precio-filtros > label:not(.variable-precio-busqueda) { display: grid; gap: 6px; color: #365570; font-size: 12px; font-weight: 600; }
+.variable-precio-filtros select { box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid #c6d9e9; border-radius: 8px; background: #fff; color: #23475f; font: inherit; }
+.sistema-contable .variable-precio-filtros .variable-precio-busqueda { box-sizing: border-box; margin: 0; height: 46px; }
+.sistema-contable .variable-precio-filtros .variable-precio-busqueda input { border: 0 !important; background: transparent !important; box-shadow: none !important; min-height: 0 !important; height: 100% !important; padding: 0 !important; }
+.variable-precio-comparacion table { min-width: 1100px; }
+.variable-precio-comparacion :is(th, td):nth-child(3) { text-align: left; min-width: 160px; }
+.variable-precio-comparacion td:nth-child(2) { min-width: 180px; }
+.variable-precio-comparacion td small { display: block; margin-top: 6px; color: #687f92; font-size: 11px; white-space: normal; line-height: 1.5; }
+.variable-precio-cambio { display: inline-block; padding: 5px 8px; border-radius: 6px; font-weight: 600; background: #edf2f7; color: #546b80; }
+.variable-precio-cambio.sube { background: #fff1e6; color: #9b4818; }
+.variable-precio-cambio.baja { background: #e9f6ef; color: #226741; }
+.variable-precio-nota { margin: 0; font-size: 12px; color: #627b8f; line-height: 1.7; }
+@media (max-width: 1000px) { .variable-precio-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); } .variable-precio-filtros .variable-precio-busqueda { grid-column: 1 / -1; } }
+@media (max-width: 540px) { .variable-precio-filtros { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 540px) { .variable-precio-seccion > header { align-items: flex-start; flex-direction: column; } .variable-precio-seccion > header > button { width: 100%; } }

@@ -5,6 +5,238 @@
  * Mantener aquí los colores por función; las grillas permanecen en cada flujo.
  */
 @layer contable-corporativo {
+  .sistema-contable .variable-precio-seccion { gap: 22px !important; min-width: 0; }
+  .sistema-contable .variable-precio-seccion > header { align-items: center !important; gap: 20px !important; padding-bottom: 20px; border-bottom: 1px solid #e0e9f2; }
+  .sistema-contable .variable-precio-seccion > header h3 { margin: 0 0 7px !important; font-size: 21px !important; font-weight: 650 !important; color: #193b5c !important; }
+  .sistema-contable .variable-precio-seccion > header p { margin: 0 !important; font-size: 13px !important; line-height: 1.6 !important; color: #647e94 !important; }
+  .sistema-contable .variable-precio-seccion > header > button { display: inline-flex !important; align-items: center; justify-content: center; gap: 9px; height: 44px !important; min-height: 44px !important; padding: 0 18px !important; border: 1px solid #bcd2e5 !important; border-radius: 8px !important; background: #fff !important; color: #245779 !important; font-size: 13px !important; font-weight: 600 !important; white-space: nowrap; }
+  .sistema-contable .variable-precio-seccion .variable-precio-filtros { display: grid !important; grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr) minmax(190px, 1fr) !important; align-items: end !important; gap: 16px !important; padding: 16px !important; border: 1px solid #dce7f1; border-radius: 10px; background: #f6f9fc; }
+  .sistema-contable .variable-precio-seccion .variable-precio-filtros > label { display: grid !important; gap: 8px !important; height: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; }
+  .sistema-contable .variable-precio-seccion .variable-precio-filtros > label > span:first-child { font-size: 12px !important; font-weight: 600 !important; color: #3c5b74 !important; }
+  .sistema-contable .variable-precio-seccion .variable-precio-filtros :is(select, .variable-precio-busqueda) { box-sizing: border-box !important; width: 100% !important; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 13px !important; border: 1px solid #bed3e6 !important; border-radius: 8px !important; background: #fff !important; color: #2a4d68 !important; font-size: 13px !important; font-weight: 400 !important; box-shadow: none !important; }
+  .sistema-contable .variable-precio-seccion .variable-precio-busqueda { display: flex !important; align-items: center; gap: 10px; grid-column: auto !important; }
+  .sistema-contable .variable-precio-seccion .variable-precio-filtros .variable-precio-busqueda input { box-sizing: border-box !important; flex: 1 !important; width: 100% !important; min-width: 0 !important; height: 100% !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; outline: 0 !important; background: transparent !important; box-shadow: none !important; font: inherit !important; }
+  .sistema-contable .variable-precio-seccion :is(.variable-precio-busqueda:focus-within, select:focus-visible, header > button:focus-visible) { outline: 2px solid #5e9fbf !important; outline-offset: 2px !important; }
+  .sistema-contable .variable-precio-seccion svg { flex-shrink: 0; }
+  .sistema-contable .variable-precio-seccion .variable-precio-tabla { border: 1px solid #d5e2ed !important; border-radius: 10px !important; box-shadow: none !important; }
+  .sistema-contable .variable-precio-seccion .variable-precio-tabla table { table-layout: fixed; width: 100% !important; min-width: 1080px !important; border-collapse: collapse; }
+  .sistema-contable .variable-precio-seccion .variable-precio-tabla :is(th, td) { padding: 16px 14px !important; border-left: 0 !important; border-right: 0 !important; vertical-align: middle; font-size: 13px !important; line-height: 1.5 !important; }
+  .sistema-contable .variable-precio-seccion .variable-precio-tabla th { background: #eaf2fa !important; color: #264d6c !important; font-weight: 650 !important; letter-spacing: normal !important; white-space: normal !important; text-transform: none !important; }
+  .sistema-contable .variable-precio-seccion .variable-precio-tabla :is(th, td):nth-child(-n+3) { text-align: left !important; white-space: normal !important; min-width: 0 !important; overflow-wrap: anywhere; }
+  .sistema-contable .variable-precio-seccion .variable-precio-tabla :is(th, td):nth-child(n+4) { text-align: right !important; font-variant-numeric: tabular-nums; }
+  .sistema-contable .variable-precio-seccion .variable-precio-tabla td[colspan] { padding: 0 !important; text-align: center !important; }
+  .sistema-contable .variable-precio-seccion .variable-precio-vacio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 190px; padding: 24px; background: #fff; }
+  .sistema-contable .variable-precio-seccion .variable-precio-vacio > span { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 4px; border: 1px solid #d8e7f3; border-radius: 50%; background: #f0f7fd; color: #40789f; }
+  .sistema-contable .variable-precio-seccion .variable-precio-vacio strong { font-size: 15px !important; font-weight: 600; color: #345873; }
+  .sistema-contable .variable-precio-seccion .variable-precio-vacio p { margin: 0 !important; color: #6c8396 !important; font-size: 13px !important; font-weight: 400 !important; }
+  .sistema-contable .variable-precio-seccion .variable-precio-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-top: 2px; color: #6c8193; font-size: 12px !important; }
+  .sistema-contable .variable-precio-seccion .variable-precio-total { padding: 6px 11px; border: 1px solid #dbe5ef; border-radius: 20px; background: #f2f6fa; color: #41647f; font-weight: 600; }
+  .sistema-contable .variable-precio-seccion .variable-precio-ayuda { flex: 1 1 260px; text-align: right; }
+  .sistema-contable .variable-precio-seccion .variable-precio-ayuda summary { color: #386e98; cursor: pointer; font-weight: 500; }
+  .sistema-contable .variable-precio-seccion .variable-precio-ayuda p { margin: 12px 0 0 !important; padding: 14px 16px; border: 1px solid #dce7f1; border-radius: 8px; background: #f6f9fc; text-align: left; font-size: 12px !important; line-height: 1.7 !important; color: #59768d !important; }
+  @media (max-width: 1000px) {
+    .sistema-contable .variable-precio-seccion .variable-precio-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .sistema-contable .variable-precio-seccion .variable-precio-campo-busqueda { grid-column: 1 / -1; }
+  }
+  @media (max-width: 540px) {
+    .sistema-contable .variable-precio-seccion > header { align-items: stretch !important; flex-direction: column; }
+    .sistema-contable .variable-precio-seccion .variable-precio-filtros { grid-template-columns: minmax(0, 1fr) !important; padding: 12px !important; }
+    .sistema-contable .variable-precio-seccion .variable-precio-ayuda { text-align: left; }
+  }
+
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-barra {
+    display: grid !important;
+    grid-template-columns: minmax(250px, 1fr) 250px auto max-content !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 16px !important;
+    min-height: 0 !important;
+    margin-bottom: 20px !important;
+    border: 1px solid #d5e2ed !important;
+    border-radius: 12px !important;
+    background: #f5f8fc !important;
+    box-shadow: none !important;
+  }
+  .sistema-contable .profesionales-vista.profesionales-directorio :is(.profesionales-buscador, .profesionales-filtro, .profesionales-nuevo) {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+  }
+  .sistema-contable .profesionales-vista.profesionales-directorio :is(.profesionales-buscador, .profesionales-filtro) {
+    border: 1px solid #c6d9e9 !important;
+    background: #fff !important;
+  }
+  .sistema-contable .profesionales-vista.profesionales-directorio :is(.profesionales-buscador input, .profesionales-filtro select) {
+    flex: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font: inherit !important;
+  }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-filtro > span { font-size: 13px !important; font-weight: 600 !important; padding-right: 10px; border-right: 1px solid #dce6ef; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-contador { padding: 7px 12px !important; border: 1px solid #d5e2ed !important; border-radius: 20px !important; background: #eaf2fa !important; color: #315777 !important; font-size: 12px !important; font-weight: 600 !important; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-nuevo { width: auto !important; padding-inline: 20px !important; white-space: nowrap; justify-content: center; }
+  .sistema-contable .profesionales-vista.profesionales-directorio svg { flex-shrink: 0; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-tabla { --profesionales-columnas: 48px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, .9fr) minmax(0, 1fr); overflow-x: auto !important; border: 1px solid #d5e2ed !important; border-radius: 12px !important; background: #fff !important; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-tabla[data-gestionar="true"] { --profesionales-columnas: 48px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, .9fr) minmax(0, 1fr) 130px; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-tabla :is(.profesionales-head, article) { box-sizing: border-box !important; display: grid !important; grid-template-columns: var(--profesionales-columnas) !important; width: 100% !important; min-width: 1080px !important; gap: 0 !important; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-tabla[data-vacio="true"] .profesionales-head { min-width: 900px !important; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-head { min-height: 54px !important; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-tabla :is(.profesionales-head, article) > * { box-sizing: border-box !important; min-width: 0 !important; padding: 14px 12px !important; border-left: 0 !important; border-right: 0 !important; overflow-wrap: anywhere; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-head > span { justify-content: flex-start !important; text-align: left !important; font-size: 13px !important; font-weight: 600 !important; letter-spacing: normal !important; text-transform: none !important; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-tabla :is(.profesionales-acciones-cabecera, .profesionales-acciones) { position: static !important; justify-content: center !important; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-tabla :is(.profesionales-head, article) > :first-child { justify-content: center !important; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-vacio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 220px; padding: 32px 24px !important; background: #fff !important; text-align: center; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-vacio-icono { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid #d6e6f3; border-radius: 50%; background: #f0f7fd; color: #24618e; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-vacio strong { color: #284963; font-size: 16px; font-weight: 600; }
+  .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-vacio p { max-width: 530px; margin: 0; color: #657e91; font-size: 14px; line-height: 1.6; }
+  @media (max-width: 1100px) {
+    .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-barra { grid-template-columns: minmax(0, 1fr) 250px !important; }
+    .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-contador { justify-self: start; }
+  }
+  @media (max-width: 580px) {
+    .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-barra { grid-template-columns: minmax(0, 1fr) !important; padding: 12px !important; }
+    .sistema-contable .profesionales-vista.profesionales-directorio .profesionales-nuevo { width: 100% !important; }
+  }
+
+  .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) max-content !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 16px !important;
+    border: 1px solid #d5e2ed !important;
+    border-radius: 12px !important;
+    background: #f5f8fc !important;
+    box-shadow: none !important;
+  }
+  .sistema-contable .inventario-catalogo .catalogo-barra.inventario-controles-principales .inventario-filtros-productos {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 1.8fr) minmax(135px, 0.8fr) minmax(180px, 1fr) minmax(160px, 0.9fr) !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra :is(label, select, .select-menu-trigger, .inventario-nuevo, .inventario-reportes-accion) {
+    box-sizing: border-box !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border-radius: 8px !important;
+    font-family: var(--ui-font, "Segoe UI", sans-serif) !important;
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+  .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra label {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+  }
+  .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra input {
+    flex: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font: inherit !important;
+  }
+  .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra .inventario-orden-menu {
+    width: 100% !important;
+    height: 44px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra .select-menu-trigger {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+  .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra .inventario-toolbar {
+    display: flex !important;
+    width: auto !important;
+    min-width: max-content !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra .inventario-nuevo {
+    display: inline-flex !important;
+    width: auto !important;
+    min-width: 180px !important;
+    padding-inline: 20px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+  }
+  .sistema-contable .inventario-catalogo .catalogo-barra svg { flex-shrink: 0; }
+  @media (max-width: 1280px) {
+    .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra .inventario-toolbar {
+      justify-self: end !important;
+    }
+  }
+  @media (max-width: 900px) {
+    .sistema-contable .inventario-catalogo .catalogo-barra.inventario-controles-principales .inventario-filtros-productos {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra .inventario-filtros-productos > :is(label:first-child, .inventario-orden) {
+      grid-column: auto !important;
+    }
+  }
+  @media (max-width: 540px) {
+    .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra { padding: 12px !important; }
+    .sistema-contable .inventario-catalogo .catalogo-barra.inventario-controles-principales .inventario-filtros-productos {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra .inventario-toolbar {
+      justify-self: stretch !important;
+      min-width: 0 !important;
+      flex-wrap: wrap !important;
+    }
+    .sistema-contable .inventario-catalogo .inventario-controles-principales.catalogo-barra .inventario-toolbar > button {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+    }
+  }
+
   .sistema-contable .cuenta-operacion-form, .sistema-contable .cuenta-operacion-form form { display: grid; gap: 12px; min-width: 0; }
   .sistema-contable .cuenta-operacion-form { padding-top: 14px; }
   .sistema-contable .cuenta-operacion-form label { display: grid; gap: 5px; }

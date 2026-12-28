@@ -7,6 +7,7 @@ import { leerRespuesta } from '../../usuarios/accesos';
 import Icon from '@ui/components/Icon';
 import PaginacionTabla from '@ui/components/PaginacionTabla';
 import { MovimientosNavegacion, type SubvistaAdquisiciones } from '../componentes/MovimientosNavegacion';
+import { calcularVariacionPrecios } from '../datos/variacionPrecios';
 
 type Lote = { id: number; numero: string; vencimiento: string | null; precio_1: string; precio_2: string; precio_3: string };
 type Item = { itemId: number; codigo: string; nombre: string; grupoId: number; codigoGenerico: string; generico: string; categoria: string; unidadMedida: string; marca: string; presentacion: string; precio1: string; precio2: string; precio3: string; lotes: Lote[] };
@@ -20,7 +21,7 @@ const normalizar = (valor: string) => valor.normalize('NFD').replace(/[\u0300-\u
 const hoy = fechaISOEnBolivia;
 
 export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = false }: { activeId?: string; onNavigate?: (id: string) => void; administraCatalogo?: boolean }) {
-  const resolver = (id?: string): SubvistaAdquisiciones => id === 'adquisiciones-comprobante' ? 'comprobante' : 'cargado';
+  const resolver = (id?: string): SubvistaAdquisiciones => id === 'adquisiciones-variable-precio' ? 'variable-precio' : id === 'adquisiciones-comprobante' ? 'comprobante' : 'cargado';
   const [subvista, setSubvista] = useState(() => resolver(activeId));
   const [registros, setRegistros] = useState<Ingreso[]>([]);
   const [opciones, setOpciones] = useState<Opciones>({ items: [], almacenes: [], sucursales: [] });
@@ -29,6 +30,14 @@ export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = f
   const [mensaje, setMensaje] = useState('');
   const [recarga, setRecarga] = useState(0);
   const [busqueda, setBusqueda] = useState('');
+  const [periodoPrecios, setPeriodoPrecios] = useState('30');
+  const [precioVenta, setPrecioVenta] = useState<'precio1' | 'precio2' | 'precio3'>('precio1');
+  const variaciones = useMemo(() => calcularVariacionPrecios(registros), [registros]);
+  const itemsPorId = useMemo(() => new Map(opciones.items.map(item => [item.itemId, item])), [opciones.items]);
+  const limitePrecios = new Date(`${hoy()}T12:00:00Z`);
+  limitePrecios.setUTCDate(limitePrecios.getUTCDate() - Number(periodoPrecios));
+  const fechaLimitePrecios = limitePrecios.toISOString().slice(0, 10);
+  const preciosVisibles = variaciones.filter(item => (!periodoPrecios || item.fecha >= fechaLimitePrecios) && normalizar(`${item.codigo} ${item.nombre} ${item.proveedor}`).includes(normalizar(busqueda)));
   const [desde, setDesde] = useState('');
   const [hasta, setHasta] = useState('');
   const [almacenFiltro, setAlmacenFiltro] = useState('');
@@ -63,7 +72,7 @@ export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = f
   useEffect(() => setSubvista(resolver(activeId)), [activeId]);
   const seleccionarSubvista = (vista: SubvistaAdquisiciones) => {
     setSubvista(vista);
-    onNavigate?.(vista === 'comprobante' ? 'adquisiciones-comprobante' : 'adquisiciones');
+    onNavigate?.(vista === 'variable-precio' ? 'adquisiciones-variable-precio' : vista === 'comprobante' ? 'adquisiciones-comprobante' : 'adquisiciones');
   };
   useEffect(() => {
     const controller = new AbortController(); setCargando(true); setError('');
@@ -174,7 +183,24 @@ export function AdquisicionesView({ activeId, onNavigate, administraCatalogo = f
     <MovimientosNavegacion activa={subvista} onSeleccionar={seleccionarSubvista} />
     <div className="movimientos-contenido adquisiciones-contenido">
       {mensaje && <AvisoTemporal mensaje={mensaje} />}
-      {subvista === 'cargado' ? <>
+      {subvista === 'variable-precio' ? <section className="variable-precio-seccion" aria-label="Variable del precio">
+        <div className="variable-precio-filtros">
+          <label className="variable-precio-campo-busqueda"><span>Buscar ítem</span><span className="variable-precio-busqueda"><Icon name="search" size={17} /><input type="search" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Código, producto o proveedor" aria-label="Buscar código, producto o proveedor" /></span></label>
+          <label><span>Ingresos recientes</span><select value={periodoPrecios} onChange={e => setPeriodoPrecios(e.target.value)}><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="">Todos los ingresos</option></select></label>
+          <label><span>Precio de venta</span><select value={precioVenta} onChange={e => setPrecioVenta(e.target.value as typeof precioVenta)}><option value="precio1">Precio de venta 1</option><option value="precio2">Precio de venta 2</option><option value="precio3">Precio de venta 3</option></select></label>
+        </div>
+        {error && <p role="alert">{error}</p>}
+        <div className="variable-precio-tabla variable-precio-comparacion" tabIndex={0} role="region" aria-label="Comparación de precios de compra y venta"><table aria-busy={cargando}><colgroup>{[8, 21, 15, 11, 12, 12, 11, 10].map((ancho, i) => <col key={i} style={{ width: `${ancho}%` }} />)}</colgroup><thead><tr>{['Código', 'Producto o insumo', 'Último ingreso', 'Venta actual', 'Compra anterior', 'Última compra', 'Variación Bs', 'Variación %'].map(titulo => <th scope="col" key={titulo}>{titulo}</th>)}</tr></thead><tbody>
+          {!cargando && !error && preciosVisibles.map(item => {
+            const venta = itemsPorId.get(item.itemId)?.[precioVenta];
+            const tendencia = item.diferencia == null ? 'primera' : item.diferencia > 0 ? 'sube' : item.diferencia < 0 ? 'baja' : 'igual';
+            const signo = item.diferencia != null && item.diferencia > 0 ? '+' : '';
+            return <tr key={item.itemId}><td>{item.codigo}</td><td><strong>{item.nombre}</strong><small>{item.unidad}</small></td><td><time dateTime={item.fecha}>{item.fecha.split('-').reverse().join('/')}</time><small>{item.ingreso} · {item.proveedor}</small></td><td>{venta == null || venta === '' ? 'Sin registrar' : moneda(venta, 4)}</td><td>{item.costoAnterior == null ? 'Primera compra' : <>{moneda(item.costoAnterior, 4)}<small title={item.ingresoAnterior || undefined}>{item.fechaAnterior?.split('-').reverse().join('/')}</small></>}</td><td><strong>{moneda(item.costoActual, 4)}</strong></td><td><span className={`variable-precio-cambio ${tendencia}`}>{item.diferencia == null ? 'Sin referencia' : `${signo}${moneda(item.diferencia, 4)}`}</span></td><td><span className={`variable-precio-cambio ${tendencia}`}>{item.porcentaje == null ? 'No aplica' : `${signo}${item.porcentaje.toLocaleString('es-BO', { maximumFractionDigits: 2 })} %`}</span></td></tr>;
+          })}
+          {(cargando || error || !preciosVisibles.length) && <tr><td colSpan={8}><div className="variable-precio-vacio" role="status"><span><Icon name="chart" size={26} /></span><strong>{cargando ? 'Consultando ingresos…' : error ? 'No se pudo cargar la comparación' : 'No hay ingresos para mostrar'}</strong><p>{cargando ? 'Estamos actualizando los precios de compra y venta.' : error ? 'Pulsa Actualizar para volver a consultar.' : 'Prueba otro período o ajusta la búsqueda para consultar tus compras.'}</p></div></td></tr>}
+        </tbody></table></div>
+        <footer className="variable-precio-pie"><span className="variable-precio-total" role="status">{cargando || error ? '—' : preciosVisibles.length} {preciosVisibles.length === 1 ? 'ítem' : 'ítems'}</span><span>Importes por unidad · Bolivianos (Bs)</span><details className="variable-precio-ayuda"><summary>Cómo se calcula la variación</summary><p>Diferencia = última compra − compra anterior. Si hay varios lotes en un ingreso, se usa el promedio ponderado por cantidad. El precio de venta corresponde al catálogo actual. La compra anterior puede estar fuera del período seleccionado. Si su costo es cero, el porcentaje no aplica.</p></details></footer>
+      </section> : subvista === 'cargado' ? <>
         {error && <div role="alert">{error} <button type="button" onClick={() => setRecarga(v => v + 1)}>Reintentar</button></div>}
         <div className="adquisiciones-controles"><div className="adquisiciones-filtros">
           <label className="adquisiciones-filtro-busqueda"><Icon name="search" size={17} /><input value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar registro, producto, proveedor o lote" aria-label="Buscar cargas de stock" /></label>

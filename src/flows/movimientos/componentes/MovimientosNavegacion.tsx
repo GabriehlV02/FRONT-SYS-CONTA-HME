@@ -1,7 +1,7 @@
 import { HorizontalSubvistaNav } from '@ui/components/HorizontalSubvistaNav';
 import { BotonSubvista } from '@ui/components/BotonSubvista';
 
-export type SubvistaAdquisiciones = 'cargado' | 'comprobante';
+export type SubvistaAdquisiciones = 'cargado' | 'comprobante' | 'variable-precio';
 export type SubvistaTraspasos =
   'notas-envio' | 'recepcion' | 'devoluciones' | 'documentos';
 export type SubvistaMovimientos = SubvistaAdquisiciones | SubvistaTraspasos;
@@ -29,6 +29,13 @@ export function MovimientosNavegacion({ activa, onSeleccionar }: Props) {
         icono="chart"
         activa={activa === 'comprobante'}
         onSeleccionar={() => onSeleccionar('comprobante')}
+        claseIcono="movimientos-subvista-icono"
+      />
+      <BotonSubvista
+        nombre="Variable del precio"
+        icono="chart"
+        activa={activa === 'variable-precio'}
+        onSeleccionar={() => onSeleccionar('variable-precio')}
         claseIcono="movimientos-subvista-icono"
       />
     </HorizontalSubvistaNav>

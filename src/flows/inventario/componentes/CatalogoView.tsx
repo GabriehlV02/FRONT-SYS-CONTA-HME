@@ -793,7 +793,7 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
   return (
     <section className="inventario-catalogo">
       <div className="inventario-contenido">
-        <div className="inventario-controles-principales">
+        <div className="inventario-controles-principales catalogo-barra">
           <div className="inventario-filtros inventario-filtros-productos">
             <label>
               <Icon name="search" size={17} />
@@ -819,7 +819,7 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
                   setDireccion(event.target.value as 'asc' | 'desc'),
                 )
               }
-              aria-label="Direccion de orden"
+              aria-label="Dirección de orden"
             >
               <option value="asc">Ascendente</option>
               <option value="desc">Descendente</option>
@@ -829,9 +829,9 @@ export function CatalogoView({ tipo, onReportes, puedeGestionar = true, equiposM
               onChange={(event) =>
                 actualizarFiltro(() => setCategoria(event.target.value))
               }
-              aria-label="Filtrar por categoria"
+              aria-label="Filtrar por categoría"
             >
-              <option value="todas">Todas las categorias</option>
+              <option value="todas">Todas las categorías</option>
               {categorias.map((item) => (
                 <option key={item} value={item}>
                   {item}
