@@ -1,90 +1,76 @@
+/* Acceso contable a pantalla completa. Comparte la capa visual prioritaria. */
 @layer balance-visual {
-  #root .acceso-contable {
-    padding: clamp(18px, 4vw, 56px) !important;
-    background: radial-gradient(ellipse at 0 0, #dcecf1, transparent 50%), #f0f4f8 !important;
-    font-family: 'Segoe UI', Arial, sans-serif !important;
-  }
-  #root .acceso-contable :is(h1,h2,p,span,label,input,button,strong) { font-family: 'Segoe UI', Arial, sans-serif !important; }
-  #root .acceso-contable-layout {
-    width: min(1240px, 100%) !important;
-    min-height: 760px !important;
-    grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr) !important;
-    border: 1px solid #dbe5ee !important;
-    border-radius: 26px !important;
-    box-shadow: 0 30px 90px #193b5814, 0 2px 6px #193b5805 !important;
-  }
-  #root .acceso-contable-institucional {
-    padding: 44px 48px !important;
-    background: radial-gradient(ellipse at 100% 110%, #246b89 0, transparent 62%), linear-gradient(145deg, #142e50, #193f60) !important;
-  }
-  #root .acceso-contable-institucional::before {
-    width: 520px; height: 520px; right: -240px; bottom: -290px;
-    background: transparent !important;
-    border: 1px solid #ffffff16;
-    box-shadow: 0 0 0 48px #ffffff03, 0 0 0 96px #ffffff03, 0 0 0 144px #ffffff03;
-  }
-  #root .acceso-contable-institucional::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background-image: radial-gradient(#ffffff13 .7px, transparent .7px);
-    background-size: 24px 24px; mask-image: linear-gradient(140deg, transparent 25%, #000);
-  }
-  #root .acceso-contable-marca img { width: 280px !important; height: 112px !important; filter: none; }
-  #root .acceso-contable-presentacion { padding: 48px 0 !important; margin: auto 0 !important; }
-  #root .acceso-contable-etiqueta { padding: 7px 10px !important; border-color: #ffffff26 !important; border-radius: 7px !important; font-size: 9px !important; font-weight: 600 !important; letter-spacing: .13em !important; background: #ffffff08 !important; }
-  #root .acceso-contable-presentacion h2 { margin: 24px 0 20px !important; max-width: 490px; font-size: clamp(34px, 3.1vw, 46px) !important; line-height: 1.14 !important; font-weight: 650 !important; letter-spacing: -.045em !important; }
-  #root .acceso-contable-presentacion h2 span { color: #b3d9e6 !important; }
-  #root .acceso-contable-presentacion > p { max-width: 360px !important; color: #bed1df !important; font-size: 14px !important; line-height: 1.8 !important; }
-  #root .acceso-contable-areas { margin-top: 30px !important; gap: 8px !important; }
-  #root .acceso-contable-areas span { padding: 9px 11px !important; border-color: #ffffff19 !important; background: #ffffff05 !important; border-radius: 8px !important; font-size: 11px !important; font-weight: 500 !important; }
-  #root .acceso-contable-areas svg { width: 16px; height: 16px; color: #acd5e4; }
-  #root .acceso-contable-pie { display: flex !important; align-items: center; flex-wrap: wrap; gap: 9px; font-size: 10px !important; color: #a6bfce !important; padding-top: 20px; border-top: 1px solid #ffffff17; }
-  #root .acceso-contable-pie-punto { width: 6px; height: 6px; border-radius: 50%; background: #8ec9cf; }
-  #root .acceso-contable-entrada { padding: 48px clamp(28px, 4vw, 66px) !important; background: #fff !important; }
-  #root .acceso-contable-tarjeta { width: min(100%, 400px) !important; }
-  #root .acceso-contable-simbolo { width: 48px !important; height: 48px !important; margin-bottom: 24px !important; border: 1px solid #dae7ef !important; border-radius: 14px !important; background: #f2f7fb !important; color: #25627f !important; box-shadow: 0 4px 12px #18395405 !important; }
-  #root .acceso-contable .login-kicker { font-size: 9px !important; color: #59788d !important; font-weight: 650 !important; letter-spacing: .13em !important; margin-bottom: 10px !important; }
-  #root .acceso-contable h1 { font-size: 34px !important; color: #173653 !important; font-weight: 650 !important; letter-spacing: -.045em !important; }
-  #root .acceso-contable .login-subtitulo { margin: 12px 0 30px !important; font-size: 12px !important; color: #718798 !important; line-height: 1.7 !important; }
-  #root .acceso-contable .login-label { color: #345267 !important; font-size: 12px !important; font-weight: 600 !important; margin-bottom: 9px !important; }
-  #root .acceso-contable .login-input { height: 50px !important; padding: 0 14px !important; margin-bottom: 21px !important; border: 1px solid #dce6ed !important; border-radius: 9px !important; background: #fafcfd !important; box-shadow: none !important; gap: 12px !important; color: #6c899d !important; }
-  #root .acceso-contable .login-input input { font-size: 13px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; color: #25445b !important; }
-  #root .acceso-contable .login-input:focus-within { background: #fff !important; border-color: #5a9ebc !important; box-shadow: 0 0 0 3px #5a9ebc15 !important; }
-  #root .acceso-contable .login-input input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px #fafcfd inset !important; -webkit-text-fill-color: #25445b !important; }
+  #root .acceso-contable :is(h1, h2, p, span, label, input, button, strong) { font-family: 'Segoe UI', Arial, sans-serif !important; }
+  #root .acceso-contable { display: block; width: 100%; min-height: 100dvh; padding: 0 !important; background: #f8fafb !important; font-family: 'Segoe UI', Arial, sans-serif !important; }
+  #root .acceso-contable-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; width: 100% !important; max-width: none; min-height: 100dvh !important; height: auto; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: hidden; }
+  #root .acceso-contable-institucional { position: relative; display: flex; flex-direction: column; padding: clamp(32px, 4.4vw, 80px) !important; background: radial-gradient(ellipse at 100% 100%, #1c506b, transparent 65%), linear-gradient(145deg, #102838, #153c55) !important; isolation: isolate; }
+  #root .acceso-contable-institucional::after { content: ''; position: absolute; z-index: -1; inset: 0; background-image: linear-gradient(#a2d3e30a 1px, transparent 1px), linear-gradient(90deg, #a2d3e30a 1px, transparent 1px); background-size: 64px 64px; mask-image: linear-gradient(110deg, transparent 5%, #000 100%); pointer-events: none; }
+  #root .acceso-contable-institucional::before { width: 540px; height: 540px; right: -240px; bottom: -270px; border: 1px solid #d2edf218; background: #ffffff02 !important; box-shadow: 0 0 0 42px #ffffff03, 0 0 0 85px #ffffff02; }
+  #root .acceso-contable-marca img { width: clamp(190px, 18vw, 275px) !important; height: 110px !important; object-fit: contain; object-position: left center; filter: none; }
+  #root .acceso-contable-presentacion { padding: 55px 0 !important; margin: auto 0 !important; }
+  #root .acceso-contable-etiqueta { padding: 7px 11px !important; border: 1px solid #b7dbe12a !important; border-radius: 30px !important; color: #c2dae4; background: #d7f0ff0a !important; font-size: 9px !important; font-weight: 650 !important; letter-spacing: .08em; }
+  #root .acceso-contable-presentacion h2 { margin: 23px 0 20px !important; max-width: 630px; color: #fff; font-family: Georgia, 'Times New Roman', serif !important; font-size: clamp(31px, 2.9vw, 52px) !important; line-height: 1.22 !important; font-weight: 500 !important; letter-spacing: -.025em !important; text-wrap: balance; }
+  #root .acceso-contable-presentacion h2 span { color: #acd0e0 !important; }
+  #root .acceso-contable-presentacion > p { max-width: 390px; color: #a7c0cf !important; font-size: 14px !important; line-height: 1.85 !important; }
+  #root .acceso-contable-areas { display: flex; flex-wrap: wrap; gap: 8px !important; margin-top: 30px !important; }
+  #root .acceso-contable-areas span { gap: 6px; padding: 7px 10px !important; border: 1px solid #bedde72b !important; border-radius: 30px !important; color: #c3dce7; background: #d2edff08 !important; font-size: 10px !important; font-weight: 500; }
+  #root .acceso-contable-areas svg { width: 14px; height: 14px; color: #92b8ca; }
+  #root .acceso-contable-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: auto 0 0; padding-top: 20px; border-top: 1px solid #d5ecfa1c; color: #86a6ba !important; font-size: 9px !important; }
+  #root .acceso-contable-pie-punto { width: 5px; height: 5px; border-radius: 50%; background: #91c5d3; }
+  #root .acceso-contable-entrada { position: relative; display: flex; justify-content: center; align-items: center; padding: 80px clamp(30px, 5vw, 100px) 110px !important; background: radial-gradient(ellipse at 95% 5%, #eef4f7, transparent 60%), #f8fafb !important; }
+  #root .acceso-contable-tarjeta { width: min(100%, 450px) !important; }
+  #root .acceso-contable-form { margin: 0; padding: 0; }
+  #root .acceso-contable .login-kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 28px !important; color: #647782 !important; font-size: 9px !important; font-weight: 650 !important; letter-spacing: .07em !important; }
+  #root .acceso-contable-insignia { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border: 1px solid #dbe5eb; border-radius: 10px; color: #365f77; background: #edf3f6; box-shadow: 0 2px 3px #153b5004; }
+  #root .acceso-contable h1 { margin: 0; color: #193c51 !important; font-size: clamp(29px, 2.4vw, 38px) !important; font-weight: 700 !important; line-height: 1.2; letter-spacing: -.035em !important; }
+  #root .acceso-contable .login-subtitulo { margin: 12px 0 30px !important; color: #7a8b97 !important; font-size: 12px !important; line-height: 1.7 !important; }
+  #root .acceso-contable .login-label { display: block; margin-bottom: 8px !important; color: #344f60 !important; font-size: 11px !important; font-weight: 650 !important; }
+  #root .acceso-contable .login-input { height: 48px !important; gap: 11px !important; margin: 0 0 20px !important; padding: 0 13px !important; border: 1px solid #d3dfe6 !important; border-radius: 7px !important; background: #fff !important; color: #8a9eaa !important; box-shadow: 0 2px 3px #163a5003 !important; }
+  #root .acceso-contable .login-input input { min-width: 0; padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; color: #294959 !important; font-size: 13px !important; font-weight: 400; }
+  #root .acceso-contable .login-input input::placeholder { color: #a1afb9; }
+  #root .acceso-contable .login-input:focus-within { border-color: #72a9be !important; background: #fff !important; box-shadow: 0 0 0 3px #4d97b313 !important; }
+  #root .acceso-contable .login-input input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px #fff inset !important; -webkit-text-fill-color: #294959 !important; }
   #root .acceso-contable .login-input input::-ms-reveal { display: none; }
-  #root .acceso-contable .login-opciones { margin: 0 0 24px !important; }
-  #root .acceso-contable .login-opciones label { min-height: 24px !important; padding: 0 !important; gap: 9px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; color: #627b8e !important; font-size: 12px !important; }
-  #root .acceso-contable .login-opciones input { width: 15px !important; height: 15px !important; flex-basis: 15px !important; accent-color: #236486; }
-  #root .acceso-contable .login-submit { min-height: 50px !important; border-radius: 9px !important; background: linear-gradient(110deg, #1a3e60, #206384) !important; box-shadow: 0 7px 16px #1e53651c !important; font-size: 13px !important; font-weight: 600 !important; }
-  #root .acceso-contable .login-submit:enabled:hover { background: #194c70 !important; box-shadow: 0 8px 20px #1e536530 !important; }
-  #root .acceso-contable-biometria { display: flex; align-items: center; gap: 12px; margin-top: 25px; padding: 18px 0 0; border-top: 1px solid #e8eef3; color: #5a8298; }
-  #root .acceso-contable-biometria > svg { flex: none; }
-  #root .acceso-contable-biometria strong { display: block; font-size: 11px; font-weight: 600; color: #486a80; }
-  #root .acceso-contable-biometria p { margin: 5px 0 0; font-size: 10px; line-height: 1.6; color: #8597a5; }
-  #root .acceso-contable-entrada-pie { margin: 30px 0 0; text-align: center; font-size: 10px; color: #94a5b2; }
-  @media (max-width: 1000px) and (min-width: 761px) {
-    #root .acceso-contable-institucional { padding: 32px !important; }
-    #root .acceso-contable-entrada { padding: 40px 30px !important; }
-    #root .acceso-contable-presentacion h2 { font-size: 34px !important; }
-  }
+  #root .acceso-contable .login-input button { color: #849ba9; border-radius: 6px; cursor: pointer; }
+  #root .acceso-contable .login-input button:hover { color: #24526c; background: #f0f6f9; }
+  #root .acceso-contable .login-opciones { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 0 0 24px !important; }
+  #root .acceso-contable .login-opciones label { display: inline-flex; align-items: center; gap: 7px !important; min-height: 24px !important; padding: 0 !important; border: 0 !important; background: transparent !important; color: #556d7d !important; font-size: 11px !important; }
+  #root .acceso-contable .login-opciones input { width: 14px !important; height: 14px !important; flex-basis: 14px !important; accent-color: #285a74; }
+  #root .acceso-contable-enlace { padding: 5px 0; border: 0; background: transparent; color: #496a80; font: 600 10px 'Segoe UI', sans-serif; cursor: pointer; }
+  #root .acceso-contable-enlace:hover { color: #17618a; text-decoration: underline; }
+  #root .acceso-contable .login-submit { display: flex; align-items: center; justify-content: center; min-height: 48px !important; height: auto; gap: 12px; margin: 0; border: 1px solid #204660 !important; border-radius: 7px !important; background: linear-gradient(110deg, #15384e, #1e4d68) !important; box-shadow: 0 5px 12px #183d5822 !important; color: #fff !important; font-size: 12px !important; font-weight: 600; cursor: pointer; }
+  #root .acceso-contable .login-submit:enabled:hover { background: #23566f !important; box-shadow: 0 7px 15px #183d582c !important; }
+  #root .acceso-contable-separador { display: flex; align-items: center; gap: 12px; margin: 25px 0 20px; color: #83929c; font-size: 10px; }
+  #root .acceso-contable-separador::before, #root .acceso-contable-separador::after { content: ''; flex: 1; height: 1px; background: #e0e7ec; }
+  #root .acceso-contable-biometria { display: flex; align-items: center; gap: 12px; width: 100%; padding: 15px; margin: 0; border: 1px solid #dde6eb; border-radius: 9px; color: #4a768d; background: #f8fbfd; text-align: left; cursor: pointer; }
+  #root .acceso-contable-biometria > svg:first-child { flex: 0 0 30px; padding: 3px; border-radius: 6px; background: #eaf2f7; }
+  #root .acceso-contable-biometria > svg:last-child { margin-left: auto; color: #94acbb; }
+  #root .acceso-contable-biometria strong { display: block; margin-bottom: 4px; color: #38566a; font-size: 12px; font-weight: 650; }
+  #root .acceso-contable-biometria > span > span { display: block; color: #8b9da9; font-size: 10px; line-height: 1.5; }
+  #root .acceso-contable-biometria:enabled:hover { border-color: #a0bdcf; background: #f1f8fc; }
+  #root .acceso-contable-huella-estado { margin: 8px 0 0; min-height: 27px; color: #8296a4; font-size: 10px; line-height: 1.5; }
+  #root .acceso-contable-ayuda { margin: -8px 0 18px; padding: 12px; border: 1px solid #c9dfec; border-radius: 7px; background: #edf6fc; color: #4a7086; text-align: left; font-size: 12px; line-height: 1.6; }
+  #root .acceso-contable-footer { position: absolute; bottom: 24px; left: 36px; right: 36px; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 17px; border-top: 1px solid #e3eaee; color: #8b9aa4; font-size: 9px; }
+  #root .acceso-contable-footer i { padding: 0 5px; font-style: normal; color: #acbbc4; }
+  #root .acceso-contable-footer button { display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; border: 0; color: #6d8596; background: transparent; font-size: 10px; cursor: pointer; }
+  #root .acceso-contable :is(button, input):focus-visible { outline: 2px solid #4088aa; outline-offset: 3px; }
+  #root .acceso-contable .login-submit:disabled { opacity: .65; cursor: wait; }
+  @media (min-width: 1800px) { #root .acceso-contable-institucional { padding-inline: 7vw !important; } #root .acceso-contable-tarjeta { width: min(100%, 490px) !important; } }
+  @media (max-width: 1000px) and (min-width: 761px) { #root .acceso-contable-institucional { padding: 32px !important; } #root .acceso-contable-entrada { padding-inline: 32px !important; } #root .acceso-contable-presentacion h2 { font-size: 32px !important; } #root .acceso-contable-areas span { font-size: 9px !important; padding: 6px 8px !important; } }
   @media (max-width: 760px) {
-    #root .acceso-contable { padding: 14px !important; }
-    #root .acceso-contable-layout { grid-template-columns: minmax(0, 1fr) !important; min-height: 0 !important; border-radius: 20px !important; }
-    #root .acceso-contable-institucional { padding: 24px 28px !important; }
-    #root .acceso-contable-marca img { width: 210px !important; height: 76px !important; }
-    #root .acceso-contable-presentacion { padding: 18px 0 0 !important; }
-    #root .acceso-contable-presentacion h2 { margin: 14px 0 10px !important; font-size: 27px !important; }
+    #root .acceso-contable-layout { grid-template-columns: minmax(0, 1fr) !important; }
+    #root .acceso-contable-institucional { padding: 22px 26px !important; }
+    #root .acceso-contable-marca img { width: 180px !important; height: 66px !important; }
+    #root .acceso-contable-presentacion { margin: 16px 0 0 !important; padding: 0 !important; }
+    #root .acceso-contable-etiqueta { font-size: 8px !important; padding: 5px 8px !important; }
+    #root .acceso-contable-presentacion h2 { margin: 12px 0 0 !important; font-size: 27px !important; line-height: 1.25 !important; max-width: 450px; }
     #root .acceso-contable-presentacion h2 br { display: none; }
-    #root .acceso-contable-presentacion h2 span::before { content: ' '; }
-    #root .acceso-contable-presentacion > p { font-size: 12px !important; }
-    #root .acceso-contable :is(.acceso-contable-areas, .acceso-contable-pie) { display: none !important; }
-    #root .acceso-contable-entrada { padding: 32px 28px !important; }
-    #root .acceso-contable-simbolo { display: none !important; }
+    #root .acceso-contable-presentacion h2 span { display: none; }
+    #root .acceso-contable :is(.acceso-contable-presentacion > p, .acceso-contable-areas, .acceso-contable-pie) { display: none !important; }
+    #root .acceso-contable-entrada { padding: 36px 26px 24px !important; }
+    #root .acceso-contable .login-kicker { margin-bottom: 22px !important; font-size: 8px !important; }
     #root .acceso-contable h1 { font-size: 30px !important; }
-    #root .acceso-contable-entrada-pie { margin-top: 22px; }
+    #root .acceso-contable-footer { position: static; width: 100%; margin-top: 24px; }
   }
-  @media (min-width: 761px) and (max-height: 800px) {
-    #root .acceso-contable { padding: 24px !important; }
-    #root .acceso-contable-layout { min-height: 680px !important; }
-    #root .acceso-contable-institucional, #root .acceso-contable-entrada { padding-block: 32px !important; }
-  }
+  @media (min-width: 761px) and (max-height: 760px) { #root .acceso-contable-institucional { padding-block: 28px !important; } #root .acceso-contable-entrada { padding-top: 36px !important; padding-bottom: 90px !important; } #root .acceso-contable-presentacion { padding-block: 30px !important; } #root .acceso-contable .login-kicker { margin-bottom: 20px !important; } }
 }

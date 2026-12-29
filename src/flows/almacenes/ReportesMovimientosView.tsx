@@ -34,7 +34,10 @@ export function ReportesMovimientosView() {
     const parametros = new URLSearchParams({ mes, page: String(pagina) });
     if (almacen) parametros.set('almacen_id', almacen);
     apiFetch(`/api/v1/stock/reporte-mensual?${parametros}`, { signal: controller.signal })
-      .then(leerRespuesta<Reporte>)
+      .then(respuesta => {
+        if (respuesta.status >= 500) throw new Error('No se pudo calcular el reporte mensual. Intenta actualizarlo en unos momentos.');
+        return leerRespuesta<Reporte>(respuesta);
+      })
       .then(respuesta => { if (!controller.signal.aborted) setDatos(respuesta); })
       .catch(causa => { if (!controller.signal.aborted) setError(causa instanceof Error ? causa.message : 'No se pudo consultar el reporte.'); })
       .finally(() => { if (!controller.signal.aborted) setCargando(false); });

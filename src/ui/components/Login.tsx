@@ -34,7 +34,8 @@ export function Login({
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  useAccesoDactilarAutomatico(esContable && !loading,
+  const [ayuda, setAyuda] = useState(false);
+  const accesoDactilar = useAccesoDactilarAutomatico(esContable && !loading,
     async (signal): Promise<AuthSession> => {
       const estado = await estadoLector().catch(() => { throw new Error('Abre el servicio del lector de huellas en este equipo.'); });
       signal.throwIfAborted();
@@ -82,10 +83,10 @@ export function Login({
   const loginForm = (
     <form className={esContable ? 'acceso-contable-form' : 'login-card'} onSubmit={enter}>
       {!esContable && <Brand name={config.name} subtitle={config.subtitle} />}
-      <p className="login-kicker">{esContable ? 'Acceso al sistema contable' : config.loginTitle}</p>
+      <p className="login-kicker">{esContable && <span className="acceso-contable-insignia"><Icon name="asset" size={19} /></span>}{esContable ? 'Acceso exclusivo al sistema contable' : config.loginTitle}</p>
       <h1>Iniciar sesión</h1>
       <p className="login-subtitulo">
-        {esContable ? 'Ingresa con tu cuenta institucional o huella dactilar' : 'Ingresa tus credenciales para acceder al sistema.'}
+        {esContable ? 'Ingresa con tus credenciales institucionales o tu huella dactilar.' : 'Ingresa tus credenciales para acceder al sistema.'}
       </p>
       <label className="login-label" htmlFor="username">
         Usuario
@@ -158,14 +159,16 @@ export function Login({
           Recordar mi usuario
         </label>
         {!esContable && <span>{config.role}</span>}
+        {esContable && <button type="button" className="acceso-contable-enlace" aria-expanded={ayuda} aria-controls="acceso-ayuda" onClick={() => setAyuda(v => !v)}>¿Olvidaste tu contraseña?</button>}
       </div>
+      {esContable && ayuda && <p className="acceso-contable-ayuda" id="acceso-ayuda" role="status">Para recuperar tu acceso, solicita el restablecimiento de tu contraseña al administrador del sistema del hospital.</p>}
       {(error || notice) && (
         <p className="login-error" role="alert">
           {error || notice}
         </p>
       )}
       <button className="login-submit" type="submit" disabled={loading}>
-        {loading ? 'Conectando...' : 'Iniciar sesión'}{' '}
+        {loading ? 'Conectando...' : esContable ? 'Ingresar al sistema' : 'Iniciar sesión'}{' '}
         {!loading && <Icon name="arrowRight" size={18} />}
       </button>
     </form>
@@ -179,27 +182,28 @@ export function Login({
             <img src="/logo-hospital-yo-te-cuido-transparente.png?v=transparente-20261115" alt="Hospital María Esperanza. Yo te cuido." />
           </div>
           <div className="acceso-contable-presentacion">
-            <span className="acceso-contable-etiqueta"><Icon name="chart" size={16} /> SISTEMA CONTABLE</span>
-            <h2>Una gestión clara.<br /><span>Más confianza<br />para avanzar.</span></h2>
-            <p>Tu espacio para organizar la operación administrativa y financiera del hospital.</p>
+            <span className="acceso-contable-etiqueta">SISTEMA DE CONTABILIDAD Y FINANZAS</span>
+            <h2>Control financiero preciso.<br /><span>Una gestión contable clara para avanzar con confianza.</span></h2>
+            <p>Portal de contabilidad, auditoría y presupuestos del Hospital María Esperanza.</p>
             <div className="acceso-contable-areas" aria-label="Áreas del sistema">
               <span><Icon name="cart" size={19} /> Ventas y caja</span>
               <span><Icon name="package" size={19} /> Inventario</span>
-              <span><Icon name="chart" size={19} /> Reportes</span>
+              <span><Icon name="chart" size={19} /> Reportes financieros</span>
             </div>
           </div>
-          <p className="acceso-contable-pie"><span className="acceso-contable-pie-punto" aria-hidden="true" />Hospital María Esperanza <span aria-hidden="true">/</span> Administración</p>
+          <p className="acceso-contable-pie"><span className="acceso-contable-pie-punto" aria-hidden="true" />Hospital María Esperanza <span aria-hidden="true">/</span> Finanzas y Administración</p>
         </section>
         <section className="acceso-contable-entrada" aria-label="Acceso al sistema">
           <div className="acceso-contable-tarjeta">
-            <span className="acceso-contable-simbolo" aria-hidden="true"><Icon name="asset" size={25} /></span>
             {loginForm}
-            <div className="acceso-contable-biometria">
+            <div className="acceso-contable-separador"><span>O ingresa con tu huella dactilar</span></div>
+            <button type="button" className="acceso-contable-biometria" onClick={accesoDactilar.reintentar} disabled={loading || accesoDactilar.leyendo} aria-describedby="acceso-huella-descripcion">
               <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M5 10a7 7 0 0 1 14 0v3m-17-3a10 10 0 0 1 20 0M8 11a4 4 0 0 1 8 0v3c0 3-1 5-2 7M11 21c2-3 2-6 2-10a1 1 0 0 0-2 0v3c0 3-1 5-2 6M5 13c0 3-1 5-2 6m5-5c0 2-.4 3.5-1 5m12-3c-.2 2-1 4-2 6" /></svg>
-              <div><strong>También puedes ingresar con tu huella</strong><p>Coloca tu dedo en el lector conectado a este equipo.</p></div>
-            </div>
-            <p className="acceso-contable-entrada-pie">Gestión administrativa y financiera</p>
+              <span><strong>{accesoDactilar.leyendo ? 'Esperando tu huella…' : 'Ingresar con huella dactilar'}</strong><span id="acceso-huella-descripcion">Coloca tu dedo en el lector biométrico conectado.</span></span><Icon name="arrowRight" size={16} />
+            </button>
+            <p className="acceso-contable-huella-estado" role="status">{accesoDactilar.mensaje}</p>
           </div>
+          <footer className="acceso-contable-footer"><span>Módulo Contable <i aria-hidden="true">·</i> Hospital María Esperanza</span><button type="button" onClick={() => { setAyuda(true); document.getElementById('username')?.focus(); }}>Ayuda de acceso <Icon name="arrowRight" size={12} /></button></footer>
         </section>
       </div>
     </main>

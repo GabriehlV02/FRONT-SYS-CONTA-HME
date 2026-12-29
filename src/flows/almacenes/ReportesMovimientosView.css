@@ -1,12 +1,19 @@
 #contenido-principal .almacen-reportes {
   --arm-tinta:#203d59; --arm-secundario:#6b7e91; --arm-linea:#e0e8f0;
-  display:grid; gap:22px; min-width:0; padding:4px; border:0; background:transparent; color:var(--arm-tinta); font:13px/1.5 'Segoe UI',Arial,sans-serif;
+  display:grid; gap:16px; min-width:0; padding:0; border:0; background:transparent; color:var(--arm-tinta); font:13px/1.5 'Segoe UI',Arial,sans-serif;
   & * { box-sizing:border-box; }
   & button, & input, & select { font-family:inherit; }
   & button { cursor:pointer; transition:background .15s ease,border-color .15s ease,box-shadow .15s ease; }
   & button:disabled { opacity:.5; cursor:default; }
   & :is(button,input,select):focus-visible { outline:3px solid #339ac0; outline-offset:3px; }
-  & .arm-filtros { display:flex; align-items:flex-end; flex-wrap:wrap; gap:16px; padding:20px 22px; background:#fff; border:1px solid var(--arm-linea); border-radius:14px; box-shadow:0 2px 5px #1c3d5a03; }
+  & .arm-filtros { display:flex; align-items:flex-end; flex-wrap:wrap; gap:12px; padding:14px 18px; background:linear-gradient(110deg,#fff,#f7fbff); border:1px solid #d4e3ee; border-radius:12px; box-shadow:0 4px 14px #1c3d5a08; }
+  & .arm-indicadores article:is(.arm-entradas,.arm-salidas,.arm-consumos) { border-top:3px solid var(--acento); box-shadow:0 4px 14px #1c3d5a08; }
+  & .arm-entradas { --acento:#209479; }
+  & .arm-salidas { --acento:#dc883f; }
+  & .arm-consumos { --acento:#4684bc; }
+  & .arm-tabla tbody tr:nth-child(even) { background:#f6fafd; }
+  & .arm-tabla tbody tr:hover { background:#eaf6fc; }
+  & .arm-tabla td { font-variant-numeric:tabular-nums; }
   & .arm-filtros label { display:grid; flex:1 1 220px; gap:7px; min-width:0; margin:0; color:#405972; font-size:12px; font-weight:650; }
   & .arm-campo { position:relative; display:block; min-width:0; }
   & .arm-campo > svg { position:absolute; z-index:1; left:13px; top:50%; transform:translateY(-50%); color:#6d87a0; pointer-events:none; }
@@ -32,7 +39,7 @@
   & .arm-salidas .arm-indicador-icono svg { transform:rotate(-90deg); }
   & .arm-consumos .arm-indicador-icono { color:#6d65a3; background:#f2f0f9; }
   & .arm-detalle { min-width:0; overflow:hidden; border:1px solid var(--arm-linea); border-radius:14px; background:#fff; box-shadow:0 3px 8px #1c3d5a03; }
-  & .arm-detalle-cabecera { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; padding:26px 28px 24px; background:linear-gradient(110deg,#fff 50%,#f6f9fd); }
+  & .arm-detalle-cabecera { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding:16px 20px; background:linear-gradient(110deg,#fff 40%,#edf6fc); }
   & .arm-detalle-identidad { display:flex; align-items:center; gap:15px; min-width:0; }
   & .arm-detalle-emblema { display:grid; place-items:center; flex:0 0 52px; width:52px; height:52px; border:1px solid #dce7f3; border-radius:15px; color:#315e88; background:linear-gradient(145deg,#f3f7fc,#e8f0f9); box-shadow:inset 0 1px 0 #fff; }
   & .arm-detalle-titulos { min-width:0; }
